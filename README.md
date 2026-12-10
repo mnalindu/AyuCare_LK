@@ -190,7 +190,11 @@ Compose waits for database health, runs `prisma migrate deploy` once via a migra
 
 ## Sprint 02 backend CI
 
-The backend-only GitHub Actions workflow is [web-ci.yml](./.github/workflows/web-ci.yml). It runs formatting, lint, typecheck, migrations, complete backend tests, production build and Docker image build against a disposable CI PostgreSQL service. It does not use the laptop database or repository secrets. See [Sprint 02 CI notes](./docs/sprint-02-ci.md) for manual `main` branch-protection settings, the required **Backend checks** status and local verification limits. Frontend CI and CD are not included.
+The backend-only GitHub Actions workflow is [web-ci.yml](./.github/workflows/web-ci.yml). It runs formatting, lint, typecheck, migrations, complete backend tests, production build and Docker image build against a disposable CI PostgreSQL service. It does not use the laptop database or repository secrets. See [Sprint 02 CI notes](./docs/sprint-02-ci.md) for manual `main` branch-protection settings, the required **Backend checks** status and local verification limits. Frontend CI is not included.
+
+## Sprint 02 backend delivery and report
+
+The publish-only [Backend CD workflow](./.github/workflows/web-cd.yml) is prepared to publish GHCR SHA/release-tag images after successful trusted-branch CI. It does **not** deploy automatically: approved staging infrastructure and secrets are not configured. A dedicated [staging Compose template](./deploy/staging/compose.yml) and [manual deployment/rollback guide](./deploy/staging/README.md) are ready for a future approved environment. See the [Sprint 02 backend report](./docs/sprint-02-backend-report.md) for implemented endpoints, actual local verification, CI/CD status, limitations and frontend handoff. No GHCR publication or staging deployment has been verified yet.
 
 ## Sprint 01 API contract (target)
 
