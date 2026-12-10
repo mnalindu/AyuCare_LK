@@ -239,3 +239,15 @@ Sprint 01 is planned as **Project Foundation & Patient Management**, with a prop
 ## Data protection and project disclaimer
 
 AyuCare LK is a software engineering project and is **not yet a production-ready clinical system**. Patient records, prescribing, dispensing, payments, offline synchronization, and multilingual medical instructions require further validation, security assessment, clinical oversight where applicable, and compliance review before real-world deployment.
+
+
+## Sprint 02 frontend delivery
+
+Appointment management and queue management are implemented on separate local feature branches and combined on `integration/sprint02-frontend`. New scheduling data is explicitly synthetic and browser-local; existing authentication and patient APIs remain real.
+
+- [Complete implementation report, commits and validation](docs/SPRINT02_IMPLEMENTATION_REPORT.md)
+- [Frontend architecture, routes and runbook](docs/SPRINT02_ARCHITECTURE.md)
+- [Proposed appointment API](docs/SPRINT02_APPOINTMENT_API.md)
+- [Proposed queue API](docs/SPRINT02_QUEUE_API.md)
+
+No push or main merge was performed. Real sign-in requires the existing backend and a provisioned staff account. Application visual review remains a manual QA step; see the report for the tool/backend limitations.

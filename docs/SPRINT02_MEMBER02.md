@@ -19,3 +19,7 @@ API proposals and exact transition rules: [Queue API](SPRINT02_QUEUE_API.md). Al
 Run from `frontend`: `npm.cmd ci`, `npm.cmd run dev` at http://localhost:3000. Existing backend startup and synthetic staff-account provisioning are documented in backend/README.md. No backend .env/dependencies were present; localhost:3001 health check failed, so authenticated live browser checks need the user's configured backend. No credentials are committed.
 
 Limitations: browser-local synthetic state and fixed mock durations; no remote multi-user synchronization, cross-tab transaction lock, real queue numbering, server idempotency, production clinical workflow or prediction backend. Waiting times are labelled estimates. Multi-key local rollback does not replace database transactions. Public display privacy and existing session/role protection must remain enforced when implementing real endpoints.
+
+## Final shared maintenance and integration
+
+Final member branch tip: `439c953145a1717227aa239438b49795d0e54331`. Maintained common foundation: `ffce6c1eeccb889ef5f5f3d54c2b3dd24d929c41`; the original fork remains 8772cbd. Shared schedule, session recovery and modal-focus fixes were merged into this branch. Final targeted member/auth/accessibility checks: 29 tests passed. The final combined branch passed 135 tests, explicit lint/typecheck and its production build. See [the final implementation report](SPRINT02_IMPLEMENTATION_REPORT.md) for exact validation points, source hashes, limitations and all commits.
