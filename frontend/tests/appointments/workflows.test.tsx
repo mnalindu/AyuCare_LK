@@ -55,6 +55,14 @@ describe('Appointment frontend workflows', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('cannot create bookings');
     expect(screen.queryByRole('button', { name: 'Confirm booking' })).not.toBeInTheDocument();
   });
+  it('returns to the first page when appointment filters change', async () => {
+    mount(<AppointmentManagement />);
+    await screen.findByRole('table');
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Page 2 of 2');
+    fireEvent.change(screen.getByLabelText('Search appointments'), { target: { value: 'Demo Patient' } });
+    expect(screen.getByRole('status')).toHaveTextContent('Page 1 of 2');
+  });
   it('confirms a pending appointment through details', async () => {
     mount(<AppointmentDetails appointmentId="DEMO-APT-006" />);
     fireEvent.click(await screen.findByRole('button', { name: 'Confirm appointment' }));
