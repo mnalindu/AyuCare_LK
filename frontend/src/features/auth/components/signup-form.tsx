@@ -75,9 +75,9 @@ export function SignUpForm({ onSwitchToLogin }: SignUpFormProps) {
     <div className="w-full space-y-5">
       {/* Header */}
       <div>
-        <h2 className="font-headline text-2xl font-bold text-text-strong tracking-tight">
+        <h1 className="font-headline text-2xl font-bold text-text-strong tracking-tight">
           Request Staff Access
-        </h2>
+        </h1>
         <p className="text-xs text-text-muted mt-1 leading-relaxed">
           Staff onboarding is managed by your clinic administrator. This form is a local preview; no request is sent.
         </p>

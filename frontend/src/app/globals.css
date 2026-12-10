@@ -6,7 +6,7 @@
   :root {
     --navy-950: #102F3A;
     --navy-800: #205260;
-    --teal-700: #0D8585;
+    --teal-700: #0C8080;
     --teal-50: #E8F5F4;
     --bg-canvas: #F6F9FA;
     --border-subtle: #DCE6E9;
@@ -35,7 +35,7 @@
   /* Accessibility focus ring standard */
   :focus-visible {
     outline: none;
-    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0D8585;
+    box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #0C8080;
   }
 }
 

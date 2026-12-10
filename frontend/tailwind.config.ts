@@ -10,7 +10,7 @@ const config: Config = {
       colors: {
         'navy-950': '#102F3A',
         'navy-800': '#205260',
-        'teal-700': '#0D8585',
+        'teal-700': '#0C8080',
         'teal-50': '#E8F5F4',
         'bg-canvas': '#F6F9FA',
         'border-subtle': '#DCE6E9',
@@ -25,10 +25,10 @@ const config: Config = {
         'on-surface': '#0c1c2e',
         'on-surface-variant': '#3f484a',
         primary: {
-          DEFAULT: '#0D8585',
+          DEFAULT: '#0C8080',
           hover: '#0A7070',
           active: '#085C5C',
-          container: '#0D8585',
+          container: '#0C8080',
           'on-container': '#9EECF7',
         },
         secondary: {
