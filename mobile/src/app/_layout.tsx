@@ -1,10 +1,11 @@
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider as NavigationThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ToastProvider } from '@/components';
+import { AnimatedSplash, hasSplashPlayed, markSplashPlayed, ToastProvider } from '@/components';
 import { CACHE_MAX_AGE_MS, createQueryClient, queryPersister, shouldPersistQuery, wireReactNativeManagers } from '@/lib/queryClient';
 import { SessionProvider } from '@/session/session';
 import { fontFamily, ThemeProvider, useTheme } from '@/theme';
@@ -15,13 +16,27 @@ wireReactNativeManagers();
 
 const queryClient = createQueryClient();
 
-/** Stack + navigation theme that follow the app theme. Hides the splash once the saved theme is read. */
+function hideNativeSplash() {
+  SplashScreen.hideAsync().catch(() => undefined);
+}
+
+/**
+ * Stack + navigation theme that follow the app theme. The native splash stays up until fonts and
+ * the saved theme are ready; then the AnimatedSplash mounts and hides it on its first frame (no
+ * flicker). The animation plays once per cold start.
+ */
 function ThemedRoot() {
   const { colors, scheme, ready } = useTheme();
+  const [splashVisible, setSplashVisible] = useState(() => !hasSplashPlayed());
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => undefined);
-  }, [ready]);
+    if (ready && !splashVisible) hideNativeSplash();
+  }, [ready, splashVisible]);
+
+  const onSplashFinish = () => {
+    markSplashPlayed();
+    setSplashVisible(false);
+  };
 
   const navTheme = useMemo(() => {
     const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
@@ -43,27 +58,30 @@ function ThemedRoot() {
 
   return (
     <NavigationThemeProvider value={navTheme}>
-      <ToastProvider>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.background },
-            headerTintColor: colors.primary,
-            headerTitleStyle: { fontFamily: fontFamily.headingSemi, color: colors.textStrong },
-            headerStyle: { backgroundColor: colors.surface },
-            headerShadowVisible: false,
-            headerBackButtonDisplayMode: 'minimal',
-          }}
-        >
-          <Stack.Screen name="index" />
-          <Stack.Screen name="(auth)" />
-          <Stack.Screen name="(patient)" />
-          <Stack.Screen name="(doctor)" />
-          <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy notice' }} />
-          <Stack.Screen name="change-password" options={{ headerShown: true, title: 'Change password' }} />
-          <Stack.Screen name="_gallery" options={{ headerShown: true, title: 'Component gallery' }} />
-        </Stack>
-      </ToastProvider>
+      <View style={styles.root}>
+        <ToastProvider>
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.primary,
+              headerTitleStyle: { fontFamily: fontFamily.headingSemi, color: colors.textStrong },
+              headerStyle: { backgroundColor: colors.surface },
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+            }}
+          >
+            <Stack.Screen name="index" />
+            <Stack.Screen name="(auth)" />
+            <Stack.Screen name="(patient)" />
+            <Stack.Screen name="(doctor)" />
+            <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy notice' }} />
+            <Stack.Screen name="change-password" options={{ headerShown: true, title: 'Change password' }} />
+            <Stack.Screen name="_gallery" options={{ headerShown: true, title: 'Component gallery' }} />
+          </Stack>
+        </ToastProvider>
+        {splashVisible ? <AnimatedSplash onFirstFrame={hideNativeSplash} onFinish={onSplashFinish} /> : null}
+      </View>
     </NavigationThemeProvider>
   );
 }
@@ -92,3 +110,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

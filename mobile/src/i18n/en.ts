@@ -5,6 +5,8 @@
 export const en = {
   // App / shared
   'app.name': 'AyuCare',
+  'brand.logoLabel': 'AyuCare logo',
+  'brand.tagline': 'Care, on your time',
   'common.retry': 'Retry',
   'common.cancel': 'Cancel',
   'common.confirm': 'Confirm',

@@ -13,6 +13,21 @@ export const motion = {
   shimmer: 1200,
   /** FadeInView start offset (dp). */
   enterOffset: 16,
+  /** Logo intro and opening splash timeline (ms from start). Full run <= 1.8 s. */
+  splash: {
+    drawDelay: 250,
+    draw: 550,
+    wordDelay: 750,
+    taglineDelay: 1050,
+    exitDelay: 1400,
+    total: 1800,
+    /** Reduced motion: a plain fade in and out. */
+    reduced: 400,
+    /** Mark start scale (0.6 -> 1). */
+    startScale: 0.6,
+    /** Wordmark rise distance (dp). */
+    rise: 12,
+  },
 } as const;
 
 export type Motion = typeof motion;

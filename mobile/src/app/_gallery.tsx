@@ -7,6 +7,7 @@ import {
   Accordion,
   AppText,
   Avatar,
+  AyuCareLogo,
   AvatarButton,
   Badge,
   Button,
@@ -51,12 +52,20 @@ function GallerySection({ scheme }: { scheme: ColorScheme }) {
   const [sheet, setSheet] = useState(false);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
+  const [replay, setReplay] = useState(0);
   const today = todayColombo();
   const dates = Array.from({ length: 14 }, (_, i) => addDays(today, i));
 
   return (
     <View style={styles.panel}>
       <SectionHeading eyebrow={scheme === 'dark' ? 'Dark theme' : 'Light theme'} title="Components" subtitle="Design system 2.0" />
+      <SectionHeader title="Logo" />
+      <View style={styles.wrapRow}>
+        <AyuCareLogo variant="mark" size={40} />
+        <AyuCareLogo variant="full" size={40} />
+      </View>
+      <AyuCareLogo key={`logo-${replay}`} variant="full" size={56} animated />
+      <Button label="Replay logo intro" variant="outline" onPress={() => setReplay((n) => n + 1)} />
       <GlassHeader
         title="AyuCare"
         right={

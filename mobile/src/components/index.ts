@@ -25,3 +25,4 @@ export { StatCard } from './StatCard';
 export { TextField } from './TextField';
 export { ThemeToggle, themeModeLabel } from './ThemeToggle';
 export { ToastProvider, useToast } from './Toast';
+export { AnimatedSplash, AyuCareLogo, AyuCareMark, AyuCareWordmark, hasSplashPlayed, markSplashPlayed } from './brand';
