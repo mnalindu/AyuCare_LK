@@ -1,6 +1,8 @@
 # Sprint 02 API contracts
 
-Base path `/api/v1`; all routes require bearer JWT and existing RBAC. UUIDs refer to existing `Patient.id` and `User.id`. ISO date-times must carry `Z` or an explicit offset. Responses use UTC ISO strings. Asia/Colombo local date/weekday is used for schedules and filters. Error shape follows Sprint 01: `{ "statusCode": 409, "message": "...", "path": "...", "timestamp": "..." }`.
+Base path `/api/v1`; protected routes require bearer JWT and existing RBAC. UUIDs refer to existing `Patient.id` and `User.id`. ISO date-times must carry `Z` or an explicit offset. Responses use UTC ISO strings. Asia/Colombo local date/weekday is used for schedules and filters. Error shape follows Sprint 01: `{ "statusCode": 409, "message": "...", "path": "...", "timestamp": "..." }`.
+
+The implemented routes are documented in development Swagger at `http://localhost:3001/api/docs` and in the importable `docs/postman/AyuCare-Sprint02.postman_collection.json`. `GET /waiting-room` and `POST /auth/login` are intentionally public; other routes require a bearer token. Postman usage notes are in `docs/postman/README.md`.
 
 ## Implemented in Phase 02 — appointments
 

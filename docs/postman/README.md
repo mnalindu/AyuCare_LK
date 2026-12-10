@@ -1,0 +1,5 @@
+# Sprint 02 Postman QA
+
+Import `AyuCare-Sprint02.postman_collection.json` and `AyuCare-Sprint02.postman_environment.json` into Postman. The environment contains only blank identifiers/dates and the local base URL; it contains **no password or token**. Enter synthetic staff credentials in Postman's local variables (`staffEmail` in the environment, `staffPassword` in collection variables) without exporting them. `POST /auth/login` stores the returned JWT in the collection's `accessToken` variable. Switch credentials and log in again before doctor-only and pharmacist-only requests.
+
+Set `doctorId`, the Asia/Colombo `date`, and future `startsAt`/`endsAt` values before booking. Collection scripts capture newly created patient, schedule, appointment, queue, encounter, prescription and item IDs. Check-in and queue actions require today's local date. The collection is grouped by endpoint, **not** a one-click sequential run: cancellation, no-show, queue completion and finalization consume state, so use fresh synthetic records for alternate paths. Do not export a collection after entering credentials or a token.
