@@ -1,9 +1,10 @@
-import { LayoutDashboard, Users } from 'lucide-react';
+import { LayoutDashboard, Users, ListOrdered } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { StaffRole } from '@/types/auth';
 export interface NavItem { label: string; href: string; icon: LucideIcon; badge?: string; scheduling?: boolean }
 export const workspaceNavigation: NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Queue management', href: '/queue', icon: ListOrdered, scheduling: true },
   { label: 'Patients', href: '/patients', icon: Users },
 ];
 export function navigationForRole(role?: StaffRole | null) {
