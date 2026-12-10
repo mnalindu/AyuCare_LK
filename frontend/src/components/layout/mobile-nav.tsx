@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Activity, X } from 'lucide-react';
@@ -16,22 +16,35 @@ export interface MobileNavProps {
 
 export function MobileNav({ isOpen, onClose, user }: MobileNavProps) {
   const pathname = usePathname();
+  const drawerRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && isOpen) {
-        onClose();
+        onCloseRef.current();
+      }
+      if (e.key === 'Tab' && isOpen && drawerRef.current) {
+        const controls = Array.from(drawerRef.current.querySelectorAll<HTMLElement>('button, a[href]'));
+        const first = controls[0]; const last = controls[controls.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === drawerRef.current)) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
       }
     }
     if (isOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+      drawerRef.current?.focus();
     }
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (isOpen) previousFocus?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -52,6 +65,8 @@ export function MobileNav({ isOpen, onClose, user }: MobileNavProps) {
       {/* Drawer */}
       <div
         role="dialog"
+        ref={drawerRef}
+        tabIndex={-1}
         aria-modal="true"
         aria-label="Mobile Navigation Menu"
         className="relative w-72 max-w-[80vw] bg-navy-950 text-white h-full shadow-2xl flex flex-col justify-between z-10 animate-in slide-in-from-left duration-200"
