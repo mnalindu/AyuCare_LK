@@ -1,0 +1,59 @@
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { appointmentBoundary, appointmentStore } from '@/lib/demo/appointments';
+import { getQueue, getEligibleAppointments, checkInPatient, callNextPatient, updateQueueStatus, queueStore, filterQueue } from '@/features/queue/services/mock-service';
+describe('Queue mock service', () => {
+  beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T02:00:00Z')); });
+  afterEach(() => vi.useRealTimers());
+  it('seeds only synthetic records and links the shared appointment boundary', async () => {
+    const entries = await getQueue(); expect(entries).toHaveLength(3);
+    expect(entries.every(q => q.patientId.startsWith('DEMO-PT-'))).toBe(true);
+    expect(appointmentBoundary.find(entries[0].appointmentId)?.queueEntryId).toBe(entries[0].queueEntryId);
+  });
+  it('checks in confirmed appointments and prevents duplicate or mismatched check-in', async () => {
+    const eligible = await getEligibleAppointments('Patient 04'); expect(eligible).toHaveLength(1);
+    const a = eligible[0]; const input = { appointmentId: a.appointmentId, patientId: a.patientId };
+    await expect(checkInPatient({ ...input, patientId: 'DEMO-PT-012' })).rejects.toThrow(/do not match/);
+    const entry = await checkInPatient(input); expect(entry.queueNumber).toBe('A-004');
+    await expect(checkInPatient(input)).rejects.toThrow(/already checked in/);
+    expect(await getEligibleAppointments('Patient 04')).toEqual([]);
+    await expect(checkInPatient({ appointmentId: 'DEMO-APT-006', patientId: 'DEMO-PT-006' })).rejects.toThrow(/confirmed appointments/);
+    await expect(checkInPatient({ appointmentId: 'DEMO-APT-009', patientId: 'DEMO-PT-009' })).rejects.toThrow(/for today/);
+  });
+  it('calls FIFO, prevents conflicting consultations and completes the shared appointment', async () => {
+    const first = await callNextPatient('DEMO-DR-01'); expect(first.queueNumber).toBe('A-001');
+    await expect(callNextPatient('DEMO-DR-01')).rejects.toThrow(/current patient/);
+    await expect(updateQueueStatus('DEMO-Q-3', 'CALLED')).rejects.toThrow(/already has/);
+    await updateQueueStatus(first.queueEntryId, 'IN_CONSULTATION');
+    await expect(updateQueueStatus(first.queueEntryId, 'WAITING')).rejects.toThrow(/Invalid transition/);
+    await updateQueueStatus(first.queueEntryId, 'COMPLETED');
+    expect(appointmentBoundary.find(first.appointmentId)?.appointmentStatus).toBe('COMPLETED');
+    expect((await callNextPatient('DEMO-DR-01')).queueNumber).toBe('A-003');
+    expect((await callNextPatient('DEMO-DR-02')).queueNumber).toBe('A-002');
+  });
+  it('requeues skipped patients at the tail even with identical timestamps', async () => {
+    await updateQueueStatus('DEMO-Q-1', 'SKIPPED'); await updateQueueStatus('DEMO-Q-1', 'WAITING');
+    expect((await callNextPatient('DEMO-DR-01')).queueNumber).toBe('A-003');
+    await expect(updateQueueStatus('DEMO-Q-3', 'CALLED')).rejects.toThrow(/Invalid transition/);
+  });
+  it('retains cancelled queue records and releases appointment links', async () => {
+    await getQueue(); await updateQueueStatus('DEMO-Q-1', 'CANCELLED');
+    expect(queueStore.read().find(q => q.queueEntryId === 'DEMO-Q-1')?.queueStatus).toBe('CANCELLED');
+    expect(appointmentBoundary.find('DEMO-APT-001')?.queueEntryId).toBeUndefined();
+    expect((await getEligibleAppointments()).some(a => a.appointmentId === 'DEMO-APT-001')).toBe(true);
+    await expect(updateQueueStatus('DEMO-Q-1', 'WAITING')).rejects.toThrow(/Invalid transition/);
+  });
+  it('filters queue numbers, patient/doctor names and status', async () => {
+    const entries = await getQueue();
+    expect(filterQueue(entries, { search: 'a-001' })).toHaveLength(1);
+    expect(filterQueue(entries, { search: 'Patient 03', status: 'WAITING' })).toHaveLength(1);
+    expect(filterQueue(entries, { doctorId: 'DEMO-DR-02' })).toHaveLength(1);
+    expect(filterQueue(entries, { search: 'missing' })).toEqual([]);
+  });
+  it('rolls back appointment changes if queue persistence fails', async () => {
+    const a = (await getEligibleAppointments())[0]; const before = appointmentStore.read();
+    const set = localStorage.setItem.bind(localStorage);
+    const spy = vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => { if (key === queueStore.key) throw new Error('quota'); set(key, value); });
+    await expect(checkInPatient({ appointmentId: a.appointmentId, patientId: a.patientId })).rejects.toThrow(/Could not save/);
+    expect(appointmentStore.read()).toEqual(before); spy.mockRestore();
+  });
+});

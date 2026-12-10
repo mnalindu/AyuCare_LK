@@ -5,7 +5,7 @@ export type QueueStatus = typeof queueStatuses[number];
 export const queueEntrySchema = z.object({
   queueEntryId: z.string(), appointmentId: z.string(), patientId: z.string(), doctorId: z.string(),
   appointmentDate: z.string(), appointmentTime: z.string(), queueDate: z.string(), queueNumber: z.string(),
-  checkedInAt: z.string(), updatedAt: z.string(), queueStatus: z.enum(queueStatuses),
+  checkedInAt: z.string(), queueOrderAt: z.string(), updatedAt: z.string(), queueStatus: z.enum(queueStatuses),
   calledAt: z.string().optional(), consultationStartedAt: z.string().optional(), completedAt: z.string().optional(),
 });
 export type QueueEntry = z.infer<typeof queueEntrySchema>;
