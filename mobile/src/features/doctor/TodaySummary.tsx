@@ -52,7 +52,7 @@ const useStyles = createThemedStyles(({ colors, spacing, radius, touch }) => ({
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   stat: {
     flexGrow: 1,
-    flexBasis: '30%',
+    flexBasis: '40%',
     minWidth: touch.minSize * 2,
     backgroundColor: colors.surfaceAlt,
     borderRadius: radius.md,

@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { isMockMode } from '@/api';
-import { AppText, Button, Card, Divider, Screen, SegmentedControl, TextField } from '@/components';
+import { AppText, AyuCareLogo, Button, Card, Divider, Screen, SegmentedControl, TextField } from '@/components';
 import { SampleBadge } from '@/features/directory/components';
 import { useBranchLabel } from '@/features/directory/hooks';
 import { signInErrorMessage } from '@/features/shared/authErrors';
@@ -92,9 +92,7 @@ export default function SignInScreen() {
       <BranchBanner />
       <View style={styles.brand}>
         <View style={styles.logo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <AppText variant="title" color="textOnPrimary">
-            A
-          </AppText>
+          <AyuCareLogo size={56} variant="mark" />
         </View>
         <AppText variant="title" accessibilityRole="header">
           {t('app.name')}
@@ -211,15 +209,7 @@ export default function SignInScreen() {
 
 const useStyles = createThemedStyles(({ colors }) => ({
   brand: { alignItems: 'center', gap: spacing.xs, marginTop: spacing.xl, marginBottom: spacing.sm },
-  logo: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.card,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.sm,
-  },
+  logo: { marginBottom: spacing.sm },
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
   banner: {
     flexDirection: 'row',

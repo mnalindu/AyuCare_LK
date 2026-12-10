@@ -105,7 +105,7 @@ function QueueCard({ queue }: { queue: PatientQueue }) {
           {queue.status === 'WAITING' && queue.patientsAhead > 0 ? (
             <View style={styles.aheadRow}>
               <CountUpText value={queue.patientsAhead} mode="change" variant="h2" color="primary" accessibilityLabel={statusLine} />
-              <AppText variant="bodyStrong" style={styles.flex}>
+              <AppText variant="bodyStrong" style={styles.aheadText}>
                 {t(queue.patientsAhead === 1 ? 'home.aheadWord.one' : 'home.aheadWord.other')}
               </AppText>
             </View>
@@ -221,6 +221,7 @@ const useStyles = createThemedStyles(({ colors, spacing, radius, touch, elevatio
   heroText: { padding: spacing.lg, gap: spacing.xxs },
   queueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   aheadRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+  aheadText: { flexShrink: 1 },
   accentBorder: { borderRadius: radius.card + spacing.xxs, padding: spacing.xxs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   action: {

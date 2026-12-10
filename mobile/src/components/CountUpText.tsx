@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import Animated, { useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { typography, useTheme, type TypographyVariant } from '@/theme';
@@ -31,11 +31,12 @@ function render(n: number, suffix: string): string {
 
 /**
  * Number that animates on the UI thread (no React re-render per frame). With reduce motion it is
- * plain text showing the final value.
+ * plain text showing the final value; on web it is always plain text.
  */
 export function CountUpText({ value, suffix = '', mode = 'firstLoad', variant = 'title', color = 'textStrong', accessibilityLabel, testID }: CountUpTextProps) {
   const reduce = useReducedMotion();
-  if (reduce) {
+  // Web has no native `text` prop on TextInput (and gives it a fixed width): show plain text there.
+  if (reduce || Platform.OS === 'web') {
     return (
       <AppText variant={variant} color={color} tabular testID={testID} accessibilityLabel={accessibilityLabel}>
         {render(value, suffix)}

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedProps,
   useAnimatedStyle,
@@ -21,6 +21,8 @@ import { palettes, useTheme } from '@/theme';
  * app icon, adaptive icon and native splash PNGs in `assets/images`.
  */
 const VIEWBOX = '0 0 100 100';
+/** Hide the decorative SVG from screen readers on native; react-native-svg on web would pass these to the DOM. */
+const SVG_HIDDEN = Platform.OS === 'web' ? {} : ({ accessible: false, importantForAccessibility: 'no-hide-descendants' } as const);
 const MARK_RADIUS = 24;
 const ARM_WIDTH = 12;
 const RIB_WIDTH = 2.4;
@@ -61,7 +63,7 @@ export function AyuCareMark({ size, armsProgress, leafProgress }: AyuCareMarkPro
   }));
 
   return (
-    <Svg width={size} height={size} viewBox={VIEWBOX} accessible={false} importantForAccessibility="no-hide-descendants">
+    <Svg width={size} height={size} viewBox={VIEWBOX} {...SVG_HIDDEN}>
       <Rect x={0} y={0} width={100} height={100} rx={MARK_RADIUS} fill={BRAND} />
       <AnimatedPath
         d={MARK_PATHS.upperArm}
