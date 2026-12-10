@@ -48,7 +48,7 @@ export const getQueue = async (filters?: Partial<QueueFilters>) => filterQueue(r
 export const getQueueEntry = async (id: string) => readQueue().find(q => q.queueEntryId === id) ?? null;
 export async function getEligibleAppointments(search = '') {
   const entries = readQueue(); const query = search.trim().toLowerCase();
-  return appointmentBoundary.list().filter(a => a.appointmentDate === clinicToday() && a.appointmentStatus === 'CONFIRMED' && !a.queueEntryId && demoDoctors.some(d => d.doctorId === a.doctorId && d.available) && !entries.some(q => q.appointmentId === a.appointmentId && q.queueStatus !== 'CANCELLED') && (!query || [a.appointmentId, patientName(a.patientId), doctorName(a.doctorId)].some(text => text.toLowerCase().includes(query))));
+  return appointmentBoundary.list().filter(a => a.appointmentDate === clinicToday() && a.appointmentStatus === 'CONFIRMED' && !a.queueEntryId && demoDoctors.some(d => d.doctorId === a.doctorId && d.available) && !entries.some(q => q.appointmentId === a.appointmentId && q.queueStatus !== 'CANCELLED') && !entries.some(q => q.patientId === a.patientId && q.queueDate === clinicToday() && ['WAITING', 'CALLED', 'IN_CONSULTATION', 'SKIPPED'].includes(q.queueStatus)) && (!query || [a.appointmentId, patientName(a.patientId), doctorName(a.doctorId)].some(text => text.toLowerCase().includes(query))));
 }
 export async function checkInPatient(input: PatientCheckInInput): Promise<QueueEntry> {
   const entries = readQueue(); const appointment = appointmentBoundary.find(input.appointmentId);

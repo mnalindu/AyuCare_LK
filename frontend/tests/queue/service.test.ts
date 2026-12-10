@@ -68,4 +68,9 @@ describe('Queue mock service', () => {
     expect(await getEstimatedWaitingTime('DEMO-Q-3')).toMatchObject({ position: 1, estimatedMinutes: 0 });
     expect(queueSummary(await getQueue())).toMatchObject({ completed: 1, progress: 33 });
   });
+  it('excludes another appointment for a patient who is already waiting', async () => {
+    await getQueue(); const original = appointmentBoundary.find('DEMO-APT-001')!;
+    appointmentStore.update(records => ({ value: [...records, { ...original, appointmentId: 'DEMO-APT-SECOND', queueEntryId: undefined, appointmentTime: '16:00' }], result: null }));
+    expect(await getEligibleAppointments('DEMO-APT-SECOND')).toEqual([]);
+  });
 });
