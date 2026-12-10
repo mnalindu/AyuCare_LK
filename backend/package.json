@@ -9,6 +9,7 @@
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "typecheck": "prisma generate && tsc --noEmit",
     "lint": "eslint .",
+    "format:check": "node scripts/check-format.mjs",
     "test": "prisma generate && jest --runInBand",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",

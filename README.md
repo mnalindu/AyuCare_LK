@@ -188,6 +188,10 @@ Invoke-RestMethod http://127.0.0.1:3002/api/v1/health
 
 Compose waits for database health, runs `prisma migrate deploy` once via a migration service, then starts the backend. It does not seed a staff login in production mode. For local API workflow checks, create **synthetic** staff/patient records deliberately in this Docker database and use the Postman collection under [docs/postman/](./docs/postman/). To stop containers without deleting data, use `docker compose --env-file .env.docker stop`. Restart with `up -d` and verify data again. **Never run `docker compose down -v`**; the named database volume persists across ordinary stops/restarts. Non-Docker `backend/.env` and `npm run dev` continue to work independently.
 
+## Sprint 02 backend CI
+
+The backend-only GitHub Actions workflow is [web-ci.yml](./.github/workflows/web-ci.yml). It runs formatting, lint, typecheck, migrations, complete backend tests, production build and Docker image build against a disposable CI PostgreSQL service. It does not use the laptop database or repository secrets. See [Sprint 02 CI notes](./docs/sprint-02-ci.md) for manual `main` branch-protection settings, the required **Backend checks** status and local verification limits. Frontend CI and CD are not included.
+
 ## Sprint 01 API contract (target)
 
 | Method | Endpoint | Purpose | Access |
