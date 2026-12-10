@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+.local-backups
+*.tsbuildinfo
+*.log
+test
+README.md
+MEMBER04_README.md
+.git
