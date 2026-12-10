@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { appointmentBoundary, appointmentStore, demoDoctors, patientName, doctorName } from '@/lib/demo/appointments';
 import { clinicToday } from '@/lib/demo/dates';
 import { createDemoStore } from '@/lib/demo/store';
-import { queueEntrySchema, type QueueEntry, type QueueFilters, type PatientCheckInInput, type QueueStatus, type WaitingRoomDisplay } from '../types';
+import { queueEntrySchema, type QueueEntry, type QueueFilters, type PatientCheckInInput, type QueueStatus, type WaitingRoomDisplay, type QueueService } from '../types';
 import { estimateWait, queueSummary } from '../selectors';
 
 export const activeStatuses: QueueStatus[] = ['CALLED', 'IN_CONSULTATION'];
@@ -96,3 +96,4 @@ export async function getWaitingRoomDisplay(): Promise<WaitingRoomDisplay> {
     progress: summary.progress, waiting: summary.waiting, completed: summary.completed, updatedAt: new Date().toISOString(),
   };
 }
+export const queueService: QueueService = { getQueue, getQueueEntry, getEligibleAppointments, checkInPatient, callNextPatient, updateQueueStatus, getEstimatedWaitingTime, getWaitingRoomDisplay };
