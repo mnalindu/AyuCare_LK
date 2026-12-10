@@ -1,44 +1,26 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import {
-  AppText,
-  Avatar,
-  Button,
-  Card,
-  ConfirmSheet,
-  Divider,
-  ErrorState,
-  KeyValueRow,
-  ListRow,
-  SampleDataNote,
-  Screen,
-  SkeletonCard,
-} from '@/components';
-import { APP_VERSION } from '@/config';
-import { BranchAboutNote } from '@/features/directory/components';
+import { AppText, Avatar, Card, ErrorState, KeyValueRow, SkeletonCard } from '@/components';
 import { useDoctorProfile } from '@/features/doctor/hooks';
+import { AboutSection, SettingsSection, SignOutSection } from '@/features/shared/ProfileSections';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { t } from '@/i18n';
 import { stripDoctorTitle } from '@/lib/format';
-import { useSession } from '@/session/session';
-import { spacing } from '@/theme';
+import { createThemedStyles } from '@/theme';
 
 export default function DoctorProfileScreen() {
   const profile = useDoctorProfile();
-  const { signOut } = useSession();
-  const [confirm, setConfirm] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
+  const styles = useStyles();
   const p = profile.data;
 
   return (
-    <Screen title={t('profile.title')} refreshing={profile.isRefetching && !profile.isLoading} onRefresh={() => profile.refetch()}>
+    <TabScreen title={t('profile.title')} refreshing={profile.isRefetching && !profile.isLoading} onRefresh={() => profile.refetch()}>
       {profile.isLoading ? (
         <SkeletonCard lines={4} withBadge={false} />
       ) : profile.isError && !p ? (
         <ErrorState error={profile.error} onRetry={() => profile.refetch()} retrying={profile.isRefetching} />
       ) : p ? (
-        <Card>
+        <Card testID="profile-account-card">
           <View style={styles.head}>
             <Avatar name={p.fullName} size={56} />
             <View style={styles.flex}>
@@ -61,41 +43,14 @@ export default function DoctorProfileScreen() {
         </Card>
       ) : null}
 
-      <Card style={styles.menu}>
-        <ListRow title={t('account.switchHospital')} onPress={() => router.push('/branch-picker')} testID="profile-switch-hospital" />
-        <Divider />
-        <ListRow title={t('password.changeTitle')} onPress={() => router.push('/change-password')} />
-        <Divider />
-        <ListRow title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
-        <Divider />
-        <ListRow title={t('profile.credits')} onPress={() => router.push('/credits')} testID="profile-credits" />
-        <Divider />
-        <ListRow title={t('common.version', { version: APP_VERSION })} />
-        <SampleDataNote />
-        <BranchAboutNote />
-      </Card>
-
-      <Button label={t('auth.signOut')} variant="outline" icon="log-out-outline" onPress={() => setConfirm(true)} />
-
-      <ConfirmSheet
-        visible={confirm}
-        title={t('auth.signOutConfirmTitle')}
-        body={t('auth.signOutConfirmBody')}
-        confirmLabel={t('auth.signOut')}
-        destructive
-        loading={signingOut}
-        onConfirm={async () => {
-          setSigningOut(true);
-          await signOut();
-        }}
-        onCancel={() => setConfirm(false)}
-      />
-    </Screen>
+      <SettingsSection />
+      <AboutSection />
+      <SignOutSection />
+    </TabScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ spacing }) => ({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  menu: { padding: 0, gap: 0, overflow: 'hidden' },
-});
+}));

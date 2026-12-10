@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
@@ -10,14 +9,9 @@ import {
   Avatar,
   Button,
   Card,
-  ConfirmSheet,
-  Divider,
   ErrorState,
   KeyValueRow,
-  ListRow,
   OfflineWriteNote,
-  SampleDataNote,
-  Screen,
   SectionHeader,
   SkeletonCard,
   TextField,
@@ -25,23 +19,19 @@ import {
 } from '@/components';
 import { useProfile, useUpdateProfile } from '@/features/patient/hooks';
 import { profileSchema, type ProfileValues } from '@/features/shared/validation';
-import { APP_VERSION } from '@/config';
-import { BranchAboutNote } from '@/features/directory/components';
+import { AboutSection, SettingsSection, SignOutSection } from '@/features/shared/ProfileSections';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { t } from '@/i18n';
 import { formatDate } from '@/lib/datetime';
 import { useIsOnline } from '@/lib/hooks';
-import { useSession } from '@/session/session';
 import { createThemedStyles, radius, spacing } from '@/theme';
 
 export default function PatientProfile() {
   const styles = useStyles();
   const profile = useProfile();
   const update = useUpdateProfile();
-  const { signOut } = useSession();
   const toast = useToast();
   const online = useIsOnline();
-  const [confirmSignOut, setConfirmSignOut] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const {
@@ -67,13 +57,8 @@ export default function PatientProfile() {
     });
   });
 
-  const onSignOut = async () => {
-    setSigningOut(true);
-    await signOut();
-  };
-
   return (
-    <Screen title={t('profile.title')} refreshing={profile.isRefetching && !profile.isLoading} onRefresh={() => profile.refetch()}>
+    <TabScreen title={t('profile.title')} refreshing={profile.isRefetching && !profile.isLoading} onRefresh={() => profile.refetch()}>
       {profile.isLoading ? (
         <>
           <SkeletonCard lines={3} withBadge={false} />
@@ -83,7 +68,7 @@ export default function PatientProfile() {
         <ErrorState error={profile.error} onRetry={() => profile.refetch()} retrying={profile.isRefetching} />
       ) : p ? (
         <>
-          <Card>
+          <Card testID="profile-account-card">
             <View style={styles.head}>
               <Avatar name={p.fullName} size={56} />
               <View style={styles.flex}>
@@ -170,39 +155,15 @@ export default function PatientProfile() {
         </>
       ) : null}
 
-      <Card style={styles.menu}>
-        <ListRow title={t('account.switchHospital')} onPress={() => router.push('/branch-picker')} testID="profile-switch-hospital" />
-        <Divider />
-        <ListRow title={t('password.changeTitle')} onPress={() => router.push('/change-password')} />
-        <Divider />
-        <ListRow title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
-        <Divider />
-        <ListRow title={t('profile.credits')} onPress={() => router.push('/credits')} testID="profile-credits" />
-        <Divider />
-        <ListRow title={t('common.version', { version: APP_VERSION })} />
-        <SampleDataNote />
-        <BranchAboutNote />
-      </Card>
-
-      <Button label={t('auth.signOut')} variant="outline" icon="log-out-outline" onPress={() => setConfirmSignOut(true)} />
-
-      <ConfirmSheet
-        visible={confirmSignOut}
-        title={t('auth.signOutConfirmTitle')}
-        body={t('auth.signOutConfirmBody')}
-        confirmLabel={t('auth.signOut')}
-        destructive
-        loading={signingOut}
-        onConfirm={onSignOut}
-        onCancel={() => setConfirmSignOut(false)}
-      />
-    </Screen>
+      <SettingsSection />
+      <AboutSection />
+      <SignOutSection />
+    </TabScreen>
   );
 }
 
 const useStyles = createThemedStyles(({ colors }) => ({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  menu: { padding: 0, gap: 0, overflow: 'hidden' },
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
 }));

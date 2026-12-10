@@ -10,12 +10,12 @@ import {
   EmptyState,
   ErrorState,
   OfflineWriteNote,
-  Screen,
   SectionHeader,
   SkeletonList,
   StatusBadge,
   useToast,
 } from '@/components';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { QueueRow } from '@/features/doctor/components';
 import { useCallNext, useDoctorQueue, useQueueAction } from '@/features/doctor/hooks';
 import { callNextBlockedMessage, queueErrorMessage } from '@/features/doctor/logic';
@@ -84,7 +84,7 @@ export default function DoctorQueueScreen() {
   const skipped = q?.entries.filter((e) => e.status === 'SKIPPED').length ?? 0;
 
   return (
-    <Screen title={t('doctor.queue.title')} refreshing={query.isRefetching && !query.isLoading} onRefresh={() => query.refetch()}>
+    <TabScreen title={t('doctor.queue.title')} refreshing={query.isRefetching && !query.isLoading} onRefresh={() => query.refetch()}>
       {query.isLoading ? (
         <SkeletonList count={4} lines={1} />
       ) : query.isError && !q ? (
@@ -197,7 +197,7 @@ export default function DoctorQueueScreen() {
         onConfirm={() => onAction('SKIP')}
         onCancel={() => setConfirmSkip(false)}
       />
-    </Screen>
+    </TabScreen>
   );
 }
 

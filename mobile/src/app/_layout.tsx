@@ -70,6 +70,7 @@ function ThemedRoot() {
               headerStyle: { backgroundColor: colors.surface },
               headerShadowVisible: false,
               headerBackButtonDisplayMode: 'minimal',
+              animation: 'slide_from_right',
             }}
           >
             <Stack.Screen name="index" />

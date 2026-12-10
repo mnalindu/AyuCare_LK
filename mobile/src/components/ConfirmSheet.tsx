@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, SlideInDown, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
-import { createThemedStyles, spacing } from '@/theme';
+import { createThemedStyles, spacing, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -36,8 +37,14 @@ export function ConfirmSheet({
 }: ConfirmSheetProps) {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
+  const { motion } = useTheme();
+  const reduce = useReducedMotion();
+  // The backdrop fades with the modal; the sheet rises on a spring (a short fade with reduce motion).
+  const entering = reduce
+    ? FadeIn.duration(motion.duration.fast)
+    : SlideInDown.springify().damping(motion.spring.damping).stiffness(motion.spring.stiffness);
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={loading ? undefined : onCancel} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={loading ? undefined : onCancel} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
         <Pressable
           style={styles.backdrop}
@@ -45,7 +52,8 @@ export function ConfirmSheet({
           accessibilityRole="button"
           accessibilityLabel={cancelLabel}
         />
-        <View
+        <Animated.View
+          entering={entering}
           style={[styles.sheet, { paddingBottom: spacing.lg + insets.bottom }]}
           accessibilityViewIsModal
           accessibilityRole="alert"
@@ -70,7 +78,7 @@ export function ConfirmSheet({
             />
             <Button label={cancelLabel} onPress={onCancel} variant="ghost" disabled={loading} />
           </View>
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   );

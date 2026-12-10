@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { AppText, Badge, Card, DateStrip, EmptyState, ErrorState, Screen, SectionHeader, Skeleton, SkeletonCard } from '@/components';
+import { AppText, Badge, Card, DateStrip, EmptyState, ErrorState, SectionHeader, Skeleton, SkeletonCard } from '@/components';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { useSchedule } from '@/features/doctor/hooks';
 import { t } from '@/i18n';
 import { addDays, formatDate, formatTime12, todayColombo, weekRange } from '@/lib/datetime';
@@ -21,7 +22,7 @@ export default function DoctorSchedule() {
   const byDate = new Map(days.map((d) => [d.date, d]));
 
   return (
-    <Screen title={t('doctor.schedule.title')} refreshing={query.isRefetching && !query.isLoading} onRefresh={() => query.refetch()}>
+    <TabScreen title={t('doctor.schedule.title')} refreshing={query.isRefetching && !query.isLoading} onRefresh={() => query.refetch()}>
       <AppText variant="caption" color="textMuted">
         {t('doctor.schedule.note')}
       </AppText>
@@ -94,7 +95,7 @@ export default function DoctorSchedule() {
           )}
         </>
       )}
-    </Screen>
+    </TabScreen>
   );
 }
 

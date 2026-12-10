@@ -7,6 +7,7 @@ export { APPOINTMENT_TONE, Badge, PRIORITY_TONE, QUEUE_TONE, StatusBadge, badgeT
 export { Button, type ButtonVariant, type IconName } from './Button';
 export { Card } from './Card';
 export { ConfirmSheet } from './ConfirmSheet';
+export { CountUpText } from './CountUpText';
 export { FadeInView } from './FadeInView';
 export { FeatureCard } from './FeatureCard';
 export { GlassHeader } from './GlassHeader';
@@ -14,6 +15,7 @@ export { GlassBlurTarget, GlassSurface } from './GlassSurface';
 export { IconButton, type IconButtonVariant } from './IconButton';
 export { InfoCard, type InfoTone } from './InfoCard';
 export { PageIndicator } from './PageIndicator';
+export { ProgressRing } from './ProgressRing';
 export { DateStrip, ProgressBar, SegmentedControl, SlotGrid, type SegmentOption } from './Pickers';
 export { Divider, KeyValueRow, ListRow, SectionHeader } from './Rows';
 export { Screen } from './Screen';

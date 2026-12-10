@@ -1,8 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useMemo, type ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { fontFamily, useTheme, type ThemeColors } from '@/theme';
+
+import { GlassTabBar } from './GlassTabBar';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -13,10 +16,14 @@ export function tabScreenOptions(colors: ThemeColors) {
     tabBarActiveTintColor: colors.primary,
     tabBarInactiveTintColor: colors.textMuted,
     tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontSize: 12 },
-    tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, minHeight: 56 },
-    tabBarItemStyle: { minHeight: 48 },
     tabBarAllowFontScaling: false,
+    sceneStyle: { backgroundColor: colors.background },
   } as const;
+}
+
+/** Glass tab bar for both apps (pass to `<Tabs tabBar={renderTabBar}>`). */
+export function renderTabBar(props: BottomTabBarProps) {
+  return <GlassTabBar {...props} />;
 }
 
 export function useTabScreenOptions() {
@@ -41,6 +48,7 @@ export function stackScreenOptions(colors: ThemeColors) {
     headerShadowVisible: false,
     headerBackButtonDisplayMode: 'minimal',
     contentStyle: { backgroundColor: colors.background },
+    animation: 'slide_from_right',
   } as const;
 }
 

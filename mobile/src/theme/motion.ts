@@ -32,6 +32,12 @@ export const motion = {
   },
   /** Landing header: glass after this scroll offset (dp); logo shrinks to this scale. */
   header: { glassAt: 40, logoScale: 0.88 },
+  /** Count-up numbers (doctor summary) and smooth number changes (queue position). */
+  count: { firstLoad: 900, change: 400 },
+  /** Progress ring sweep (ms). */
+  ring: 700,
+  /** Patient home hero card: rotates through this many photos. */
+  homeHero: { images: 3 },
   /** Search screen: the field rises from about where the landing search sits (dp). */
   search: { fieldRise: 96 },
   /** Logo intro and opening splash timeline (ms from start). Full run <= 1.8 s. */

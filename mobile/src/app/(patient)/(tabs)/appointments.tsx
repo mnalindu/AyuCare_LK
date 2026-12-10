@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { AppointmentScope } from '@/api';
-import { Button, EmptyState, ErrorState, Screen, SegmentedControl, SkeletonList } from '@/components';
+import { Button, EmptyState, ErrorState, SegmentedControl, SkeletonList } from '@/components';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { bookingDraft } from '@/features/patient/bookingDraft';
 import { AppointmentCard } from '@/features/patient/components';
 import { useAppointments } from '@/features/patient/hooks';
@@ -26,7 +27,7 @@ export default function AppointmentsScreen() {
   const query = useAppointments(scope);
 
   return (
-    <Screen
+    <TabScreen
       title={t('appointments.title')}
       refreshing={query.isRefetching && !query.isLoading}
       onRefresh={() => query.refetch()}
@@ -59,7 +60,7 @@ export default function AppointmentsScreen() {
           ))}
         </View>
       )}
-    </Screen>
+    </TabScreen>
   );
 }
 

@@ -1,12 +1,12 @@
 import { Tabs } from 'expo-router/js-tabs';
 
-import { tabIcon, useTabScreenOptions } from '@/features/shared/navigation';
+import { renderTabBar, tabIcon, useTabScreenOptions } from '@/features/shared/navigation';
 import { t } from '@/i18n';
 
 export default function PatientTabs() {
   const screenOptions = useTabScreenOptions();
   return (
-    <Tabs screenOptions={screenOptions}>
+    <Tabs screenOptions={screenOptions} tabBar={renderTabBar}>
       <Tabs.Screen name="home" options={{ title: t('tab.home'), tabBarIcon: tabIcon('home', 'home-outline') }} />
       <Tabs.Screen
         name="appointments"

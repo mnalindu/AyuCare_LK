@@ -1,7 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { View } from 'react-native';
 
-import { AppText, Button, Card, EmptyState, ErrorState, ProgressBar, Screen, Skeleton, StatusBadge } from '@/components';
+import { AppText, Button, Card, EmptyState, ErrorState, ProgressBar, Skeleton, StatusBadge } from '@/components';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { doctorTitle } from '@/features/patient/components';
 import { useMyQueue } from '@/features/patient/hooks';
 import { aheadLabel, useCalledHaptic, waitLabel } from '@/features/patient/queue';
@@ -68,7 +69,7 @@ export default function QueueScreen() {
   const refresh = () => query.refetch();
 
   return (
-    <Screen title={t('queue.title')} refreshing={query.isRefetching && !query.isLoading} onRefresh={refresh}>
+    <TabScreen title={t('queue.title')} refreshing={query.isRefetching && !query.isLoading} onRefresh={refresh}>
       {query.isLoading ? (
         <Card>
           <Skeleton width="40%" height={14} />
@@ -141,7 +142,7 @@ export default function QueueScreen() {
           </View>
         </>
       )}
-    </Screen>
+    </TabScreen>
   );
 }
 

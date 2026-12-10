@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   AppText,
@@ -7,25 +7,47 @@ import {
   Card,
   EmptyState,
   ErrorState,
-  Screen,
   SectionHeader,
   Skeleton,
   SkeletonList,
-  StatCard,
   StatusBadge,
 } from '@/components';
-import { BranchChip } from '@/features/directory/components';
 import { DoctorAppointmentRow } from '@/features/doctor/components';
 import { useDoctorAppointments, useDoctorQueue } from '@/features/doctor/hooks';
 import { todayStats } from '@/features/doctor/logic';
-import { AccountMenuButton } from '@/features/shared/AccountMenu';
+import { TodaySummary } from '@/features/doctor/TodaySummary';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { t } from '@/i18n';
-import { formatDate, todayColombo } from '@/lib/datetime';
+import { formatTime12, todayColombo } from '@/lib/datetime';
 import { lastName, stripDoctorTitle } from '@/lib/format';
 import { useSession } from '@/session/session';
-import { spacing } from '@/theme';
+import { createThemedStyles } from '@/theme';
+import type { DoctorAppointment } from '@/types';
+
+function Timeline({ items }: { items: DoctorAppointment[] }) {
+  const styles = useStyles();
+  return (
+    <View testID="doctor-timeline">
+      {items.map((a, i) => (
+        <View key={a.id} style={styles.tlRow}>
+          <View style={styles.tlRail}>
+            <View style={[styles.tlDot, a.status === 'COMPLETED' ? styles.tlDotDone : null]} />
+            {i < items.length - 1 ? <View style={styles.tlLine} /> : null}
+          </View>
+          <View style={styles.tlBody}>
+            <AppText variant="small" color="textMuted" tabular importantForAccessibility="no" accessibilityElementsHidden>
+              {formatTime12(a.time)}
+            </AppText>
+            <DoctorAppointmentRow appointment={a} onPress={() => router.push(`/doctor/appointments/${a.id}`)} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
 
 export default function DoctorToday() {
+  const styles = useStyles();
   const { user } = useSession();
   const today = todayColombo();
   const appts = useDoctorAppointments(today, today, '', 30_000);
@@ -39,43 +61,34 @@ export default function DoctorToday() {
   };
 
   return (
-    <Screen
-      title={t('doctor.greeting', { name: lastName(stripDoctorTitle(user?.fullName ?? '')) })}
-      subtitle={formatDate(today, 'long')}
-      headerRight={<AccountMenuButton />}
-      refreshing={(appts.isRefetching || queue.isRefetching) && !appts.isLoading}
-      onRefresh={onRefresh}
-    >
-      <BranchChip onPress={() => router.push('/branch-picker')} />
+    <TabScreen title={t('tab.today')} refreshing={(appts.isRefetching || queue.isRefetching) && !appts.isLoading} onRefresh={onRefresh}>
       {appts.isLoading || queue.isLoading ? (
-        <View style={styles.stats}>
-          {[0, 1, 2, 3].map((i) => (
-            <View key={i} style={styles.statSkeleton}>
-              <Skeleton height={64} rounded={12} />
-            </View>
-          ))}
-        </View>
+        <Card>
+          <Skeleton height={24} width="60%" />
+          <View style={styles.stats}>
+            {[0, 1, 2].map((i) => (
+              <View key={i} style={styles.stat}>
+                <Skeleton height={48} rounded={12} />
+              </View>
+            ))}
+          </View>
+        </Card>
       ) : (
-        <View style={styles.stats}>
-          <StatCard label={t('doctor.stat.appointments')} value={String(stats.appointments)} />
-          <StatCard label={t('doctor.stat.waiting')} value={String(stats.waiting)} />
-          <StatCard label={t('doctor.stat.completed')} value={String(stats.completed)} />
-          {stats.avgConsult !== null ? (
-            <StatCard label={t('doctor.stat.avgConsult')} value={t('common.minutesShort', { count: stats.avgConsult })} />
-          ) : null}
-        </View>
+        <TodaySummary name={lastName(stripDoctorTitle(user?.fullName ?? ''))} date={today} stats={stats} />
       )}
 
       <SectionHeader title={t('doctor.nextPatient')} />
       {queue.isError && !queue.data ? (
         <ErrorState error={queue.error} onRetry={() => queue.refetch()} retrying={queue.isRefetching} />
       ) : (
-        <Card>
+        <Card testID="doctor-next-patient">
           {next ? (
             <View style={styles.next}>
-              <AppText variant="title" tabular>
-                {next.queueNumber}
-              </AppText>
+              <View style={styles.badgeNumber}>
+                <AppText variant="h2" color="primary" tabular>
+                  {next.queueNumber}
+                </AppText>
+              </View>
               <View style={styles.flex}>
                 <AppText variant="bodyStrong">{next.patientDisplayName}</AppText>
                 <StatusBadge kind="queue" status={next.status} />
@@ -90,11 +103,7 @@ export default function DoctorToday() {
         </Card>
       )}
 
-      <SectionHeader
-        title={t('doctor.todayList')}
-        actionLabel={t('doctor.appts.title')}
-        onAction={() => router.push('/doctor/appointments')}
-      />
+      <SectionHeader title={t('doctor.todayList')} actionLabel={t('doctor.appts.title')} onAction={() => router.push('/doctor/appointments')} />
       {appts.isLoading ? (
         <SkeletonList count={3} />
       ) : appts.isError && !appts.data ? (
@@ -102,20 +111,46 @@ export default function DoctorToday() {
       ) : !appts.data?.length ? (
         <EmptyState title={t('doctor.noToday')} body={t('doctor.noTodayBody')} />
       ) : (
-        <View style={styles.list}>
-          {appts.data.map((a) => (
-            <DoctorAppointmentRow key={a.id} appointment={a} onPress={() => router.push(`/doctor/appointments/${a.id}`)} />
-          ))}
-        </View>
+        <Timeline items={appts.data} />
       )}
-    </Screen>
+    </TabScreen>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, spacing, radius, touch }) => ({
   flex: { flex: 1, gap: spacing.xs },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  statSkeleton: { flexGrow: 1, flexBasis: '45%', minWidth: 140 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
+  stat: {
+    flexGrow: 1,
+    flexBasis: '30%',
+    minWidth: touch.minSize * 2,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    gap: spacing.xxs,
+  },
   next: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  list: { gap: spacing.md },
-});
+  badgeNumber: {
+    minWidth: touch.minSize + spacing.lg,
+    minHeight: touch.minSize + spacing.lg,
+    borderRadius: radius.lg,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+  },
+  tlRow: { flexDirection: 'row', gap: spacing.md },
+  tlRail: { width: spacing.lg, alignItems: 'center' },
+  tlDot: {
+    width: spacing.md,
+    height: spacing.md,
+    borderRadius: radius.pill,
+    marginTop: spacing.xs,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.primarySoft,
+  },
+  tlDotDone: { backgroundColor: colors.success },
+  tlLine: { flex: 1, width: 2, backgroundColor: colors.border, marginTop: spacing.xs },
+  tlBody: { flex: 1, gap: spacing.xs, paddingBottom: spacing.md },
+}));

@@ -1,52 +1,144 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useIsFocused } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
-import { AppText, Button, Card, EmptyState, ErrorState, Screen, SectionHeader, SkeletonCard, type IconName } from '@/components';
-import { BranchChip } from '@/features/directory/components';
+import {
+  AnimatedPressable,
+  AppText,
+  Button,
+  Card,
+  CountUpText,
+  EmptyState,
+  ErrorState,
+  ProgressRing,
+  SectionHeader,
+  SkeletonCard,
+  type IconName,
+} from '@/components';
+import { heroImages } from '@/config/media';
+import { useCarouselAutoplay } from '@/features/landing/HeroCarousel';
 import { bookingDraft } from '@/features/patient/bookingDraft';
 import { AppointmentCard } from '@/features/patient/components';
+import { greeting } from '@/features/patient/greeting';
 import { useAppointments, useMyQueue } from '@/features/patient/hooks';
 import { aheadLabel } from '@/features/patient/queue';
-import { AccountMenuButton } from '@/features/shared/AccountMenu';
+import { TabScreen } from '@/features/shared/TabScreen';
 import { t } from '@/i18n';
-import { colomboHour, formatDate, todayColombo } from '@/lib/datetime';
+import { formatDate, todayColombo } from '@/lib/datetime';
 import { firstName } from '@/lib/format';
+import { useAppActive } from '@/lib/hooks';
 import { useSession } from '@/session/session';
-import { createThemedStyles, radius, spacing, touch, useTheme } from '@/theme';
-
-function greeting(name: string): string {
-  const h = colomboHour();
-  if (h < 12) return t('home.greeting.morning', { name });
-  if (h < 17) return t('home.greeting.afternoon', { name });
-  return t('home.greeting.evening', { name });
-}
+import { createThemedStyles, useTheme } from '@/theme';
+import type { PatientQueue } from '@/types';
 
 function startBooking() {
   bookingDraft.startBooking();
   router.push('/book');
 }
 
-function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+/** Compact hero: three photos that rotate (still with reduce motion), greeting and date over a scrim. */
+function HeroCard({ name }: { name: string }) {
   const styles = useStyles();
-  const { colors } = useTheme();
+  const { colors, motion } = useTheme();
+  const reduce = useReducedMotion();
+  const focused = useIsFocused();
+  const appActive = useAppActive();
+  const images = heroImages.slice(0, motion.homeHero.images);
+  const [index] = useCarouselAutoplay(images.length, motion.hero.interval, !reduce && focused && appActive);
+  const image = images[index];
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [styles.action, pressed ? styles.pressed : null]}
+    <View style={styles.hero} testID="home-hero">
+      {image && image.kind === 'image' ? (
+        <Image
+          source={image.source}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={{ duration: reduce ? motion.duration.base : motion.hero.crossfade, effect: 'cross-dissolve' }}
+          style={StyleSheet.absoluteFill}
+          accessible={false}
+        />
+      ) : (
+        <View style={[StyleSheet.absoluteFill, styles.heroPlaceholder]} />
+      )}
+      <LinearGradient pointerEvents="none" colors={[colors.transparent, colors.scrim]} style={StyleSheet.absoluteFill} />
+      <View style={styles.heroText}>
+        <AppText variant="h2" color="onImage" accessibilityRole="header" testID="home-greeting">
+          {greeting(name)}
+        </AppText>
+        <AppText variant="label" color="onImage">
+          {formatDate(todayColombo(), 'long')}
+        </AppText>
+      </View>
+    </View>
+  );
+}
+
+function QueueCard({ queue }: { queue: PatientQueue }) {
+  const styles = useStyles();
+  const progress = queue.progress ?? (queue.status === 'CALLED' || queue.status === 'IN_CONSULTATION' ? 1 : null);
+  const statusLine = queue.status === 'WAITING' ? aheadLabel(queue.patientsAhead) : t(`queue.status.${queue.status}`);
+  return (
+    <Card
+      onPress={() => router.push('/queue')}
+      accessibilityLabel={`${t('home.todayQueue')}: ${queue.queueNumber}, ${statusLine}`}
+      testID="home-queue-card"
     >
-      <Ionicons name={icon} size={24} color={colors.primary} />
+      <View style={styles.queueRow}>
+        <ProgressRing
+          progress={progress}
+          accessibilityLabel={progress !== null ? t('home.queueProgress', { percent: Math.round(progress * 100) }) : undefined}
+        >
+          <AppText variant="small" color="textMuted">
+            {t('home.queueNumber')}
+          </AppText>
+          <AppText variant="h3" tabular numberOfLines={1}>
+            {queue.queueNumber}
+          </AppText>
+        </ProgressRing>
+        <View style={styles.flex}>
+          <AppText variant="label" color="textMuted">
+            {t('home.todayQueue')}
+          </AppText>
+          {queue.status === 'WAITING' && queue.patientsAhead > 0 ? (
+            <View style={styles.aheadRow}>
+              <CountUpText value={queue.patientsAhead} mode="change" variant="h2" color="primary" accessibilityLabel={statusLine} />
+              <AppText variant="bodyStrong" style={styles.flex}>
+                {t(queue.patientsAhead === 1 ? 'home.aheadWord.one' : 'home.aheadWord.other')}
+              </AppText>
+            </View>
+          ) : (
+            <AppText variant="bodyStrong">{statusLine}</AppText>
+          )}
+          <AppText variant="caption" color="primary">
+            {t('home.viewQueue')}
+          </AppText>
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+function QuickAction({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
+  const styles = useStyles();
+  const { colors, iconSize } = useTheme();
+  return (
+    <AnimatedPressable onPress={onPress} accessibilityLabel={label} style={styles.action} testID={testID}>
+      <View style={styles.actionIcon}>
+        <Ionicons name={icon} size={iconSize.lg} color={colors.primary} />
+      </View>
       <AppText variant="label" align="center" numberOfLines={2}>
         {label}
       </AppText>
-    </Pressable>
+    </AnimatedPressable>
   );
 }
 
 export default function PatientHome() {
   const styles = useStyles();
+  const { colors, iconSize } = useTheme();
   const { user } = useSession();
   const upcoming = useAppointments('upcoming');
   const queue = useMyQueue(30_000);
@@ -60,39 +152,10 @@ export default function PatientHome() {
   };
 
   return (
-    <Screen
-      title={greeting(firstName(user?.fullName ?? ''))}
-      subtitle={formatDate(today, 'long')}
-      headerRight={<AccountMenuButton />}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
-    >
-      <BranchChip onPress={() => router.push('/branch-picker')} />
-      {queue.data && queue.data.status !== 'COMPLETED' ? (
-        <Card
-          tone="primary"
-          onPress={() => router.push('/queue')}
-          accessibilityLabel={`${t('home.todayQueue')}: ${queue.data.queueNumber}, ${t(`queue.status.${queue.data.status}`)}`}
-          testID="home-queue-card"
-        >
-          <AppText variant="label" color="textOnPrimary">
-            {t('home.todayQueue')}
-          </AppText>
-          <View style={styles.queueRow}>
-            <AppText variant="display" color="textOnPrimary" tabular>
-              {queue.data.queueNumber}
-            </AppText>
-            <View style={styles.flex}>
-              <AppText variant="bodyStrong" color="textOnPrimary">
-                {queue.data.status === 'WAITING' ? aheadLabel(queue.data.patientsAhead) : t(`queue.status.${queue.data.status}`)}
-              </AppText>
-              <AppText variant="caption" color="textOnPrimary">
-                {t('home.viewQueue')}
-              </AppText>
-            </View>
-          </View>
-        </Card>
-      ) : null}
+    <TabScreen title={t('tab.home')} refreshing={refreshing} onRefresh={onRefresh}>
+      <HeroCard name={firstName(user?.fullName ?? '')} />
+
+      {queue.data && queue.data.status !== 'COMPLETED' ? <QueueCard queue={queue.data} /> : null}
 
       <SectionHeader title={t('home.nextAppointment')} />
       {upcoming.isLoading ? (
@@ -101,42 +164,69 @@ export default function PatientHome() {
         <ErrorState error={upcoming.error} onRetry={() => upcoming.refetch()} retrying={upcoming.isRefetching} />
       ) : next ? (
         <View style={styles.gap}>
-          <AppointmentCard appointment={next} onPress={() => router.push(`/appointment/${next.id}`)} />
+          <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.accentBorder}>
+            <AppointmentCard appointment={next} onPress={() => router.push(`/appointment/${next.id}`)} />
+          </LinearGradient>
           {next.date === today && !queue.data ? (
             <Button label={t('home.viewQueue')} variant="secondary" icon="people-outline" onPress={() => router.push('/queue')} />
           ) : null}
         </View>
       ) : (
         <Card>
-          <EmptyState
-            title={t('home.noUpcoming')}
-            body={t('home.noUpcomingBody')}
-            actionLabel={t('home.book')}
-            onAction={startBooking}
-          />
+          <EmptyState title={t('home.noUpcoming')} body={t('home.noUpcomingBody')} actionLabel={t('home.book')} onAction={startBooking} />
         </Card>
       )}
 
       <SectionHeader title={t('home.quickActions')} />
-      <View style={styles.actions}>
-        <QuickAction icon="add-circle-outline" label={t('home.action.book')} onPress={startBooking} />
-        <QuickAction icon="calendar-outline" label={t('home.action.appointments')} onPress={() => router.push('/appointments')} />
-        <QuickAction icon="person-outline" label={t('home.action.profile')} onPress={() => router.push('/profile')} />
+      <View style={styles.grid}>
+        <QuickAction icon="add-circle-outline" label={t('home.action.book')} onPress={startBooking} testID="home-action-book" />
+        <QuickAction icon="calendar-outline" label={t('home.action.appointments')} onPress={() => router.push('/appointments')} testID="home-action-appointments" />
+        <QuickAction icon="people-outline" label={t('home.action.queue')} onPress={() => router.push('/queue')} testID="home-action-queue" />
+        <QuickAction icon="person-outline" label={t('home.action.profile')} onPress={() => router.push('/profile')} testID="home-action-profile" />
       </View>
 
-    </Screen>
+      <AnimatedPressable
+        onPress={() => router.push('/search')}
+        accessibilityLabel={t('home.findDoctor')}
+        accessibilityHint={t('home.findDoctorBody')}
+        style={styles.findRow}
+        testID="home-find-doctor"
+      >
+        <View style={styles.actionIcon}>
+          <Ionicons name="search-outline" size={iconSize.md} color={colors.primary} />
+        </View>
+        <View style={styles.flex}>
+          <AppText variant="bodyStrong">{t('home.findDoctor')}</AppText>
+          <AppText variant="caption" color="textMuted">
+            {t('home.findDoctorBody')}
+          </AppText>
+        </View>
+        <Ionicons name="chevron-forward" size={iconSize.md} color={colors.textMuted} />
+      </AnimatedPressable>
+    </TabScreen>
   );
 }
 
-const useStyles = createThemedStyles(({ colors }) => ({
+const useStyles = createThemedStyles(({ colors, spacing, radius, touch, elevation }) => ({
   flex: { flex: 1 },
   gap: { gap: spacing.sm },
+  hero: {
+    height: touch.minSize * 3.5,
+    borderRadius: radius.card,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    backgroundColor: colors.surfaceAlt,
+  },
+  heroPlaceholder: { backgroundColor: colors.primary },
+  heroText: { padding: spacing.lg, gap: spacing.xxs },
   queueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  actions: { flexDirection: 'row', gap: spacing.sm },
+  aheadRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
+  accentBorder: { borderRadius: radius.card + spacing.xxs, padding: spacing.xxs },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   action: {
-    flex: 1,
-    minHeight: 88,
-    minWidth: touch.minSize,
+    flexGrow: 1,
+    flexBasis: '45%',
+    minHeight: touch.minSize * 2,
     backgroundColor: colors.surface,
     borderRadius: radius.card,
     borderWidth: 1,
@@ -144,8 +234,26 @@ const useStyles = createThemedStyles(({ colors }) => ({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
+    padding: spacing.sm,
+    ...elevation.level1,
   },
-  pressed: { backgroundColor: colors.neutralBg },
+  actionIcon: {
+    width: touch.minSize - spacing.sm,
+    height: touch.minSize - spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  findRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: touch.minSize + spacing.lg,
+    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
 }));
