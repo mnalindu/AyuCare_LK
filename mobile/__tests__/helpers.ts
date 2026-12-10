@@ -1,0 +1,25 @@
+import { mockApi, mockConfig } from '@/api/mock';
+import { resetMockDb } from '@/api/mock/db';
+import { tokenStore } from '@/session/tokenStore';
+import type { MobileRole } from '@/types';
+
+/** A fixed "now": Thursday 10 Dec 2026, 07:00 in Colombo (01:30 UTC). */
+export const FIXED_NOW = new Date('2026-12-10T01:30:00Z');
+
+export function setupMock(now: Date = FIXED_NOW): void {
+  mockConfig.latencyMs = [0, 0];
+  mockConfig.failRate = 0;
+  mockConfig.autoAdvanceMs = 0;
+  mockConfig.now = () => now;
+  resetMockDb(now);
+}
+
+export async function signInAs(role: MobileRole): Promise<void> {
+  const res = await mockApi.auth.demoLogin(role);
+  await tokenStore.save({ accessToken: res.accessToken, refreshToken: res.refreshToken }, res.user);
+}
+
+export async function signInWithEmail(email: string): Promise<void> {
+  const res = await mockApi.auth.login('PATIENT', { email, password: 'any-password-1' });
+  await tokenStore.save({ accessToken: res.accessToken, refreshToken: res.refreshToken }, res.user);
+}

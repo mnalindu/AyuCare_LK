@@ -1,0 +1,188 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { StyleSheet, View } from 'react-native';
+
+import { isMockMode } from '@/api';
+import { AppText, Button, Card, Divider, Screen, SegmentedControl, TextField } from '@/components';
+import { signInErrorMessage } from '@/features/shared/authErrors';
+import { signInSchema, type SignInValues } from '@/features/shared/validation';
+import { t } from '@/i18n';
+import { useSession } from '@/session/session';
+import { colors, radius, spacing } from '@/theme';
+import type { MobileRole } from '@/types';
+
+export default function SignInScreen() {
+  const { signIn, signInDemo, notice, clearNotice } = useSession();
+  const [mode, setMode] = useState<MobileRole>('PATIENT');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [demoPending, setDemoPending] = useState<MobileRole | null>(null);
+
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<SignInValues>({ resolver: zodResolver(signInSchema), defaultValues: { email: '', password: '' } });
+
+  const onSubmit = handleSubmit(async (values) => {
+    setFormError(null);
+    clearNotice();
+    try {
+      await signIn(mode, values);
+    } catch (error) {
+      setFormError(signInErrorMessage(error));
+    }
+  });
+
+  const onDemo = async (role: MobileRole) => {
+    setFormError(null);
+    clearNotice();
+    setDemoPending(role);
+    try {
+      await signInDemo(role);
+    } catch (error) {
+      setFormError(signInErrorMessage(error));
+    } finally {
+      setDemoPending(null);
+    }
+  };
+
+  const message = formError ?? notice;
+  const busy = isSubmitting || demoPending !== null;
+
+  return (
+    <Screen>
+      <View style={styles.brand}>
+        <View style={styles.logo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <AppText variant="title" color="textOnPrimary">
+            A
+          </AppText>
+        </View>
+        <AppText variant="title" accessibilityRole="header">
+          {t('app.name')}
+        </AppText>
+        <AppText variant="body" color="textMuted" align="center">
+          {t('auth.subtitle')}
+        </AppText>
+      </View>
+
+      <Card>
+        <SegmentedControl
+          accessibilityLabel={t('auth.title')}
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            setFormError(null);
+          }}
+          options={[
+            { value: 'PATIENT', label: t('auth.mode.patient') },
+            { value: 'DOCTOR', label: t('auth.mode.doctor') },
+          ]}
+        />
+        {mode === 'DOCTOR' ? (
+          <AppText variant="caption" color="textMuted">
+            {t('auth.doctorHint')}
+          </AppText>
+        ) : null}
+
+        <Controller
+          control={control}
+          name="email"
+          render={({ field }) => (
+            <TextField
+              label={t('auth.email')}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.email?.message}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoComplete="email"
+              textContentType="username"
+              returnKeyType="next"
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="password"
+          render={({ field }) => (
+            <TextField
+              label={t('auth.password')}
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+              error={errors.password?.message}
+              secure
+              autoCapitalize="none"
+              autoComplete="password"
+              textContentType="password"
+              returnKeyType="go"
+              onSubmitEditing={() => onSubmit()}
+            />
+          )}
+        />
+
+        {message ? (
+          <View style={styles.error} accessibilityRole="alert" accessibilityLiveRegion="assertive">
+            <AppText variant="label" color="danger">
+              {message}
+            </AppText>
+          </View>
+        ) : null}
+
+        <Button label={t('auth.submit')} onPress={() => onSubmit()} loading={isSubmitting} disabled={busy} testID="sign-in-submit" />
+
+        <View style={styles.links}>
+          <Button label={t('auth.forgot')} onPress={() => router.push('/forgot-password')} variant="ghost" block={false} />
+          {mode === 'PATIENT' ? (
+            <Button label={t('auth.createAccount')} onPress={() => router.push('/register')} variant="ghost" block={false} />
+          ) : null}
+        </View>
+      </Card>
+
+      {isMockMode ? (
+        <Card tone="muted">
+          <AppText variant="caption" color="textMuted">
+            {t('auth.demoHint')}
+          </AppText>
+          <Button
+            label={t('auth.demoPatient')}
+            onPress={() => onDemo('PATIENT')}
+            variant="secondary"
+            icon="person-outline"
+            loading={demoPending === 'PATIENT'}
+            disabled={busy}
+            testID="demo-patient"
+          />
+          <Divider />
+          <Button
+            label={t('auth.demoDoctor')}
+            onPress={() => onDemo('DOCTOR')}
+            variant="secondary"
+            icon="medkit-outline"
+            loading={demoPending === 'DOCTOR'}
+            disabled={busy}
+            testID="demo-doctor"
+          />
+        </Card>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  brand: { alignItems: 'center', gap: spacing.xs, marginTop: spacing.xl, marginBottom: spacing.sm },
+  logo: {
+    width: 56,
+    height: 56,
+    borderRadius: radius.card,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.sm,
+  },
+  error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
+  links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+});

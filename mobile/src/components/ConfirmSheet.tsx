@@ -1,0 +1,91 @@
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { t } from '@/i18n';
+import { colors, radius, spacing } from '@/theme';
+
+import { AppText } from './AppText';
+import { Button } from './Button';
+
+export type ConfirmSheetProps = {
+  visible: boolean;
+  title: string;
+  body?: string;
+  confirmLabel: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+  loading?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+  children?: ReactNode;
+};
+
+/** Bottom sheet that confirms an action (always used for destructive ones). */
+export function ConfirmSheet({
+  visible,
+  title,
+  body,
+  confirmLabel,
+  cancelLabel = t('common.cancel'),
+  destructive = false,
+  loading = false,
+  onConfirm,
+  onCancel,
+  children,
+}: ConfirmSheetProps) {
+  const insets = useSafeAreaInsets();
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={loading ? undefined : onCancel} statusBarTranslucent>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
+        <Pressable
+          style={styles.backdrop}
+          onPress={loading ? undefined : onCancel}
+          accessibilityRole="button"
+          accessibilityLabel={cancelLabel}
+        />
+        <View
+          style={[styles.sheet, { paddingBottom: spacing.lg + insets.bottom }]}
+          accessibilityViewIsModal
+          accessibilityRole="alert"
+        >
+          <View style={styles.handle} />
+          <AppText variant="heading" accessibilityRole="header">
+            {title}
+          </AppText>
+          {body ? (
+            <AppText variant="body" color="textMuted">
+              {body}
+            </AppText>
+          ) : null}
+          {children}
+          <View style={styles.actions}>
+            <Button
+              label={confirmLabel}
+              onPress={onConfirm}
+              variant={destructive ? 'destructive' : 'primary'}
+              loading={loading}
+              testID="confirm-sheet-confirm"
+            />
+            <Button label={cancelLabel} onPress={onCancel} variant="ghost" disabled={loading} />
+          </View>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
+  sheet: {
+    backgroundColor: colors.surface,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing.md,
+    gap: spacing.md,
+  },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.borderStrong },
+  actions: { gap: spacing.sm, marginTop: spacing.sm },
+});
