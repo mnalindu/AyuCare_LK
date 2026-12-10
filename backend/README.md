@@ -8,6 +8,10 @@ Appointment and Doctor Schedule endpoints are implemented under `/api/v1/appoint
 
 Queue/check-in/call-next/consultation timing and privacy-safe waiting-room APIs are implemented in `src/queue/`. See `../docs/sprint-02-api-contracts.md` for exact endpoints, transitions, prediction formula and Postman examples. `QUEUE_FALLBACK_MINUTES` is optional (default 15, valid 5–120) and controls predictions when fewer than three recent doctor consultations exist. Queue HTTP tests use the same isolated test database as appointment tests. The public waiting-room response contains queue numbers, statuses and estimates only.
 
+## Sprint 02 Clinical backend
+
+Assigned-doctor encounter/history and draft/issued prescription APIs are implemented in `src/clinical/`. See `../docs/sprint-02-api-contracts.md` for roles, validation, doctor-entered medicine representation and Postman examples. Queue-linked encounter completion updates timing, queue and appointment atomically. Clinical tests use synthetic data in the isolated `ayucare_sprint02_test` database. No pharmacy dispensing, billing or automatic medical decision support is implemented.
+
 NestJS API foundation with PostgreSQL and Prisma 7.10.1. Staff authentication uses the Prisma-backed user store. The local database has staff and patient tables, and the Patient API supports registration, listing, retrieval, and demographic updates.
 
 ## Setup

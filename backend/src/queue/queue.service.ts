@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Prisma, QueueEntry, QueuePrediction } from '../generated/prisma/client';
-import { AppointmentStatus, QueueStatus } from '../generated/prisma/enums';
+import { AppointmentStatus, EncounterStatus, QueueStatus } from '../generated/prisma/enums';
 import type { AppEnv } from '../config/env';
 import { StaffRole } from '../auth/roles';
 import type { StaffProfileDto } from '../auth/dto/login-response.dto';
@@ -55,7 +55,7 @@ export class QueueService {
     return (result._max.position ?? 0) + 1;
   }
 
-  private async recalculate(tx: Prisma.TransactionClient, doctorId: string, date: Date): Promise<void> {
+  async recalculate(tx: Prisma.TransactionClient, doctorId: string, date: Date): Promise<void> {
     const now = new Date();
     const cutoff = new Date(now.getTime() - 30 * 86_400_000);
     const [rows, samples] = await Promise.all([
@@ -211,9 +211,12 @@ export class QueueService {
         await tx.appointment.update({ where: { id: row.appointmentId }, data: { status: AppointmentStatus.IN_PROGRESS, updatedById: actor.id } });
       } else if (action === 'complete') {
         if (row.status !== QueueStatus.IN_CONSULTATION) throw new ConflictException('Only active consultations may complete');
+        const encounter = await tx.clinicalEncounter.findUnique({ where: { queueEntryId: id } });
+        if (encounter && (encounter.status !== EncounterStatus.SIGNED || encounter.endedAt)) throw new ConflictException('Linked encounter must be signed before completion');
         await tx.consultationTiming.update({ where: { queueEntryId: id }, data: { endedAt: now } });
         await tx.queueEntry.update({ where: { id }, data: { status: QueueStatus.COMPLETED, completedAt: now } });
         await tx.appointment.update({ where: { id: row.appointmentId }, data: { status: AppointmentStatus.COMPLETED, updatedById: actor.id } });
+        if (encounter) await tx.clinicalEncounter.update({ where: { id: encounter.id }, data: { endedAt: now } });
       } else if (action === 'skip') {
         if (row.status !== QueueStatus.WAITING && row.status !== QueueStatus.CALLED) throw new ConflictException('Only waiting or called patients may be skipped');
         await tx.queueEntry.update({ where: { id }, data: { status: QueueStatus.SKIPPED } });

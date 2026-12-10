@@ -65,6 +65,9 @@ model User {
   doctorQueueEntries QueueEntry[] @relation("QueueDoctor")
   doctorEncounters ClinicalEncounter[] @relation("EncounterDoctor")
   doctorPrescriptions Prescription[] @relation("PrescriptionDoctor")
+  authoredPrescriptions Prescription[] @relation("PrescriptionAuthor")
+  finalizedPrescriptions Prescription[] @relation("PrescriptionFinalizer")
+  recordedHistories MedicalHistory[]
 
   @@map("staff_users")
 }
@@ -88,6 +91,7 @@ model Patient {
   queueEntries   QueueEntry[]
   encounters     ClinicalEncounter[]
   prescriptions  Prescription[]
+  medicalHistories MedicalHistory[]
 
   @@index([fullName])
   @@index([phone])
@@ -199,6 +203,11 @@ model ClinicalEncounter {
   doctorId String @map("doctor_id") @db.Uuid
   status EncounterStatus @default(OPEN)
   notes String? @db.Text
+  complaints String? @db.Text
+  findings String? @db.Text
+  diagnosis String? @db.Text
+  observations Json?
+  vitalSigns Json? @map("vital_signs")
   startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz(3)
   endedAt DateTime? @map("ended_at") @db.Timestamptz(3)
   signedAt DateTime? @map("signed_at") @db.Timestamptz(3)
@@ -241,11 +250,15 @@ model Prescription {
   status PrescriptionStatus @default(DRAFT)
   issuedAt DateTime? @map("issued_at") @db.Timestamptz(3)
   notes String? @db.Text
+  authoredById String? @map("authored_by_id") @db.Uuid
+  finalizedById String? @map("finalized_by_id") @db.Uuid
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   encounter ClinicalEncounter @relation(fields: [encounterId, patientId, doctorId], references: [id, patientId, doctorId], onDelete: Restrict)
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
   doctor User @relation("PrescriptionDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  authoredBy User? @relation("PrescriptionAuthor", fields: [authoredById], references: [id], onDelete: Restrict)
+  finalizedBy User? @relation("PrescriptionFinalizer", fields: [finalizedById], references: [id], onDelete: Restrict)
   items PrescriptionItem[]
 
   @@index([encounterId])
@@ -259,7 +272,9 @@ model PrescriptionItem {
   prescriptionId String @map("prescription_id") @db.Uuid
   lineNumber Int @map("line_number")
   medicineName String @map("medicine_name") @db.VarChar(200)
+  strength String? @db.VarChar(100)
   dose String @db.VarChar(100)
+  route String? @db.VarChar(100)
   frequency String @db.VarChar(100)
   durationDays Int? @map("duration_days")
   quantity Int?
@@ -270,4 +285,18 @@ model PrescriptionItem {
 
   @@unique([prescriptionId, lineNumber])
   @@map("prescription_items")
+}
+
+model MedicalHistory {
+  id String @id @default(uuid()) @db.Uuid
+  patientId String @map("patient_id") @db.Uuid
+  recordedById String @map("recorded_by_id") @db.Uuid
+  summary String @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  recordedBy User @relation(fields: [recordedById], references: [id], onDelete: Restrict)
+
+  @@index([patientId, createdAt])
+  @@map("medical_histories")
 }

@@ -127,6 +127,58 @@ Authorization: Bearer {{doctorToken}}
 GET {{baseUrl}}/waiting-room?doctorId=<synthetic-doctor-uuid>&date=2027-01-13
 ```
 
-## Proposed only — Clinical (not implemented)
+## Implemented in Phase 04 — Clinical consultation and prescriptions
 
-Clinical: `POST /appointments/:id/encounter`, `GET/PATCH /encounters/:id`, `POST /encounters/:id/sign`, `POST /encounters/:id/complete`, `POST/GET /encounters/:id/prescriptions`, `POST /prescriptions/:id/issue`. Proposed `EncounterStatus`: `OPEN`, `SIGNED`, `CANCELLED`; `PrescriptionStatus`: `DRAFT`, `ISSUED`, `CANCELLED`. Assigned DOCTOR creates/edits/signs; admin may read; PHARMACIST may read issued prescriptions only. Encounter response: `{ id, appointmentId, queueEntryId, patientId, doctorId, status, notes, startedAt, endedAt, signedAt, timing, prescriptions, createdAt, updatedAt }`. Prescription create DTO: `{ notes?, items: [{ medicineName, dose, frequency, durationDays?, quantity?, instructions? }] }`; response includes server IDs, patient/doctor, status, issuedAt, numbered items and timestamps. Nonblank medication/dose/frequency, positive optional duration/quantity, chronological timing and assigned-doctor rules apply. Synthetic example: `{ "notes": "Synthetic example", "items": [{ "medicineName": "Synthetic medicine", "dose": "Example dose", "frequency": "Example frequency", "durationDays": 1, "quantity": 1 }] }`. Clinical content must not be logged.
+| Method / path | Request / result | Role and access |
+| --- | --- | --- |
+| `GET /doctors/me/patients` | Assigned patient summaries | DOCTOR, own appointments only |
+| `GET /patients/:id/medical-history` | History entries | Assigned DOCTOR only |
+| `POST /patients/:id/medical-history` | `{ summary }` → entry, 201 | Assigned DOCTOR only |
+| `POST /appointments/:id/encounter` | `{ queueEntryId?, complaints?, notes?, findings?, diagnosis?, observations?, vitalSigns? }` → encounter, 201 | Assigned DOCTOR; queue must be CALLED or IN_CONSULTATION |
+| `GET /encounters/:id` | Encounter, timing and prescriptions | Assigned DOCTOR only |
+| `PATCH /encounters/:id` | Optional clinical fields → encounter | Assigned DOCTOR; OPEN only |
+| `POST /encounters/:id/sign` | Empty body → SIGNED, 200 | Assigned DOCTOR |
+| `POST /encounters/:id/complete` | Empty body → completed encounter, 200 | Assigned DOCTOR; SIGNED, active queue required |
+| `POST /encounters/:id/prescriptions` | `{ notes?, items? }` → DRAFT, 201 | Assigned DOCTOR; OPEN encounter |
+| `GET /encounters/:id/prescriptions` | Prescription list | Assigned DOCTOR; PHARMACIST sees ISSUED only |
+| `GET /prescriptions/:id` and `GET /prescriptions/:id/preview` | Prescription with items | Assigned DOCTOR; PHARMACIST sees ISSUED only |
+| `PATCH /prescriptions/:id` | `{ notes }` → prescription | Assigned DOCTOR; DRAFT only |
+| `POST /prescriptions/:id/items` | Medicine item → item, 201 | Assigned DOCTOR; DRAFT only |
+| `PATCH /prescriptions/:id/items/:itemId` | Full medicine item → item | Assigned DOCTOR; DRAFT only |
+| `DELETE /prescriptions/:id/items/:itemId` | `{ removed: true }` | Assigned DOCTOR; DRAFT only |
+| `POST /prescriptions/:id/issue` | Empty body → ISSUED, 200 | Assigned DOCTOR; at least one item |
+
+Encounter fields: `id`, `appointmentId`, `queueEntryId`, `patientId`, `doctorId`, `status` (`OPEN`, `SIGNED`, `CANCELLED`), `complaints`, `notes`, `findings`, `diagnosis`, `observations` (flat string/number/boolean values), `vitalSigns` (finite numeric values), `startedAt`, `signedAt`, `endedAt`, timestamps. Each text field is capped at 5,000 characters except notes (10,000); observations/vitals at 30 keys each. Start and completion synchronize queue entry, appointment and consultation timing in transactions. Signing locks encounter editing; completion requires SIGNED and sets timing/queue/appointment end state. History `summary` is 1–5,000 characters. Unassigned doctors get 404 for encounter/history/prescription lookups, avoiding direct-object disclosure.
+
+Medicine representation: no medicine master/reference table exists yet, so each item stores doctor-entered `medicineName` (required, max 200), optional `strength` (max 100), `dose` (required, max 100), optional `route` (max 100), `frequency` (required, max 100), optional positive `durationDays` (max 365), optional positive `quantity`, and optional `instructions` (max 500). No medicine suggestions or automatic diagnosis occur. Prescription fields include `authoredById`, `createdAt`, `finalizedById`, `issuedAt`, `status` (`DRAFT`, `ISSUED`, `CANCELLED`), and patient/doctor inherited from the encounter. ISSUED prescriptions cannot be edited. Clinical content must not be logged or exposed to queue/waiting-room APIs.
+
+Minimal Postman examples (synthetic only; set `doctorToken` as the assigned doctor's JWT):
+
+```http
+POST {{baseUrl}}/appointments/<synthetic-appointment-uuid>/encounter
+Authorization: Bearer {{doctorToken}}
+Content-Type: application/json
+
+{"queueEntryId":"<synthetic-queue-entry-uuid>","complaints":"Synthetic symptom","vitalSigns":{"temperatureC":37}}
+```
+
+```http
+POST {{baseUrl}}/patients/<synthetic-patient-uuid>/medical-history
+Authorization: Bearer {{doctorToken}}
+Content-Type: application/json
+
+{"summary":"Synthetic history only"}
+```
+
+```http
+POST {{baseUrl}}/encounters/<synthetic-encounter-uuid>/prescriptions
+Authorization: Bearer {{doctorToken}}
+Content-Type: application/json
+
+{"notes":"Synthetic draft","items":[{"medicineName":"Synthetic medicine","strength":"10 mg","dose":"1 tablet","route":"oral","frequency":"daily","durationDays":2}]}
+```
+
+```http
+POST {{baseUrl}}/prescriptions/<synthetic-prescription-uuid>/issue
+Authorization: Bearer {{doctorToken}}
+```
