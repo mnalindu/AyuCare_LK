@@ -33,7 +33,7 @@ export function useReduceMotion(): boolean {
 
 /** True while the app is in the foreground. */
 export function useAppActive(): boolean {
-  const [active, setActive] = useState(AppState.currentState === 'active' || AppState.currentState == null);
+  const [active, setActive] = useState(AppState.currentState !== 'background' && AppState.currentState !== 'inactive');
   useEffect(() => {
     const sub = AppState.addEventListener('change', (s) => setActive(s === 'active'));
     return () => sub.remove();

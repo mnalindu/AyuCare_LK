@@ -24,8 +24,9 @@ Today the backend (Sprint 01) has staff auth and patients only. For the mobile a
 | POST | `/me/appointments` | `{doctorId, date, time, reason?}`; 409 when slot taken |
 | POST | `/me/appointments/:id/cancel` | `{reason?}` |
 | POST | `/me/appointments/:id/reschedule` | `{date, time}` |
-| GET | `/doctors` | public-safe: id, fullName, specialty only |
-| GET | `/doctors/:id/slots?date=` | free/taken only, no patient info |
+| GET | `/doctors` | public-safe: id, fullName, specialty (+ optional `nextAvailableDate`) |
+| GET | `/doctors/:id/slots?date=` | free/taken only, no patient info: `[{ time: "HH:mm", available: boolean }]` |
+| GET | `/doctors/:id/availability?from=&to=` | added by the mobile app: free slot count per day for the date strip, `[{ date, freeCount }]` |
 | GET | `/me/queue` | today's entry, position (count ahead), estimate; no other patients' data |
 | POST | `/me/devices` | push token (later) |
 
@@ -49,3 +50,12 @@ Today the backend (Sprint 01) has staff auth and patients only. For the mobile a
 - Swagger docs for every endpoint above; the mobile `src/api/*` functions are written to those contracts (see `/mob-integrate`).
 - Privacy: confirm with the supervisor what patient data may be exposed to doctors and patients and the consent/privacy notice text. The app must not claim compliance or encryption beyond what is implemented.
 - Push notifications (optional later): Expo push service; send on appointment confirmed/cancelled/rescheduled and when the patient is called. Requires a development build, not Expo Go.
+
+## 6. Exact shapes the mobile app expects
+The zod schemas in `mobile/src/types/*.ts` are the contract (validated in `mobile/src/api/*.ts`). Key points:
+- `/me/appointments?scope=upcoming|past|cancelled` returns `PaginatedResponse<Appointment>`; items have `doctor {id, fullName, specialty}`, `canCancel`, `canReschedule`, optional `history [{status, at}]`.
+- 409 bodies carry a machine `code`: `SLOT_TAKEN`, `DUPLICATE_BOOKING`, `NOT_CANCELLABLE`, `ALREADY_IN_CONSULTATION`, `NONE_WAITING`, `QUEUE_CHANGED`. Change-password with a wrong current password returns 400 with `code: WRONG_PASSWORD`.
+- `/me/queue` returns `null` when there is no visit today, else `{appointmentId, doctorName, queueNumber, status, patientsAhead, estimatedWaitMinutes, progress?, updatedAt}`.
+- `GET /doctor/queue`, `POST /doctor/queue/call-next` and `PATCH /doctor/queue/:id/status {action: START|COMPLETE|SKIP}` all return the full `DoctorQueue` (`entries`, `current`, `canCallNext`, `callNextBlockedReason`, `avgConsultMinutes?`, `updatedAt`); entries carry `allowedActions`.
+- `PATCH /doctor/appointments/:id/status {status: COMPLETED|NO_SHOW}`; doctor appointments carry `allowedActions: MARK_COMPLETED|MARK_NO_SHOW`.
+- Today the staff `POST /auth/login` already works for doctors, but its response has no `fullName` or `refreshToken`; the app falls back to the email name and signs out when the access token expires.
