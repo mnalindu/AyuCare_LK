@@ -18,6 +18,36 @@ enum StaffRole {
   CASHIER
 }
 
+enum AppointmentStatus {
+  SCHEDULED
+  CHECKED_IN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum QueueStatus {
+  WAITING
+  CALLED
+  IN_CONSULTATION
+  COMPLETED
+  SKIPPED
+  CANCELLED
+}
+
+enum EncounterStatus {
+  OPEN
+  SIGNED
+  CANCELLED
+}
+
+enum PrescriptionStatus {
+  DRAFT
+  ISSUED
+  CANCELLED
+}
+
 // Staff authentication records. Never store plaintext passwords here.
 model User {
   id           String    @id @default(uuid()) @db.Uuid
@@ -28,6 +58,13 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at")
   updatedAt    DateTime  @updatedAt @map("updated_at")
   registeredPatients Patient[]
+  doctorSchedules DoctorSchedule[] @relation("ScheduleDoctor")
+  doctorAppointments Appointment[] @relation("AppointmentDoctor")
+  createdAppointments Appointment[] @relation("AppointmentCreator")
+  updatedAppointments Appointment[] @relation("AppointmentUpdater")
+  doctorQueueEntries QueueEntry[] @relation("QueueDoctor")
+  doctorEncounters ClinicalEncounter[] @relation("EncounterDoctor")
+  doctorPrescriptions Prescription[] @relation("PrescriptionDoctor")
 
   @@map("staff_users")
 }
@@ -47,9 +84,177 @@ model Patient {
   registeredBy   User?     @relation(fields: [registeredById], references: [id], onDelete: SetNull)
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @updatedAt @map("updated_at")
+  appointments   Appointment[]
+  queueEntries   QueueEntry[]
+  encounters     ClinicalEncounter[]
+  prescriptions  Prescription[]
 
   @@index([fullName])
   @@index([phone])
   @@index([registeredById])
   @@map("patients")
+}
+
+model DoctorSchedule {
+  id          String   @id @default(uuid()) @db.Uuid
+  doctorId    String   @map("doctor_id") @db.Uuid
+  doctor      User     @relation("ScheduleDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  dayOfWeek   Int      @map("day_of_week") @db.SmallInt
+  startMinute Int      @map("start_minute") @db.SmallInt
+  endMinute   Int      @map("end_minute") @db.SmallInt
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  appointments Appointment[]
+
+  @@unique([id, doctorId])
+  @@unique([doctorId, dayOfWeek, startMinute])
+  @@index([doctorId, dayOfWeek, isActive])
+  @@map("doctor_schedules")
+}
+
+model Appointment {
+  id          String            @id @default(uuid()) @db.Uuid
+  patientId   String            @map("patient_id") @db.Uuid
+  doctorId    String            @map("doctor_id") @db.Uuid
+  scheduleId  String?           @map("schedule_id") @db.Uuid
+  startsAt    DateTime          @map("starts_at") @db.Timestamptz(3)
+  endsAt      DateTime          @map("ends_at") @db.Timestamptz(3)
+  status      AppointmentStatus @default(SCHEDULED)
+  reason      String?           @db.VarChar(500)
+  createdById String            @map("created_by_id") @db.Uuid
+  updatedById String?           @map("updated_by_id") @db.Uuid
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+  patient     Patient           @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor      User              @relation("AppointmentDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  schedule    DoctorSchedule?   @relation(fields: [scheduleId, doctorId], references: [id, doctorId], onDelete: Restrict)
+  createdBy   User              @relation("AppointmentCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  updatedBy   User?             @relation("AppointmentUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
+  queueEntry  QueueEntry?
+  encounter   ClinicalEncounter?
+
+  @@unique([id, patientId, doctorId])
+  @@index([doctorId, startsAt, status])
+  @@index([patientId, startsAt])
+  @@index([scheduleId, doctorId])
+  @@map("appointments")
+}
+
+model QueueEntry {
+  id            String      @id @default(uuid()) @db.Uuid
+  appointmentId String      @unique @map("appointment_id") @db.Uuid
+  patientId     String      @map("patient_id") @db.Uuid
+  doctorId      String      @map("doctor_id") @db.Uuid
+  queueDate     DateTime    @map("queue_date") @db.Date
+  position      Int
+  status        QueueStatus @default(WAITING)
+  checkedInAt   DateTime    @default(now()) @map("checked_in_at") @db.Timestamptz(3)
+  calledAt      DateTime?   @map("called_at") @db.Timestamptz(3)
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  appointment   Appointment @relation(fields: [appointmentId, patientId, doctorId], references: [id, patientId, doctorId], onDelete: Restrict)
+  patient       Patient     @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor        User        @relation("QueueDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  prediction    QueuePrediction?
+  encounter     ClinicalEncounter?
+
+  @@unique([id, appointmentId, patientId, doctorId])
+  @@unique([appointmentId, patientId, doctorId])
+  @@unique([doctorId, queueDate, position])
+  @@index([doctorId, queueDate, status])
+  @@index([patientId, queueDate])
+  @@map("queue_entries")
+}
+
+model QueuePrediction {
+  id                   String    @id @default(uuid()) @db.Uuid
+  queueEntryId         String    @unique @map("queue_entry_id") @db.Uuid
+  estimatedStartAt     DateTime? @map("estimated_start_at") @db.Timestamptz(3)
+  estimatedWaitMinutes Int       @map("estimated_wait_minutes")
+  generatedAt          DateTime  @default(now()) @map("generated_at") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at")
+  updatedAt            DateTime  @updatedAt @map("updated_at")
+  queueEntry           QueueEntry @relation(fields: [queueEntryId], references: [id], onDelete: Restrict)
+
+  @@map("queue_predictions")
+}
+
+model ClinicalEncounter {
+  id            String          @id @default(uuid()) @db.Uuid
+  appointmentId String          @unique @map("appointment_id") @db.Uuid
+  queueEntryId  String?         @unique @map("queue_entry_id") @db.Uuid
+  patientId     String          @map("patient_id") @db.Uuid
+  doctorId      String          @map("doctor_id") @db.Uuid
+  status        EncounterStatus @default(OPEN)
+  notes         String?         @db.Text
+  startedAt     DateTime        @default(now()) @map("started_at") @db.Timestamptz(3)
+  endedAt       DateTime?       @map("ended_at") @db.Timestamptz(3)
+  signedAt      DateTime?       @map("signed_at") @db.Timestamptz(3)
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+  appointment   Appointment     @relation(fields: [appointmentId, patientId, doctorId], references: [id, patientId, doctorId], onDelete: Restrict)
+  queueEntry    QueueEntry?     @relation(fields: [queueEntryId, appointmentId, patientId, doctorId], references: [id, appointmentId, patientId, doctorId], onDelete: Restrict)
+  patient       Patient         @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor        User            @relation("EncounterDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  timing        ConsultationTiming?
+  prescriptions Prescription[]
+
+  @@unique([id, patientId, doctorId])
+  @@unique([appointmentId, patientId, doctorId])
+  @@unique([queueEntryId, appointmentId, patientId, doctorId])
+  @@index([doctorId, startedAt])
+  @@index([patientId, startedAt])
+  @@map("clinical_encounters")
+}
+
+model ConsultationTiming {
+  id           String    @id @default(uuid()) @db.Uuid
+  encounterId  String    @unique @map("encounter_id") @db.Uuid
+  startedAt    DateTime  @map("started_at") @db.Timestamptz(3)
+  endedAt      DateTime? @map("ended_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  encounter    ClinicalEncounter @relation(fields: [encounterId], references: [id], onDelete: Restrict)
+
+  @@map("consultation_timings")
+}
+
+model Prescription {
+  id          String             @id @default(uuid()) @db.Uuid
+  encounterId String             @map("encounter_id") @db.Uuid
+  patientId   String             @map("patient_id") @db.Uuid
+  doctorId    String             @map("doctor_id") @db.Uuid
+  status      PrescriptionStatus @default(DRAFT)
+  issuedAt    DateTime?          @map("issued_at") @db.Timestamptz(3)
+  notes       String?            @db.Text
+  createdAt   DateTime           @default(now()) @map("created_at")
+  updatedAt   DateTime           @updatedAt @map("updated_at")
+  encounter   ClinicalEncounter  @relation(fields: [encounterId, patientId, doctorId], references: [id, patientId, doctorId], onDelete: Restrict)
+  patient     Patient            @relation(fields: [patientId], references: [id], onDelete: Restrict)
+  doctor      User               @relation("PrescriptionDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
+  items       PrescriptionItem[]
+
+  @@index([encounterId])
+  @@index([patientId, createdAt])
+  @@index([doctorId, createdAt])
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id             String       @id @default(uuid()) @db.Uuid
+  prescriptionId String       @map("prescription_id") @db.Uuid
+  lineNumber     Int          @map("line_number")
+  medicineName   String       @map("medicine_name") @db.VarChar(200)
+  dose           String       @db.VarChar(100)
+  frequency      String       @db.VarChar(100)
+  durationDays   Int?         @map("duration_days")
+  quantity       Int?
+  instructions   String?      @db.VarChar(500)
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Restrict)
+
+  @@unique([prescriptionId, lineNumber])
+  @@map("prescription_items")
 }

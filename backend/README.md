@@ -1,5 +1,11 @@
 # AyuCare LK backend (Sprint 01)
 
+## Sprint 02 Phase 01 database foundation
+
+The additive `20261210130000_sprint02_foundation` migration adds doctor schedules, appointments, queue entries/predictions, clinical encounters/timings and prescriptions/items. It does not change the Sprint 01 staff and patient tables. The schema includes composite foreign keys so queue entries, encounters and prescriptions cannot cite a different patient or doctor from their parent appointment/encounter. Appointment and schedule interval checks, queue-position uniqueness, and basic timing/item checks live in migration SQL. API/business modules are not implemented in this phase; proposed contracts are in `../docs/sprint-02-api-contracts.md`.
+
+On a new development database, review migration status and SQL before `npx prisma migrate deploy`; never reset a populated database. Keep a verified local backup outside Git. After applying, use `npm run db:seed:sprint02` for idempotent synthetic records and `npm run db:verify:sprint02` for a database-backed graph and FK rollback check. The seed requires `NODE_ENV=development` and creates a dedicated `.test` doctor with an unreported random password; it does not modify existing staff accounts. The local backup folder `.local-backups/` is Git-ignored. Do not commit backups or `.env`.
+
 NestJS API foundation with PostgreSQL and Prisma 7.10.1. Staff authentication uses the Prisma-backed user store. The local database has staff and patient tables, and the Patient API supports registration, listing, retrieval, and demographic updates.
 
 ## Setup
