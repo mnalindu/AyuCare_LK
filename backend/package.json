@@ -15,6 +15,8 @@
     "db:status": "prisma migrate status",
     "db:check": "prisma generate && tsx scripts/check-db.ts",
     "db:seed:dev": "prisma generate && tsx scripts/seed-dev-staff.ts",
+    "db:seed:sprint02": "prisma generate && tsx scripts/seed-sprint02-foundation.ts",
+    "db:verify:sprint02": "prisma generate && tsx scripts/verify-sprint02-db.ts",
     "db:verify-auth": "prisma generate && node -r ts-node/register scripts/verify-dev-auth.ts",
     "db:verify-patients": "prisma generate && node -r ts-node/register scripts/verify-patients-db.ts"
   },

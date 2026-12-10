@@ -1,5 +1,9 @@
 # AyuCare LK backend (Sprint 01)
 
+## Sprint 02 Appointment backend
+
+Appointment and Doctor Schedule endpoints are implemented under `/api/v1/appointments` and `/api/v1/doctor-schedules`; see `../docs/sprint-02-api-contracts.md` for roles, validation and minimal Postman examples. Keep `DATABASE_URL` in untracked `.env`. Review and back up a populated database before `npx prisma migrate deploy`; never reset it. The targeted PostgreSQL HTTP tests require a separate `ayucare_sprint02_test` database and `SPRINT02_TEST_DATABASE_URL` pointing to it. Do not point that test variable at your development or production database.
+
 NestJS API foundation with PostgreSQL and Prisma 7.10.1. Staff authentication uses the Prisma-backed user store. The local database has staff and patient tables, and the Patient API supports registration, listing, retrieval, and demographic updates.
 
 ## Setup

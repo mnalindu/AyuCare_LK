@@ -1,0 +1,19 @@
+# Sprint 02 progress
+
+## Phase 01 — database foundation (2026-12-10)
+
+Existing local `ayucare_db` has eight foundation models: Appointment, DoctorSchedule, QueueEntry, QueuePrediction, ConsultationTiming, ClinicalEncounter, Prescription and PrescriptionItem, plus status enums. Sprint 01 staff/patient identifiers remain unchanged. Schema: `backend/prisma/schema.prisma`; additive migration: `backend/prisma/migrations/20261210130000_sprint02_foundation/migration.sql`. The prior Phase 01 files were absent from this checkout when Phase 02 started; schema, migration, synthetic seed/verification scripts and docs were restored. The migration SHA-256 checksum matched the already-applied `_prisma_migrations` record. The database was **not** reset or re-migrated for Phase 01. A previous Git-ignored local backup was present. Restored `db:verify:sprint02` and idempotent `db:seed:sprint02` passed against the local development database.
+
+## Phase 02 — Appointment Management backend (2026-12-10)
+
+**Completed:** `backend/src/appointments/` adds Appointment and Doctor Schedule controllers, service and DTOs; `backend/src/app.module.ts` registers the module. Endpoints and minimal Postman examples are in `docs/sprint-02-api-contracts.md`. Swagger decorators document role, request and response contracts. Existing JWT guard, RolesGuard and global Prisma service are reused. No frontend, queue or clinical functionality was implemented.
+
+**Rules implemented:** active patient and active DOCTOR validation; future, whole-minute, same-local-date interval validation using Asia/Colombo (+05:30); active covering weekly schedule; doctor and patient overlap checks; sorted doctor/patient PostgreSQL transaction-level advisory locks for concurrent booking/rescheduling; schedule-write doctor lock and overlap checks; schedule-update protection for existing bookings; permitted `SCHEDULED → CANCELLED/NO_SHOW` transitions; appointment audit IDs and optional cancellation reason. Doctor reads are restricted to their own appointments/schedules. Queue/clinical status transitions remain for later phases.
+
+**Database:** Added only nullable `appointments.cancellation_reason` with migration `20261210190000_appointment_cancellation_reason`; SQL was reviewed and had no drop/delete operation. A new custom-format backup of local `ayucare_db` was made under Git-ignored `backend/.local-backups/` before applying it. Migration deployed to development and isolated `ayucare_sprint02_test` databases. No prior migration was changed or data reset.
+
+**Versions and relevant paths:** Node.js 24.18.0; npm 11.16.0; NestJS 11.1.x; Prisma CLI/client 7.10.1; PostgreSQL 18. Schema/migrations: `backend/prisma/`; auth/RBAC: `backend/src/auth/`; appointments: `backend/src/appointments/`; isolated tests: `backend/test/appointments.e2e.spec.ts`.
+
+**Verification:** Prisma schema validation, TypeScript typecheck, ESLint and backend build passed. Phase 01 migration checksum matched the applied database record. Development and isolated PostgreSQL migration status reported four migrations up to date; development schema diff reported no difference. Four targeted suites passed (29/29 tests): Sprint 01 auth/patient/prisma and Phase 02 appointment HTTP integration. Phase 02 tests exercised successful booking, invalid input, unavailable doctor/schedule, search/filter/pagination, availability, overlap, concurrent double booking, rescheduling, cancellation, no-show transitions, schedule update conflicts and auth/RBAC. A future appointment cannot be marked no-show before it ends.
+
+**Next phase / boundaries:** Queue and clinical APIs are still proposed only. Scheduling uses a fixed +05:30 offset because Asia/Colombo has no DST; revisit if timezone requirements expand. Availability gives advisory 30-minute slots but booking accepts valid whole-minute intervals. Existing data and secrets were not printed in test reports.
