@@ -16,6 +16,8 @@ export type ApiFetchOptions<S extends z.ZodType | undefined = undefined> = {
   /** Validates the response at the boundary. */
   schema?: S;
   timeoutMs?: number;
+  /** Absolute base URL for this call (e.g. a branch's `apiBaseUrl`). Default `EXPO_PUBLIC_API_URL`. */
+  baseUrl?: string;
 };
 
 type Result<S> = S extends z.ZodType ? z.infer<S> : unknown;
@@ -50,8 +52,8 @@ function refreshOnce(): Promise<string | null> {
   return refreshInFlight;
 }
 
-export function buildUrl(path: string, query?: ApiFetchOptions['query']): string {
-  const base = `${API_URL}${path.startsWith('/') ? path : `/${path}`}`;
+export function buildUrl(path: string, query?: ApiFetchOptions['query'], baseUrl: string = API_URL): string {
+  const base = `${baseUrl.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
   if (!query) return base;
   const params = Object.entries(query)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
@@ -100,9 +102,9 @@ export async function apiFetch<S extends z.ZodType | undefined = undefined>(
   path: string,
   options: ApiFetchOptions<S> = {},
 ): Promise<Result<S>> {
-  const { method = 'GET', body, auth = true, query, schema, timeoutMs = REQUEST_TIMEOUT_MS } = options;
-  if (!API_URL) throw new ApiError(0, 'NETWORK', 'EXPO_PUBLIC_API_URL is not set');
-  const url = buildUrl(path, query);
+  const { method = 'GET', body, auth = true, query, schema, timeoutMs = REQUEST_TIMEOUT_MS, baseUrl = API_URL } = options;
+  if (!baseUrl) throw new ApiError(0, 'NETWORK', 'EXPO_PUBLIC_API_URL is not set');
+  const url = buildUrl(path, query, baseUrl);
 
   const send = (token: string | null): Promise<Response> => {
     const headers: Record<string, string> = { Accept: 'application/json' };

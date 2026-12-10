@@ -20,7 +20,7 @@ import type {
   QueueStatus,
 } from '@/types';
 
-import type { Api, AppointmentScope, AuthApi, DoctorApi, PatientApi, QueueApi } from '../contract';
+import type { Api, AppointmentScope, AuthApi, DoctorApi, PatientApi, PublicApi, QueueApi } from '../contract';
 import { ApiError } from '../errors';
 import {
   DEMO_DOCTOR_ID,
@@ -709,6 +709,14 @@ const mockQueue: QueueApi = {
   },
 };
 
-export const mockApi: Api = { auth: mockAuth, patient: mockPatient, doctor: mockDoctor, queue: mockQueue };
+// Public data needs no sign-in. One shared mock db for now; per-branch seeds come with V5.
+const mockPublic: PublicApi = {
+  async listDoctors() {
+    await simulate();
+    return clone(getDb().doctors.map((d) => ({ id: d.id, fullName: d.fullName, specialty: d.specialty })));
+  },
+};
+
+export const mockApi: Api = { auth: mockAuth, patient: mockPatient, doctor: mockDoctor, queue: mockQueue, public: mockPublic };
 
 export { DEMO_EMAILS, DEMO_PATIENT_ID, DEMO_DOCTOR_ID };

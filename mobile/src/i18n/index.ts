@@ -1,6 +1,7 @@
-import { en, type StringKey } from './en';
+import { en, type HeroMessage, type StringKey } from './en';
 
-export type { StringKey };
+export type { HeroMessage, StringKey };
+export { heroMessages } from './en';
 
 export type TParams = Record<string, string | number>;
 

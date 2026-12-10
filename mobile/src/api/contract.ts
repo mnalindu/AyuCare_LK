@@ -1,5 +1,6 @@
 import type {
   Appointment,
+  Branch,
   AuthTokens,
   BookAppointmentInput,
   ClaimAccountInput,
@@ -16,6 +17,7 @@ import type {
   PatientProfile,
   PatientQueue,
   PatientSummary,
+  PublicDoctor,
   QueueAction,
   Schedule,
   SessionUser,
@@ -68,9 +70,16 @@ export type QueueApi = {
   updateQueueEntry(entryId: string, action: QueueAction): Promise<DoctorQueue>;
 };
 
+/** Public, no-PII data of one branch (no sign-in needed). */
+export type PublicApi = {
+  /** `GET /public/doctors` on the branch's system: name and specialty only. */
+  listDoctors(branch: Branch): Promise<PublicDoctor[]>;
+};
+
 export type Api = {
   auth: AuthApi;
   patient: PatientApi;
   doctor: DoctorApi;
   queue: QueueApi;
+  public: PublicApi;
 };

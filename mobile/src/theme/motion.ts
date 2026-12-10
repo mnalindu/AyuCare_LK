@@ -13,6 +13,25 @@ export const motion = {
   shimmer: 1200,
   /** FadeInView start offset (dp). */
   enterOffset: 16,
+  /** Landing hero carousel. */
+  hero: {
+    /** Autoplay interval per slide (ms). */
+    interval: 5000,
+    /** Image crossfade (ms). */
+    crossfade: 600,
+    /** Ken Burns end scale over one interval. */
+    kenBurnsScale: 1.08,
+    /** Visible speed of the hero relative to the scroll (0.4 = moves at 40%). */
+    parallax: 0.4,
+    /** Delay between eyebrow, title and subtitle entering (ms). */
+    messageStagger: 80,
+    /** Share of the window height used by the hero. */
+    heightRatio: 0.7,
+    /** Horizontal swipe distance that changes the slide (dp). */
+    swipeDistance: 40,
+  },
+  /** Landing header: glass after this scroll offset (dp); logo shrinks to this scale. */
+  header: { glassAt: 40, logoScale: 0.88 },
   /** Logo intro and opening splash timeline (ms from start). Full run <= 1.8 s. */
   splash: {
     drawDelay: 250,

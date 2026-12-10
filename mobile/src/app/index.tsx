@@ -1,11 +1,12 @@
 import { Redirect } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
+import { LandingScreen } from '@/features/landing/LandingScreen';
 import { homeFor } from '@/session/guards';
 import { useSession } from '@/session/session';
 import { createThemedStyles, useTheme } from '@/theme';
 
-/** Entry: route by session status and role. */
+/** Entry: signed-in users go to their home; signed-out users see the public landing page. */
 export default function Index() {
   const styles = useStyles();
   const { colors } = useTheme();
@@ -18,7 +19,7 @@ export default function Index() {
     );
   }
   if (status === 'signedIn' && user) return <Redirect href={homeFor(user.role)} />;
-  return <Redirect href="/sign-in" />;
+  return <LandingScreen />;
 }
 
 const useStyles = createThemedStyles(({ colors }) => ({

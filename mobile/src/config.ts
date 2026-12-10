@@ -7,8 +7,12 @@ import Constants from 'expo-constants';
 const rawApiUrl = process.env.EXPO_PUBLIC_API_URL ?? '';
 const rawUseMock = process.env.EXPO_PUBLIC_USE_MOCK;
 const rawFailRate = process.env.EXPO_PUBLIC_MOCK_FAIL_RATE;
+const rawDirectoryUrl = process.env.EXPO_PUBLIC_DIRECTORY_URL ?? '';
 
 export const API_URL = rawApiUrl.replace(/\/+$/, '');
+
+/** Central hospital directory JSON (chains and branches). Empty = no remote directory. */
+export const DIRECTORY_URL = rawDirectoryUrl.trim();
 
 /** Mock mode is on unless explicitly disabled. A production build must set it to false. */
 export const USE_MOCK = rawUseMock === undefined || rawUseMock === '' ? true : rawUseMock !== 'false';

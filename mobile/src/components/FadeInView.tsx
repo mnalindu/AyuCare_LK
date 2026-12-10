@@ -28,17 +28,23 @@ export type FadeInViewProps = {
   scrollY?: SharedValue<number>;
   /** Visible height of the scroll view (needed with `scrollY`). */
   viewportHeight?: number;
+  /**
+   * Start when this shared value becomes 1 (e.g. a parent section entered the viewport).
+   * Use for staggered items inside a section; `index` still sets the delay.
+   */
+  trigger?: SharedValue<number>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
 /** Fades in and rises 16 dp when it appears. Shown at once when reduce motion is on. */
-export function FadeInView({ children, index = 0, stagger, delay = 0, scrollY, viewportHeight = 0, style, testID }: FadeInViewProps) {
+export function FadeInView({ children, index = 0, stagger, delay = 0, scrollY, viewportHeight = 0, trigger, style, testID }: FadeInViewProps) {
   const { motion } = useTheme();
   const reduce = useReducedMotion();
   const progress = useSharedValue(reduce ? 1 : 0);
   const layoutY = useSharedValue(-1);
   const waitForViewport = scrollY !== undefined && viewportHeight > 0;
+  const hasTrigger = trigger !== undefined;
   const totalDelay = delay + index * (stagger ?? motion.stagger);
 
   const duration = motion.duration.slow;
@@ -49,8 +55,18 @@ export function FadeInView({ children, index = 0, stagger, delay = 0, scrollY, v
       progress.set(1);
       return;
     }
-    if (!waitForViewport) progress.set(withDelay(totalDelay, withTiming(1, { duration, easing })));
-  }, [reduce, waitForViewport, progress, totalDelay, duration, easing]);
+    if (!waitForViewport && !hasTrigger) progress.set(withDelay(totalDelay, withTiming(1, { duration, easing })));
+  }, [reduce, waitForViewport, hasTrigger, progress, totalDelay, duration, easing]);
+
+  useAnimatedReaction(
+    () => (trigger ? trigger.get() : 0),
+    (now, before) => {
+      if (now === 1 && before !== 1 && progress.get() === 0) {
+        progress.set(withDelay(totalDelay, withTiming(1, { duration, easing })));
+      }
+    },
+    [totalDelay, duration],
+  );
 
   useAnimatedReaction(
     () => {

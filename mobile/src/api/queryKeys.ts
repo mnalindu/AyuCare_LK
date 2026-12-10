@@ -2,6 +2,12 @@ import type { AppointmentScope } from './contract';
 
 /** Query keys. Everything user-specific starts with the scope so sign-out can clear it. */
 export const queryKeys = {
+  /** Hospital directory (chains and branches). */
+  directory: ['directory'] as const,
+  /** Public, no-PII data per branch. */
+  public: {
+    doctors: (branchId: string) => ['public', branchId, 'doctors'] as const,
+  },
   patient: {
     all: ['patient'] as const,
     profile: ['patient', 'profile'] as const,
