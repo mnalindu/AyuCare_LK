@@ -174,6 +174,8 @@ export default function PatientProfile() {
         <Divider />
         <ListRow title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
         <Divider />
+        <ListRow title={t('profile.credits')} onPress={() => router.push('/credits')} testID="profile-credits" />
+        <Divider />
         <ListRow title={t('common.version', { version: APP_VERSION })} />
         <SampleDataNote />
       </Card>
