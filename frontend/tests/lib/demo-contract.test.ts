@@ -30,4 +30,20 @@ describe('Shared scheduling boundary', () => {
     expect(canManageScheduling(StaffRole.DOCTOR)).toBe(false);
     expect(canManageScheduling(StaffRole.PHARMACIST)).toBe(false);
   });
+  it('seeds appointments within clinic hours, including weekend initialization', () => {
+    vi.useFakeTimers();
+    try {
+      for (const date of ['2026-12-10', '2026-12-12', '2026-12-13']) {
+        localStorage.clear(); vi.setSystemTime(new Date(`${date}T02:00:00Z`));
+        for (const a of appointmentBoundary.list()) {
+          const day = new Date(`${a.appointmentDate}T12:00:00Z`).getUTCDay();
+          expect(day).not.toBe(0);
+          expect(a.appointmentTime >= '08:00' && a.appointmentTime < '18:00').toBe(true);
+          expect(a.appointmentTime.startsWith('12:')).toBe(false);
+          if (day === 6) expect(a.appointmentTime < '13:00').toBe(true);
+          if (a.doctorId === 'DEMO-DR-02') expect(a.appointmentTime >= '10:00').toBe(true);
+        }
+      }
+    } finally { vi.useRealTimers(); }
+  });
 });
