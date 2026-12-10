@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { appointmentBoundary, appointmentStore } from '@/lib/demo/appointments';
-import { getQueue, getEligibleAppointments, checkInPatient, callNextPatient, updateQueueStatus, queueStore, filterQueue } from '@/features/queue/services/mock-service';
+import { getQueue, getEligibleAppointments, checkInPatient, callNextPatient, updateQueueStatus, queueStore, filterQueue, getEstimatedWaitingTime } from '@/features/queue/services/mock-service';
+import { queueSummary } from '@/features/queue/selectors';
 describe('Queue mock service', () => {
   beforeEach(() => { localStorage.clear(); vi.useFakeTimers(); vi.setSystemTime(new Date('2026-12-10T02:00:00Z')); });
   afterEach(() => vi.useRealTimers());
@@ -55,5 +56,16 @@ describe('Queue mock service', () => {
     const spy = vi.spyOn(localStorage, 'setItem').mockImplementation((key, value) => { if (key === queueStore.key) throw new Error('quota'); set(key, value); });
     await expect(checkInPatient({ appointmentId: a.appointmentId, patientId: a.patientId })).rejects.toThrow(/Could not save/);
     expect(appointmentStore.read()).toEqual(before); spy.mockRestore();
+  });
+  it('recalculates positions, estimates and progress after consultation changes', async () => {
+    await getQueue();
+    expect(await getEstimatedWaitingTime('DEMO-Q-3')).toMatchObject({ position: 2, estimatedMinutes: 15, isEstimate: true });
+    await callNextPatient('DEMO-DR-01');
+    await updateQueueStatus('DEMO-Q-1', 'IN_CONSULTATION');
+    vi.advanceTimersByTime(5 * 60000);
+    expect(await getEstimatedWaitingTime('DEMO-Q-3')).toMatchObject({ position: 1, estimatedMinutes: 10 });
+    await updateQueueStatus('DEMO-Q-1', 'COMPLETED');
+    expect(await getEstimatedWaitingTime('DEMO-Q-3')).toMatchObject({ position: 1, estimatedMinutes: 0 });
+    expect(queueSummary(await getQueue())).toMatchObject({ completed: 1, progress: 33 });
   });
 });

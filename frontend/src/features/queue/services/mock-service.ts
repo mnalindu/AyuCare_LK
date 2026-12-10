@@ -3,10 +3,10 @@ import { appointmentBoundary, appointmentStore, demoDoctors, patientName, doctor
 import { clinicToday } from '@/lib/demo/dates';
 import { createDemoStore } from '@/lib/demo/store';
 import { queueEntrySchema, type QueueEntry, type QueueFilters, type PatientCheckInInput, type QueueStatus } from '../types';
+import { estimateWait } from '../selectors';
 
 export const activeStatuses: QueueStatus[] = ['CALLED', 'IN_CONSULTATION'];
 export const transitions: Record<QueueStatus, QueueStatus[]> = { WAITING: ['CALLED', 'SKIPPED', 'CANCELLED'], CALLED: ['IN_CONSULTATION', 'SKIPPED', 'CANCELLED'], IN_CONSULTATION: ['COMPLETED'], COMPLETED: [], SKIPPED: ['WAITING', 'CANCELLED'], CANCELLED: [] };
-export const consultationMinutes: Record<string, number> = { 'DEMO-DR-01': 15, 'DEMO-DR-02': 20, 'DEMO-DR-03': 15 };
 
 function seedQueue(): QueueEntry[] {
   const timestamp = new Date().toISOString();
@@ -81,4 +81,8 @@ export async function callNextPatient(doctorId: string) {
   const next = entries.filter(q => q.queueStatus === 'WAITING').sort(order)[0];
   if (!next) throw new Error('No waiting patients for this doctor.');
   return updateQueueStatus(next.queueEntryId, 'CALLED');
+}
+export async function getEstimatedWaitingTime(id: string) {
+  const entry = await getQueueEntry(id); if (!entry) throw new Error('Queue entry not found.');
+  return estimateWait(entry, readQueue());
 }
