@@ -100,3 +100,22 @@ export function chainOf(directory: Directory, branch: Branch | null): HospitalCh
   if (!branch) return null;
   return directory.chains.find((c) => c.id === branch.chainId) ?? null;
 }
+
+function matches(text: string, needle: string): boolean {
+  return text.toLowerCase().includes(needle);
+}
+
+/** Branches whose name, city, chain or services match the search text. */
+export function searchBranches(directory: Directory, query: string): Branch[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  return directory.branches.filter((b) => {
+    const chain = directory.chains.find((c) => c.id === b.chainId);
+    return (
+      matches(b.name, needle) ||
+      matches(b.city, needle) ||
+      (chain ? matches(chain.name, needle) || matches(chain.shortName, needle) : false) ||
+      b.services.some((s) => matches(s, needle))
+    );
+  });
+}

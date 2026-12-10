@@ -17,6 +17,14 @@ export class ApiError extends Error {
   }
 }
 
+/** Typed error for a request made before a hospital branch is chosen. */
+export class NoBranchSelectedError extends ApiError {
+  constructor() {
+    super(0, 'NO_BRANCH', 'No hospital branch selected');
+    this.name = 'NoBranchSelectedError';
+  }
+}
+
 export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
@@ -50,6 +58,10 @@ export function errorMessage(error: unknown): string {
       return t('error.forbidden');
     case 'NOT_FOUND':
       return t('error.notFound');
+    case 'NO_BRANCH':
+      return t('error.noBranch');
+    case 'INSECURE_URL':
+      return t('error.insecureUrl');
     case 'SERVER':
     case 'INVALID_RESPONSE':
       return t('error.server');

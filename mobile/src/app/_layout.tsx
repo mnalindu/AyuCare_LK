@@ -78,7 +78,7 @@ function ThemedRoot() {
             <Stack.Screen name="(doctor)" />
             <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy notice' }} />
             <Stack.Screen name="credits" options={{ headerShown: true, title: 'Image credits' }} />
-            <Stack.Screen name="branch-picker" options={{ headerShown: true, title: t('branch.title') }} />
+            <Stack.Screen name="branch-picker" options={{ headerShown: false, title: t('branch.title') }} />
             <Stack.Screen name="search" options={{ headerShown: true, title: t('search.title') }} />
             <Stack.Screen name="change-password" options={{ headerShown: true, title: 'Change password' }} />
             <Stack.Screen name="_gallery" options={{ headerShown: true, title: 'Component gallery' }} />

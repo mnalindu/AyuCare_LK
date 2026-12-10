@@ -13,6 +13,7 @@ import {
   todayColombo,
 } from '@/lib/datetime';
 import { firstName, lastName } from '@/lib/format';
+import { NO_BRANCH_ID, selectedBranchId } from '@/session/branch';
 import type { AppointmentStatus, QueuePriority, QueueStatus, StatusEvent } from '@/types';
 
 export type MockDoctor = {
@@ -172,7 +173,39 @@ function pad(n: number, width: number): string {
   return String(n).padStart(width, '0');
 }
 
-function buildDoctors(today: string): MockDoctor[] {
+/** Extra synthetic doctor names so each branch's demo database has its own roster. */
+const DOCTOR_NAMES = [
+  'Anjali Perera',
+  'Ruwan Jayasinghe',
+  'Fathima Rizwan',
+  'Suresh Kumar',
+  'Dilani Fernando',
+  'Chaminda Wijesekara',
+  'Nadeeka Gunawardena',
+  'Harsha Kodikara',
+  'Kumudini Alwis',
+  'Rajiv Navaratnam',
+  'Sharmila Ismail',
+  'Upul Senaratne',
+  'Thilini Ekanayake',
+  'Mahesh Rodrigo',
+] as const;
+
+/** Deterministic Fisher-Yates shuffle. */
+function shuffled<T>(items: readonly T[], rng: () => number): T[] {
+  const out = [...items];
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const a = out[i];
+    const b = out[j];
+    if (a === undefined || b === undefined) continue;
+    out[i] = b;
+    out[j] = a;
+  }
+  return out;
+}
+
+function buildDoctors(today: string, rosterRng: (() => number) | null): MockDoctor[] {
   const base: Omit<MockDoctor, 'leaveDates'>[] = [
     {
       id: 'doc-1',
@@ -248,15 +281,21 @@ function buildDoctors(today: string): MockDoctor[] {
       blocks: [MORNING, AFTERNOON],
     },
   ];
-  return base.map((d) => ({
+  // Per-branch rosters: same ids, slots and specialties layout, different synthetic names.
+  const names = rosterRng ? shuffled(DOCTOR_NAMES, rosterRng) : null;
+  return base.map((d, i) => ({
     ...d,
+    fullName: names?.[i] ?? d.fullName,
     // Demo doctor has a leave day next week so the schedule shows "Not available".
     leaveDates: d.id === 'doc-1' ? [addDays(today, 5)] : d.id === 'doc-3' ? [addDays(today, 2)] : [],
   }));
 }
 
-function buildPatients(rng: () => number): MockPatient[] {
-  return PATIENT_NAMES.map((fullName, i) => {
+function buildPatients(rng: () => number, rosterRng: (() => number) | null): MockPatient[] {
+  // The demo patient (first) stays; other patients are reordered per branch.
+  const [demo, ...others] = PATIENT_NAMES;
+  const names = rosterRng ? [demo, ...shuffled(others, rosterRng)] : [...PATIENT_NAMES];
+  return names.map((fullName, i) => {
     const year = 1950 + Math.floor(rng() * 65);
     const month = 1 + Math.floor(rng() * 12);
     const day = 1 + Math.floor(rng() * 28);
@@ -322,12 +361,29 @@ function nextWorkingDate(doctor: MockDoctor, from: string): string {
   return from;
 }
 
-/** Builds a fresh database. `now` is injectable for tests. */
-export function createMockDb(now: Date = new Date(), seed = 20261210): MockDb {
+/** Seed of the default database (no branch selected; used by the tests). */
+export const DEFAULT_SEED = 20261210;
+
+/** 32-bit FNV-1a hash: the seed of a branch's demo database. */
+export function hashSeed(id: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < id.length; i += 1) {
+    h ^= id.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+/**
+ * Builds a fresh database. `now` is injectable for tests.
+ * `perBranchRoster` reshuffles doctor and patient names (branch databases); the default keeps the fixed roster.
+ */
+export function createMockDb(now: Date = new Date(), seed = DEFAULT_SEED, perBranchRoster = false): MockDb {
   const rng = createRng(seed);
+  const rosterRng = perBranchRoster ? createRng(seed ^ 0x5bd1e995) : null;
   const today = todayColombo(now);
-  const doctors = buildDoctors(today);
-  const patients = buildPatients(rng);
+  const doctors = buildDoctors(today, rosterRng);
+  const patients = buildPatients(rng, rosterRng);
   const appointments: MockAppointment[] = [];
   const queue: MockQueueEntry[] = [];
   let seq = 1;
@@ -491,16 +547,30 @@ export function createMockDb(now: Date = new Date(), seed = 20261210): MockDb {
   return { today, doctors, patients, appointments, queue, users, seq, lastAutoAdvance: now.getTime() };
 }
 
-let db: MockDb | null = null;
+/**
+ * One database per hospital branch (each branch runs its own system). Seed = hash of the branch id,
+ * so doctors, appointments and queues differ per branch. Without a branch the default seed is used.
+ */
+const dbs = new Map<string, MockDb>();
+let baseNow: Date | null = null;
+let defaultSeed = DEFAULT_SEED;
 
-export function getDb(): MockDb {
-  if (!db) db = createMockDb();
-  return db;
+export function getDb(branchId: string = selectedBranchId()): MockDb {
+  let d = dbs.get(branchId);
+  if (!d) {
+    const now = baseNow ?? new Date();
+    d = branchId === NO_BRANCH_ID ? createMockDb(now, defaultSeed) : createMockDb(now, hashSeed(branchId), true);
+    dbs.set(branchId, d);
+  }
+  return d;
 }
 
+/** Drops every branch database; the default one is rebuilt with `now` and `seed`. */
 export function resetMockDb(now?: Date, seed?: number): MockDb {
-  db = createMockDb(now, seed);
-  return db;
+  dbs.clear();
+  baseNow = now ?? null;
+  defaultSeed = seed ?? DEFAULT_SEED;
+  return getDb(NO_BRANCH_ID);
 }
 
 export function nextSeq(prefix: string): string {

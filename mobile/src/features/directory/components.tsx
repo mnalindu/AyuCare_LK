@@ -1,10 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { View } from 'react-native';
 
+import { activeDevOverride } from '@/api/client';
 import { AnimatedPressable, AppText, Badge } from '@/components';
 import { t } from '@/i18n';
 import { createThemedStyles, useTheme } from '@/theme';
 import type { Branch, HospitalChain } from '@/types';
+
+import { useBranchLabel } from './hooks';
 
 /** Small tag on every sample (not confirmed) hospital entry. */
 export function SampleBadge({ show }: { show: boolean }) {
@@ -57,10 +60,29 @@ export type BranchRowProps = {
   chainName: string;
   selected: boolean;
   onPress: () => void;
+  /** Show the branch's services as chips (branch picker). */
+  showServices?: boolean;
 };
 
+/** Small, non-interactive chips listing a branch's services. */
+export function ServiceChips({ services }: { services: string[] }) {
+  const styles = useStyles();
+  if (services.length === 0) return null;
+  return (
+    <View style={styles.chips}>
+      {services.map((s) => (
+        <View key={s} style={styles.serviceChip}>
+          <AppText variant="small" color="textMuted" numberOfLines={1}>
+            {s}
+          </AppText>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /** Branch row: name, city, Sample tag, check when selected. 48 dp+ target. */
-export function BranchRow({ branch, chainName, selected, onPress }: BranchRowProps) {
+export function BranchRow({ branch, chainName, selected, onPress, showServices = false }: BranchRowProps) {
   const styles = useStyles();
   const { colors, iconSize } = useTheme();
   return (
@@ -84,6 +106,12 @@ export function BranchRow({ branch, chainName, selected, onPress }: BranchRowPro
             {branch.city}
           </AppText>
         ) : null}
+        {selected && showServices ? (
+          <AppText variant="small" color="primary">
+            {t('branch.lastChoice')}
+          </AppText>
+        ) : null}
+        {showServices ? <ServiceChips services={branch.services} /> : null}
       </View>
       <SampleBadge show={branch.isSample} />
       <Ionicons
@@ -92,6 +120,58 @@ export function BranchRow({ branch, chainName, selected, onPress }: BranchRowPro
         color={selected ? colors.primary : colors.borderStrong}
       />
     </AnimatedPressable>
+  );
+}
+
+/** Selected hospital chip for signed-in screens (patient Home, doctor Today). Opens the picker. */
+export function BranchChip({ onPress }: { onPress: () => void }) {
+  const styles = useStyles();
+  const { colors, iconSize } = useTheme();
+  const label = useBranchLabel();
+  if (!label.full) return null;
+  const text = label.isSample ? `${label.full} · ${t('landing.sample')}` : label.full;
+  return (
+    <AnimatedPressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t('branch.changeLabel', { name: text })}
+      style={styles.branchChip}
+      testID="branch-name-chip"
+    >
+      <Ionicons name="business-outline" size={iconSize.sm} color={colors.primary} />
+      <AppText variant="label" color="primary" numberOfLines={1} style={styles.flexShrink}>
+        {text}
+      </AppText>
+      <Ionicons name="swap-horizontal" size={iconSize.sm} color={colors.primary} />
+    </AnimatedPressable>
+  );
+}
+
+/** Profile -> About lines: the selected hospital and, in development, the API URL override. */
+export function BranchAboutNote() {
+  const styles = useStyles();
+  const { colors, iconSize } = useTheme();
+  const label = useBranchLabel();
+  const override = activeDevOverride();
+  return (
+    <View style={styles.about}>
+      {label.full ? (
+        <View style={styles.aboutRow}>
+          <Ionicons name="business-outline" size={iconSize.sm} color={colors.textMuted} />
+          <AppText variant="caption" color="textMuted" style={styles.flexShrink}>
+            {t('about.hospital', { name: label.full })}
+          </AppText>
+        </View>
+      ) : null}
+      {override ? (
+        <View style={styles.aboutRow} testID="dev-override-note">
+          <Ionicons name="construct-outline" size={iconSize.sm} color={colors.textMuted} />
+          <AppText variant="caption" color="textMuted" style={styles.flexShrink}>
+            {t('about.devOverride', { url: override })}
+          </AppText>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -131,4 +211,27 @@ const useStyles = createThemedStyles(({ colors, radius, spacing, elevation, touc
   },
   branchSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   flex: { flex: 1 },
+  flexShrink: { flexShrink: 1 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
+  serviceChip: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
+  },
+  branchChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    maxWidth: '100%',
+    minHeight: touch.minSize,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+  },
+  about: { gap: spacing.xs },
+  aboutRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
 }));

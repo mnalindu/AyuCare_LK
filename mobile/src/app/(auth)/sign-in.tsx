@@ -1,20 +1,52 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { isMockMode } from '@/api';
 import { AppText, Button, Card, Divider, Screen, SegmentedControl, TextField } from '@/components';
+import { SampleBadge } from '@/features/directory/components';
+import { useBranchLabel } from '@/features/directory/hooks';
 import { signInErrorMessage } from '@/features/shared/authErrors';
 import { signInSchema, type SignInValues } from '@/features/shared/validation';
 import { t } from '@/i18n';
+import { useBranch } from '@/session/branch';
 import { useSession } from '@/session/session';
-import { createThemedStyles, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing, useTheme } from '@/theme';
 import type { MobileRole } from '@/types';
+
+/** "Signing in to Hemas Hospitals — Thalawathugoda" with a Change link (opens the hospital picker). */
+function BranchBanner() {
+  const styles = useStyles();
+  const { colors, iconSize } = useTheme();
+  const label = useBranchLabel();
+  if (!label.full) return null;
+  return (
+    <View style={styles.banner} testID="sign-in-branch">
+      <Ionicons name="business-outline" size={iconSize.md} color={colors.primary} />
+      <View style={styles.flex}>
+        <AppText variant="label" accessibilityRole="header">
+          {t('branch.signingInTo', { name: label.full })}
+        </AppText>
+        <SampleBadge show={label.isSample} />
+      </View>
+      <Button
+        label={t('branch.change')}
+        accessibilityLabel={t('branch.changeLabel', { name: label.full })}
+        onPress={() => router.push('/branch-picker')}
+        variant="ghost"
+        block={false}
+        testID="sign-in-change-branch"
+      />
+    </View>
+  );
+}
 
 export default function SignInScreen() {
   const styles = useStyles();
+  const { branch, ready: branchReady } = useBranch();
   const { signIn, signInDemo, notice, clearNotice } = useSession();
   const [mode, setMode] = useState<MobileRole>('PATIENT');
   const [formError, setFormError] = useState<string | null>(null);
@@ -52,8 +84,12 @@ export default function SignInScreen() {
   const message = formError ?? notice;
   const busy = isSubmitting || demoPending !== null;
 
+  // Every account belongs to one hospital branch: choose it before signing in.
+  if (branchReady && !branch) return <Redirect href={{ pathname: '/branch-picker', params: { next: 'sign-in' } }} />;
+
   return (
     <Screen>
+      <BranchBanner />
       <View style={styles.brand}>
         <View style={styles.logo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <AppText variant="title" color="textOnPrimary">
@@ -185,5 +221,15 @@ const useStyles = createThemedStyles(({ colors }) => ({
     marginBottom: spacing.sm,
   },
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+    paddingLeft: spacing.md,
+    borderRadius: radius.card,
+    backgroundColor: colors.primarySoft,
+  },
+  flex: { flex: 1, alignItems: 'flex-start', gap: spacing.xxs, paddingVertical: spacing.sm },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
 }));

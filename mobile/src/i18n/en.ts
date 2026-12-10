@@ -38,6 +38,8 @@ export const en = {
   'error.server': 'The server had a problem. Please try again shortly.',
   'error.loadTitle': 'Could not load',
   'error.mockInProduction': 'Demo mode cannot run in a production build.',
+  'error.noBranch': 'Choose your hospital first.',
+  'error.insecureUrl': 'This hospital’s server address is not secure. Please contact the hospital.',
 
   // Auth
   'auth.title': 'Sign in',
@@ -430,6 +432,34 @@ export const en = {
   'branch.changeChain': 'Change hospital',
   'branch.selectedToast': '{name} selected',
   'branch.city': '{city}',
+  'branch.searchPlaceholder': 'Search hospitals, branches or cities',
+  'branch.searchLabel': 'Search hospitals',
+  'branch.noMatchTitle': 'No matching hospitals',
+  'branch.noMatchBody': 'Try another name or city.',
+  'branch.lastChoice': 'Last chosen',
+  'branch.current': 'Current hospital',
+  'branch.switchTitle': 'Switch hospital?',
+  'branch.switchBody': 'You will be signed out of {branch}. You can sign in to {next} next.',
+  'branch.switchConfirm': 'Sign out and switch',
+  'branch.switchedToast': 'Switched to {name}. Please sign in.',
+  'branch.signingInTo': 'Signing in to {name}',
+  'branch.change': 'Change',
+  'branch.changeLabel': 'Change hospital, currently {name}',
+  'branch.chip': 'Hospital: {name}',
+  'branch.atBranch': 'At {name}',
+  'branch.fullName': '{chain} — {branch}',
+
+  // Account menu (header avatar)
+  'account.menuTitle': 'Account',
+  'account.myAccount': 'My account',
+  'account.switchHospital': 'Switch hospital',
+  'account.theme': 'Theme',
+  'account.signOut': 'Sign out',
+  'account.close': 'Close menu',
+
+  // About (profile)
+  'about.hospital': 'Hospital: {name}',
+  'about.devOverride': 'Development server override: requests go to {url} instead of the hospital’s server.',
 
   // Search placeholder (V6 replaces)
   'search.title': 'Search',

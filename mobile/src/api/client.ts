@@ -1,9 +1,11 @@
 import type { z } from 'zod';
 
 import { API_URL, REQUEST_TIMEOUT_MS } from '@/config';
+import { getSelectedBranch } from '@/session/branch';
 import { tokenStore } from '@/session/tokenStore';
+import type { Branch } from '@/types';
 
-import { ApiError, codeForStatus } from './errors';
+import { ApiError, codeForStatus, NoBranchSelectedError } from './errors';
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
@@ -16,8 +18,8 @@ export type ApiFetchOptions<S extends z.ZodType | undefined = undefined> = {
   /** Validates the response at the boundary. */
   schema?: S;
   timeoutMs?: number;
-  /** Absolute base URL for this call (e.g. a branch's `apiBaseUrl`). Default `EXPO_PUBLIC_API_URL`. */
-  baseUrl?: string;
+  /** Call this branch's system instead of the selected one (public pages before a branch is saved). */
+  branch?: Branch | null;
 };
 
 type Result<S> = S extends z.ZodType ? z.infer<S> : unknown;
@@ -52,7 +54,42 @@ function refreshOnce(): Promise<string | null> {
   return refreshInFlight;
 }
 
-export function buildUrl(path: string, query?: ApiFetchOptions['query'], baseUrl: string = API_URL): string {
+export type BaseUrlEnv = {
+  isDev: boolean;
+  /** `EXPO_PUBLIC_API_URL`: honoured only in development, for a local branch backend. */
+  devOverride: string;
+  branch: Branch | null;
+};
+
+const currentEnv = (branch?: Branch | null): BaseUrlEnv => ({
+  isDev: __DEV__,
+  devOverride: API_URL,
+  branch: branch === undefined ? getSelectedBranch() : branch,
+});
+
+/** The development override in effect (empty in release builds or when unset). Shown in Profile → About. */
+export function activeDevOverride(env: Pick<BaseUrlEnv, 'isDev' | 'devOverride'> = currentEnv()): string {
+  return env.isDev ? env.devOverride.replace(/\/+$/, '') : '';
+}
+
+/** Release builds talk to https backends only. */
+export function assertSecureUrl(url: string, isDev: boolean): string {
+  if (!isDev && !/^https:\/\//i.test(url)) throw new ApiError(0, 'INSECURE_URL', 'Backend URL must use https');
+  return url;
+}
+
+/**
+ * Base URL of every request: the selected branch's `apiBaseUrl`. In development `EXPO_PUBLIC_API_URL`
+ * overrides it (local backend). No branch -> `NoBranchSelectedError`. Non-dev builds reject non-https.
+ */
+export function resolveBaseUrl(env: BaseUrlEnv = currentEnv()): string {
+  const override = activeDevOverride(env);
+  if (override) return override;
+  if (!env.branch) throw new NoBranchSelectedError();
+  return assertSecureUrl(env.branch.apiBaseUrl.replace(/\/+$/, ''), env.isDev);
+}
+
+export function buildUrl(path: string, query?: ApiFetchOptions['query'], baseUrl: string = resolveBaseUrl()): string {
   const base = `${baseUrl.replace(/\/+$/, '')}${path.startsWith('/') ? path : `/${path}`}`;
   if (!query) return base;
   const params = Object.entries(query)
@@ -102,9 +139,8 @@ export async function apiFetch<S extends z.ZodType | undefined = undefined>(
   path: string,
   options: ApiFetchOptions<S> = {},
 ): Promise<Result<S>> {
-  const { method = 'GET', body, auth = true, query, schema, timeoutMs = REQUEST_TIMEOUT_MS, baseUrl = API_URL } = options;
-  if (!baseUrl) throw new ApiError(0, 'NETWORK', 'EXPO_PUBLIC_API_URL is not set');
-  const url = buildUrl(path, query, baseUrl);
+  const { method = 'GET', body, auth = true, query, schema, timeoutMs = REQUEST_TIMEOUT_MS, branch } = options;
+  const url = buildUrl(path, query, resolveBaseUrl(currentEnv(branch)));
 
   const send = (token: string | null): Promise<Response> => {
     const headers: Record<string, string> = { Accept: 'application/json' };

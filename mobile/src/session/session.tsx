@@ -6,8 +6,9 @@ import { configureAuthHandlers } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { t } from '@/i18n';
 import { clearPersistedCache } from '@/lib/queryClient';
-import { isMobileRole, type LoginInput, type LoginResult, type MobileRole, type SessionUser } from '@/types';
+import { isMobileRole, type Branch, type LoginInput, type LoginResult, type MobileRole, type SessionUser } from '@/types';
 
+import { loadBranch, selectBranch, selectedBranchId, subscribeBranch } from './branch';
 import { tokenStore } from './tokenStore';
 
 export type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -20,6 +21,11 @@ type SessionContextValue = {
   signIn: (mode: MobileRole, input: LoginInput) => Promise<void>;
   signInDemo: (role: MobileRole) => Promise<void>;
   signOut: () => Promise<void>;
+  /**
+   * Switches hospital branch: signs out of the current branch (server + SecureStore), clears the
+   * TanStack Query cache and the persisted cache, then selects `branch`. The caller opens sign-in.
+   */
+  switchBranch: (branch: Branch) => Promise<void>;
   clearNotice: () => void;
 };
 
@@ -64,24 +70,45 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [wipeLocal],
   );
 
-  // Restore session on start.
+  // Restore the selected branch's session on start (sessions are stored per branch).
+  const branchRef = useRef<string | null>(null);
+  const restore = useCallback(async () => {
+    await loadBranch();
+    branchRef.current = selectedBranchId();
+    const stored = await tokenStore.load();
+    if (!mounted.current) return;
+    if (stored.user && stored.tokens && isMobileRole(stored.user.role)) {
+      setUser(stored.user);
+      setStatus('signedIn');
+    } else {
+      if (stored.user) await wipeLocal();
+      if (!mounted.current) return;
+      setUser(null);
+      setStatus('signedOut');
+    }
+  }, [wipeLocal]);
+
   useEffect(() => {
     mounted.current = true;
-    (async () => {
-      const stored = await tokenStore.load();
-      if (!mounted.current) return;
-      if (stored.user && stored.tokens && isMobileRole(stored.user.role)) {
-        setUser(stored.user);
-        setStatus('signedIn');
-      } else {
-        if (stored.user) await wipeLocal();
-        setStatus('signedOut');
-      }
-    })();
+    Promise.resolve()
+      .then(restore)
+      .catch(() => undefined);
     return () => {
       mounted.current = false;
     };
-  }, [wipeLocal]);
+  }, [restore]);
+
+  // One active branch: when the selection changes, the session shown is that branch's session.
+  useEffect(
+    () =>
+      subscribeBranch(() => {
+        const id = selectedBranchId();
+        if (branchRef.current === null || id === branchRef.current) return;
+        branchRef.current = id;
+        restore().catch(() => undefined);
+      }),
+    [restore],
+  );
 
   // Let the HTTP client refresh tokens and end the session on unrecoverable 401s.
   useEffect(() => {
@@ -161,9 +188,30 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await forceSignOut(null);
   }, [forceSignOut]);
 
+  const switchBranch = useCallback(
+    async (branch: Branch) => {
+      if (tokenStore.getAccessToken()) {
+        const refreshToken = tokenStore.getRefreshToken();
+        try {
+          await api.auth.logout(refreshToken);
+        } catch {
+          // Local sign-out must always work, even offline.
+        }
+      }
+      await wipeLocal();
+      branchRef.current = branch.id;
+      await selectBranch(branch);
+      if (!mounted.current) return;
+      setUser(null);
+      setNotice(null);
+      setStatus('signedOut');
+    },
+    [wipeLocal],
+  );
+
   const value = useMemo<SessionContextValue>(
-    () => ({ status, user, notice, signIn, signInDemo, signOut, clearNotice: () => setNotice(null) }),
-    [status, user, notice, signIn, signInDemo, signOut],
+    () => ({ status, user, notice, signIn, signInDemo, signOut, switchBranch, clearNotice: () => setNotice(null) }),
+    [status, user, notice, signIn, signInDemo, signOut, switchBranch],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

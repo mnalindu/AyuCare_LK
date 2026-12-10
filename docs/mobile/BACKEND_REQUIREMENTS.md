@@ -69,3 +69,5 @@ Each hospital branch runs its own AyuCare system (own backend URL, own database)
   - `GET /public/services`: list of services offered.
 - **Accounts are per branch**: patient and doctor accounts exist only in the branch where they were created.
 - **Tokens are per branch**: each branch uses its own signing secrets, so a token issued by one branch must be rejected by every other branch.
+- **HTTPS only**: every `apiBaseUrl` (and the directory URL) must be `https`; release builds of the app refuse other URLs. `EXPO_PUBLIC_API_URL` is a development-only override for a local branch backend.
+- **App behaviour the backend can rely on**: the app keeps one active branch, stores the session under `session.<branchId>` in SecureStore, and on a branch switch calls `POST /auth/logout` on the old branch before clearing its local session and cache.

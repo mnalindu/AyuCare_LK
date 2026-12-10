@@ -35,6 +35,10 @@ export const ApiErrorCodeSchema = z.enum([
   'RATE_LIMITED',
   'SERVER',
   'INVALID_RESPONSE',
+  /** No hospital branch selected yet (the app cannot know which system to call). */
+  'NO_BRANCH',
+  /** A non-https backend URL in a release build. */
+  'INSECURE_URL',
   'UNKNOWN',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;

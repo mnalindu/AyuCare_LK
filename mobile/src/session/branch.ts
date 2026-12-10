@@ -53,6 +53,19 @@ export function getSelectedBranch(): Branch | null {
   return state.branch;
 }
 
+/** Key part used when no branch is selected (query keys, storage namespaces, mock db). */
+export const NO_BRANCH_ID = 'none';
+
+/** Branch id of the selection, or `NO_BRANCH_ID`. */
+export function selectedBranchId(): string {
+  return state.branch?.id ?? NO_BRANCH_ID;
+}
+
+/** Reacts to changes of the selected branch (non-React callers, e.g. the session layer). */
+export function subscribeBranch(listener: () => void): () => void {
+  return subscribe(listener);
+}
+
 export async function selectBranch(branch: Branch): Promise<void> {
   setState({ branch, ready: true });
   try {
@@ -78,6 +91,11 @@ export function useBranch(): BranchState & { selectBranch: typeof selectBranch; 
     if (!snapshot.ready) loadBranch().catch(() => undefined);
   }, [snapshot.ready]);
   return { ...snapshot, selectBranch, clearBranch };
+}
+
+/** Selected branch id for query keys (`NO_BRANCH_ID` when none is chosen). */
+export function useBranchId(): string {
+  return useBranch().branch?.id ?? NO_BRANCH_ID;
 }
 
 /** Tests only: forget the in-memory selection. */

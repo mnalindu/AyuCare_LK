@@ -5,7 +5,8 @@
 import { MOCK_FAIL_RATE } from '@/config';
 import { addDays, compareDateTime, ageOn, dateRange, nowTimeColombo, todayColombo, addMinutesToTime } from '@/lib/datetime';
 import { initials, roundWaitMinutes } from '@/lib/format';
-import { tokenStore } from '@/session/tokenStore';
+import { selectedBranchId } from '@/session/branch';
+import { sanitizeKeyPart, tokenStore } from '@/session/tokenStore';
 import type {
   Appointment,
   AppointmentStatus,
@@ -75,17 +76,23 @@ function badRequest(message: string): never {
 
 // ---------- caller resolution (server-side scoping) ----------
 
+/** Branch tag inside mock tokens: a token issued by one branch is rejected by every other branch. */
+function branchTag(): string {
+  return sanitizeKeyPart(selectedBranchId()).replace(/\./g, '_');
+}
+
 function tokenFor(user: MockUser): LoginResult {
   return {
-    accessToken: `mock-access.${user.id}.${Date.now()}`,
-    refreshToken: `mock-refresh.${user.id}`,
+    accessToken: `mock-access.${user.id}.${Date.now()}.${branchTag()}`,
+    refreshToken: `mock-refresh.${user.id}.${branchTag()}`,
     user: { id: user.id, role: user.role, fullName: user.fullName },
   };
 }
 
 function currentUser(): MockUser {
   const token = tokenStore.getAccessToken();
-  const userId = token?.startsWith('mock-access.') ? token.split('.')[1] : undefined;
+  const parts = token?.startsWith('mock-access.') ? token.split('.') : [];
+  const userId = parts[3] === branchTag() ? parts[1] : undefined;
   const user = getDb().users.find((u) => u.id === userId);
   if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Not signed in');
   return user;
@@ -330,7 +337,8 @@ const mockAuth: AuthApi = {
 
   async refresh(refreshToken) {
     await simulate();
-    const userId = refreshToken.startsWith('mock-refresh.') ? refreshToken.slice('mock-refresh.'.length) : '';
+    const parts = refreshToken.startsWith('mock-refresh.') ? refreshToken.split('.') : [];
+    const userId = parts[2] === branchTag() ? (parts[1] ?? '') : '';
     const user = getDb().users.find((u) => u.id === userId);
     if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Invalid refresh token');
     const t = tokenFor(user);
@@ -709,11 +717,11 @@ const mockQueue: QueueApi = {
   },
 };
 
-// Public data needs no sign-in. One shared mock db for now; per-branch seeds come with V5.
+// Public data needs no sign-in and comes from the given branch's own database.
 const mockPublic: PublicApi = {
-  async listDoctors() {
+  async listDoctors(branch) {
     await simulate();
-    return clone(getDb().doctors.map((d) => ({ id: d.id, fullName: d.fullName, specialty: d.specialty })));
+    return clone(getDb(branch.id).doctors.map((d) => ({ id: d.id, fullName: d.fullName, specialty: d.specialty })));
   },
 };
 

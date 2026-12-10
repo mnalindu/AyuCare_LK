@@ -14,9 +14,11 @@ import {
   StatCard,
   StatusBadge,
 } from '@/components';
+import { BranchChip } from '@/features/directory/components';
 import { DoctorAppointmentRow } from '@/features/doctor/components';
 import { useDoctorAppointments, useDoctorQueue } from '@/features/doctor/hooks';
 import { todayStats } from '@/features/doctor/logic';
+import { AccountMenuButton } from '@/features/shared/AccountMenu';
 import { t } from '@/i18n';
 import { formatDate, todayColombo } from '@/lib/datetime';
 import { lastName, stripDoctorTitle } from '@/lib/format';
@@ -40,9 +42,11 @@ export default function DoctorToday() {
     <Screen
       title={t('doctor.greeting', { name: lastName(stripDoctorTitle(user?.fullName ?? '')) })}
       subtitle={formatDate(today, 'long')}
+      headerRight={<AccountMenuButton />}
       refreshing={(appts.isRefetching || queue.isRefetching) && !appts.isLoading}
       onRefresh={onRefresh}
     >
+      <BranchChip onPress={() => router.push('/branch-picker')} />
       {appts.isLoading || queue.isLoading ? (
         <View style={styles.stats}>
           {[0, 1, 2, 3].map((i) => (

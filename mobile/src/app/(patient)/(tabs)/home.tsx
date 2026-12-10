@@ -3,10 +3,12 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { AppText, Button, Card, EmptyState, ErrorState, Screen, SectionHeader, SkeletonCard, type IconName } from '@/components';
+import { BranchChip } from '@/features/directory/components';
 import { bookingDraft } from '@/features/patient/bookingDraft';
 import { AppointmentCard } from '@/features/patient/components';
 import { useAppointments, useMyQueue } from '@/features/patient/hooks';
 import { aheadLabel } from '@/features/patient/queue';
+import { AccountMenuButton } from '@/features/shared/AccountMenu';
 import { t } from '@/i18n';
 import { colomboHour, formatDate, todayColombo } from '@/lib/datetime';
 import { firstName } from '@/lib/format';
@@ -61,9 +63,11 @@ export default function PatientHome() {
     <Screen
       title={greeting(firstName(user?.fullName ?? ''))}
       subtitle={formatDate(today, 'long')}
+      headerRight={<AccountMenuButton />}
       refreshing={refreshing}
       onRefresh={onRefresh}
     >
+      <BranchChip onPress={() => router.push('/branch-picker')} />
       {queue.data && queue.data.status !== 'COMPLETED' ? (
         <Card
           tone="primary"

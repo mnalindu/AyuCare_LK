@@ -17,6 +17,7 @@ import {
   SkeletonCard,
 } from '@/components';
 import { APP_VERSION } from '@/config';
+import { BranchAboutNote } from '@/features/directory/components';
 import { useDoctorProfile } from '@/features/doctor/hooks';
 import { t } from '@/i18n';
 import { stripDoctorTitle } from '@/lib/format';
@@ -61,6 +62,8 @@ export default function DoctorProfileScreen() {
       ) : null}
 
       <Card style={styles.menu}>
+        <ListRow title={t('account.switchHospital')} onPress={() => router.push('/branch-picker')} testID="profile-switch-hospital" />
+        <Divider />
         <ListRow title={t('password.changeTitle')} onPress={() => router.push('/change-password')} />
         <Divider />
         <ListRow title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
@@ -69,6 +72,7 @@ export default function DoctorProfileScreen() {
         <Divider />
         <ListRow title={t('common.version', { version: APP_VERSION })} />
         <SampleDataNote />
+        <BranchAboutNote />
       </Card>
 
       <Button label={t('auth.signOut')} variant="outline" icon="log-out-outline" onPress={() => setConfirm(true)} />

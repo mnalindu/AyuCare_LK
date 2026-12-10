@@ -26,6 +26,7 @@ import {
 import { useProfile, useUpdateProfile } from '@/features/patient/hooks';
 import { profileSchema, type ProfileValues } from '@/features/shared/validation';
 import { APP_VERSION } from '@/config';
+import { BranchAboutNote } from '@/features/directory/components';
 import { t } from '@/i18n';
 import { formatDate } from '@/lib/datetime';
 import { useIsOnline } from '@/lib/hooks';
@@ -170,6 +171,8 @@ export default function PatientProfile() {
       ) : null}
 
       <Card style={styles.menu}>
+        <ListRow title={t('account.switchHospital')} onPress={() => router.push('/branch-picker')} testID="profile-switch-hospital" />
+        <Divider />
         <ListRow title={t('password.changeTitle')} onPress={() => router.push('/change-password')} />
         <Divider />
         <ListRow title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
@@ -178,6 +181,7 @@ export default function PatientProfile() {
         <Divider />
         <ListRow title={t('common.version', { version: APP_VERSION })} />
         <SampleDataNote />
+        <BranchAboutNote />
       </Card>
 
       <Button label={t('auth.signOut')} variant="outline" icon="log-out-outline" onPress={() => setConfirmSignOut(true)} />

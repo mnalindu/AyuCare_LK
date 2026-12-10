@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -9,7 +8,7 @@ import { AppText, Button, Card, KeyValueRow, OfflineWriteNote } from '@/componen
 import { bookingDraft, useBookingDraft } from '@/features/patient/bookingDraft';
 import { BookingStep } from '@/features/patient/BookingStep';
 import { doctorTitle } from '@/features/patient/components';
-import { useBookAppointment, useRescheduleAppointment } from '@/features/patient/hooks';
+import { useBookAppointment, useInvalidateSlots, useRescheduleAppointment } from '@/features/patient/hooks';
 import { t } from '@/i18n';
 import { formatDate, formatTime12 } from '@/lib/datetime';
 import { useIsOnline } from '@/lib/hooks';
@@ -20,7 +19,7 @@ export default function Review() {
   const draft = useBookingDraft();
   const book = useBookAppointment();
   const reschedule = useRescheduleAppointment();
-  const qc = useQueryClient();
+  const invalidateSlots = useInvalidateSlots();
   const online = useIsOnline();
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +29,7 @@ export default function Review() {
 
   const onError = (e: unknown) => {
     if (isApiError(e) && e.code === 'CONFLICT' && e.reason === 'SLOT_TAKEN') {
-      qc.invalidateQueries({ queryKey: ['patient', 'slots'] }).catch(() => undefined);
+      invalidateSlots();
       bookingDraft.slotTaken(t('book.slotTaken'));
       router.dismissTo('/book/time');
       return;

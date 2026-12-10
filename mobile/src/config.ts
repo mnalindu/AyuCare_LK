@@ -9,6 +9,10 @@ const rawUseMock = process.env.EXPO_PUBLIC_USE_MOCK;
 const rawFailRate = process.env.EXPO_PUBLIC_MOCK_FAIL_RATE;
 const rawDirectoryUrl = process.env.EXPO_PUBLIC_DIRECTORY_URL ?? '';
 
+/**
+ * Development override only (`EXPO_PUBLIC_API_URL`, e.g. a local branch backend). Ignored in release
+ * builds: requests go to the selected branch's `apiBaseUrl` (see `resolveBaseUrl` in `src/api/client.ts`).
+ */
 export const API_URL = rawApiUrl.replace(/\/+$/, '');
 
 /** Central hospital directory JSON (chains and branches). Empty = no remote directory. */
