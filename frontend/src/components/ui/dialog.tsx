@@ -24,6 +24,8 @@ export function Dialog({
   maxWidth = 'md',
 }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const titleId = useId();
   const descriptionId = useId();
 
@@ -32,7 +34,7 @@ export function Dialog({
     const previousOverflow = document.body.style.overflow;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && isOpen) {
-        onClose();
+        onCloseRef.current();
       }
       if (e.key === 'Tab' && dialogRef.current) {
         const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]'));
@@ -55,7 +57,7 @@ export function Dialog({
       window.removeEventListener('keydown', handleKeyDown);
       if (isOpen) previousFocus?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
