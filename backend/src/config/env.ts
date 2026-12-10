@@ -6,6 +6,7 @@ export interface AppEnv {
   JWT_ACCESS_TTL_SECONDS: number;
   SWAGGER_PATH: string;
   DATABASE_URL: string;
+  QUEUE_FALLBACK_MINUTES: number;
 }
 
 export function validateEnv(input: Record<string, unknown>): AppEnv {
@@ -27,5 +28,7 @@ export function validateEnv(input: Record<string, unknown>): AppEnv {
   if (!SWAGGER_PATH || SWAGGER_PATH.includes('..')) throw new Error('Invalid SWAGGER_PATH');
   const DATABASE_URL = String(input.DATABASE_URL ?? '');
   if (!/^postgres(ql)?:\/\//.test(DATABASE_URL)) throw new Error('Set a PostgreSQL DATABASE_URL');
-  return { NODE_ENV: NODE_ENV as AppEnv['NODE_ENV'], PORT, FRONTEND_ORIGINS: origins.join(','), JWT_ACCESS_SECRET, JWT_ACCESS_TTL_SECONDS, SWAGGER_PATH, DATABASE_URL };
+  const QUEUE_FALLBACK_MINUTES = Number(input.QUEUE_FALLBACK_MINUTES ?? 15);
+  if (!Number.isInteger(QUEUE_FALLBACK_MINUTES) || QUEUE_FALLBACK_MINUTES < 5 || QUEUE_FALLBACK_MINUTES > 120) throw new Error('QUEUE_FALLBACK_MINUTES must be 5–120');
+  return { NODE_ENV: NODE_ENV as AppEnv['NODE_ENV'], PORT, FRONTEND_ORIGINS: origins.join(','), JWT_ACCESS_SECRET, JWT_ACCESS_TTL_SECONDS, SWAGGER_PATH, DATABASE_URL, QUEUE_FALLBACK_MINUTES };
 }

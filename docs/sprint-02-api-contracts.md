@@ -71,8 +71,62 @@ Content-Type: application/json
 {"reason":"Synthetic cancellation"}
 ```
 
-## Proposed only — Queue and Clinical (not implemented)
+## Implemented in Phase 03 — Queue and waiting room
 
-Queue: `POST /appointments/:id/check-in`, `GET /queue`, `GET /queue/:id`, `POST /queue/:id/call`, `POST /queue/:id/skip`, `POST /queue/:id/recalculate`. Proposed `QueueStatus`: `WAITING`, `CALLED`, `IN_CONSULTATION`, `COMPLETED`, `SKIPPED`, `CANCELLED`. Check-in creates one queue entry per appointment in a transaction, with matching patient/doctor IDs, positive doctor/date position and prediction `{ estimatedStartAt, estimatedWaitMinutes, generatedAt }`. Reception/admin manage queue; assigned doctor reads and calls. Queue response: `{ id, appointmentId, patientId, doctorId, queueDate, position, status, checkedInAt, calledAt, prediction }`. Synthetic example: `{ "appointmentId": "02000000-0000-4000-8000-000000000003", "queueDate": "2027-01-13", "position": 1, "status": "WAITING" }`.
+| Method / path | Body/query and result | Roles |
+| --- | --- | --- |
+| `POST /appointments/:id/check-in` | Empty body → queue entry, 201; only on appointment's Asia/Colombo date | SUPER_ADMIN, CLINIC_ADMIN, RECEPTIONIST |
+| `POST /queue/walk-ins` | `{ patientId, doctorId }` → provisional linked appointment + queue entry, 201 | SUPER_ADMIN, CLINIC_ADMIN, RECEPTIONIST |
+| `GET /queue` | `doctorId?`, `date?`, `status?`, `search?`, `page?`, `limit?` → `{items,total,page,limit,totalPages}` | SUPER_ADMIN, CLINIC_ADMIN, RECEPTIONIST, DOCTOR (own only) |
+| `GET /queue/:id` | Queue detail with prediction | Same read roles; DOCTOR own only |
+| `POST /queue/call-next` | `{ doctorId, date }` → atomically called entry, 200 | Read roles; DOCTOR own only |
+| `POST /queue/:id/call` | Empty body → called entry, 200 | Read roles; DOCTOR own only |
+| `POST /queue/:id/start` | Empty body → in-consultation entry + timing, 200 | Assigned DOCTOR only |
+| `POST /queue/:id/complete` | Empty body → completed entry + ended timing, 200 | Assigned DOCTOR only |
+| `POST /queue/:id/skip` | Empty body → skipped entry, 200 | Read roles; DOCTOR own only |
+| `POST /queue/:id/requeue` | Empty body → waiting entry at new last number, 200 | Read roles; DOCTOR own only |
+| `POST /queue/:id/cancel` | Empty body → cancelled entry/appointment, 200 | Read roles; DOCTOR own only |
+| `POST /queue/:id/recalculate` | Empty body → refreshed prediction, 200 | Read roles; DOCTOR own only |
+| `GET /waiting-room?doctorId=<uuid>&date=YYYY-MM-DD` | `{ date, entries: [{ queueNumber, status, estimatedWaitMinutes }], notice }` | Public; privacy-safe fields only |
+
+`QueueStatus`: `WAITING → CALLED → IN_CONSULTATION → COMPLETED`; `WAITING/CALLED → SKIPPED → WAITING` (requeue to end), and `WAITING/CALLED/SKIPPED → CANCELLED`. Invalid transitions return 409. Only one active `CALLED` or `IN_CONSULTATION` patient per doctor/date is allowed by service transaction; concurrent Call Next requests serialize. Appointment status moves `SCHEDULED → CHECKED_IN → IN_PROGRESS → COMPLETED` or `CHECKED_IN → CANCELLED`. Check-in creates a queue entry with matching appointment, patient and doctor IDs. Approved walk-ins require an active doctor schedule *now* and create a provisional appointment for linkage, **not a guaranteed booking slot**. Doctor/date position is positive and unique; all queue mutations and prediction updates use transaction-level advisory locks. Active duplicate patient check-in on one local date is rejected, including across doctors. Calling/start/completion/skip/requeue are limited to today's local queue.
+
+Staff queue response fields: `id`, `appointmentId`, `patientId`, `doctorId`, `queueDate`, `position`, `isWalkIn`, `status`, `checkedInAt`, `calledAt`, `consultationStartedAt`, `completedAt`, `cancelledAt`, `prediction`, `createdAt`, `updatedAt`. Prediction fields: `estimatedStartAt`, `estimatedWaitMinutes`, `waitingAhead`, `baselineMinutes`, `activeRemainingMinutes`, `sampleCount`, `basis`, `generatedAt`, `isEstimate: true`. Waiting room deliberately omits IDs, patient names and clinical data.
+
+Prediction rule: use up to 20 completed consultation durations from the doctor in the last 30 days, discarding durations under 1 or over 180 minutes. With at least 3 valid samples, `baselineMinutes = ceil(median)`; otherwise use `QUEUE_FALLBACK_MINUTES` (default 15, configurable 5–120). For a waiting entry: `estimatedWaitMinutes = waitingAhead × baselineMinutes + activeRemainingMinutes`. An active consultation contributes `max(0, ceil(baseline − elapsedMinutes))`; a called-but-not-started patient contributes one baseline. Estimates never go negative and are recalculated after queue mutations. These are advisory estimates, not promised appointment times.
+
+Minimal Postman requests (use the same `baseUrl` and staff bearer token above; all IDs synthetic):
+
+```http
+POST {{baseUrl}}/appointments/<synthetic-appointment-uuid>/check-in
+Authorization: Bearer {{token}}
+```
+
+```http
+POST {{baseUrl}}/queue/walk-ins
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"patientId":"<synthetic-patient-uuid>","doctorId":"<synthetic-doctor-uuid>"}
+```
+
+```http
+POST {{baseUrl}}/queue/call-next
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"doctorId":"<synthetic-doctor-uuid>","date":"2027-01-13"}
+```
+
+```http
+POST {{baseUrl}}/queue/<synthetic-queue-entry-uuid>/start
+Authorization: Bearer {{doctorToken}}
+```
+
+```http
+GET {{baseUrl}}/waiting-room?doctorId=<synthetic-doctor-uuid>&date=2027-01-13
+```
+
+## Proposed only — Clinical (not implemented)
 
 Clinical: `POST /appointments/:id/encounter`, `GET/PATCH /encounters/:id`, `POST /encounters/:id/sign`, `POST /encounters/:id/complete`, `POST/GET /encounters/:id/prescriptions`, `POST /prescriptions/:id/issue`. Proposed `EncounterStatus`: `OPEN`, `SIGNED`, `CANCELLED`; `PrescriptionStatus`: `DRAFT`, `ISSUED`, `CANCELLED`. Assigned DOCTOR creates/edits/signs; admin may read; PHARMACIST may read issued prescriptions only. Encounter response: `{ id, appointmentId, queueEntryId, patientId, doctorId, status, notes, startedAt, endedAt, signedAt, timing, prescriptions, createdAt, updatedAt }`. Prescription create DTO: `{ notes?, items: [{ medicineName, dose, frequency, durationDays?, quantity?, instructions? }] }`; response includes server IDs, patient/doctor, status, issuedAt, numbered items and timestamps. Nonblank medication/dose/frequency, positive optional duration/quantity, chronological timing and assigned-doctor rules apply. Synthetic example: `{ "notes": "Synthetic example", "items": [{ "medicineName": "Synthetic medicine", "dose": "Example dose", "frequency": "Example frequency", "durationDays": 1, "quantity": 1 }] }`. Clinical content must not be logged.

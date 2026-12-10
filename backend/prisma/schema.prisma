@@ -149,15 +149,20 @@ model QueueEntry {
   doctorId String @map("doctor_id") @db.Uuid
   queueDate DateTime @map("queue_date") @db.Date
   position Int
+  isWalkIn Boolean @default(false) @map("is_walk_in")
   status QueueStatus @default(WAITING)
   checkedInAt DateTime @default(now()) @map("checked_in_at") @db.Timestamptz(3)
   calledAt DateTime? @map("called_at") @db.Timestamptz(3)
+  consultationStartedAt DateTime? @map("consultation_started_at") @db.Timestamptz(3)
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   appointment Appointment @relation(fields: [appointmentId, patientId, doctorId], references: [id, patientId, doctorId], onDelete: Restrict)
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Restrict)
   doctor User @relation("QueueDoctor", fields: [doctorId], references: [id], onDelete: Restrict)
   prediction QueuePrediction?
+  timing ConsultationTiming?
   encounter ClinicalEncounter?
 
   @@unique([id, appointmentId, patientId, doctorId])
@@ -173,6 +178,11 @@ model QueuePrediction {
   queueEntryId String @unique @map("queue_entry_id") @db.Uuid
   estimatedStartAt DateTime? @map("estimated_start_at") @db.Timestamptz(3)
   estimatedWaitMinutes Int @map("estimated_wait_minutes")
+  waitingAhead Int @default(0) @map("waiting_ahead")
+  baselineMinutes Int @default(15) @map("baseline_minutes")
+  activeRemainingMinutes Int @default(0) @map("active_remaining_minutes")
+  sampleCount Int @default(0) @map("sample_count")
+  basis String @default("fallback") @db.VarChar(20)
   generatedAt DateTime @default(now()) @map("generated_at") @db.Timestamptz(3)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -211,12 +221,14 @@ model ClinicalEncounter {
 
 model ConsultationTiming {
   id String @id @default(uuid()) @db.Uuid
-  encounterId String @unique @map("encounter_id") @db.Uuid
+  encounterId String? @unique @map("encounter_id") @db.Uuid
+  queueEntryId String? @unique @map("queue_entry_id") @db.Uuid
   startedAt DateTime @map("started_at") @db.Timestamptz(3)
   endedAt DateTime? @map("ended_at") @db.Timestamptz(3)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
-  encounter ClinicalEncounter @relation(fields: [encounterId], references: [id], onDelete: Restrict)
+  encounter ClinicalEncounter? @relation(fields: [encounterId], references: [id], onDelete: Restrict)
+  queueEntry QueueEntry? @relation(fields: [queueEntryId], references: [id], onDelete: Restrict)
 
   @@map("consultation_timings")
 }
