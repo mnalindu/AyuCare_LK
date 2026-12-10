@@ -721,7 +721,7 @@ const mockQueue: QueueApi = {
 const mockPublic: PublicApi = {
   async listDoctors(branch) {
     await simulate();
-    return clone(getDb(branch.id).doctors.map((d) => ({ id: d.id, fullName: d.fullName, specialty: d.specialty })));
+    return clone(getDb(branch.id).doctors.map((d) => ({ id: d.id, fullName: d.fullName, specialty: d.specialty, availableDays: [...d.workDays] })));
   },
 };
 

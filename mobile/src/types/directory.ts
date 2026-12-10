@@ -44,5 +44,7 @@ export const PublicDoctorSchema = z.object({
   id: z.string(),
   fullName: z.string(),
   specialty: z.string(),
+  /** Weekdays the doctor usually sees patients (0 = Sunday ... 6 = Saturday), when the branch publishes them. */
+  availableDays: z.array(z.number().int().min(0).max(6)).optional(),
 });
 export type PublicDoctor = z.infer<typeof PublicDoctorSchema>;

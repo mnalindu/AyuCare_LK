@@ -32,6 +32,8 @@ export const motion = {
   },
   /** Landing header: glass after this scroll offset (dp); logo shrinks to this scale. */
   header: { glassAt: 40, logoScale: 0.88 },
+  /** Search screen: the field rises from about where the landing search sits (dp). */
+  search: { fieldRise: 96 },
   /** Logo intro and opening splash timeline (ms from start). Full run <= 1.8 s. */
   splash: {
     drawDelay: 250,
