@@ -2,8 +2,8 @@ import { z } from 'zod';
 import { appointmentBoundary, appointmentStore, demoDoctors, patientName, doctorName } from '@/lib/demo/appointments';
 import { clinicToday } from '@/lib/demo/dates';
 import { createDemoStore } from '@/lib/demo/store';
-import { queueEntrySchema, type QueueEntry, type QueueFilters, type PatientCheckInInput, type QueueStatus } from '../types';
-import { estimateWait } from '../selectors';
+import { queueEntrySchema, type QueueEntry, type QueueFilters, type PatientCheckInInput, type QueueStatus, type WaitingRoomDisplay } from '../types';
+import { estimateWait, queueSummary } from '../selectors';
 
 export const activeStatuses: QueueStatus[] = ['CALLED', 'IN_CONSULTATION'];
 export const transitions: Record<QueueStatus, QueueStatus[]> = { WAITING: ['CALLED', 'SKIPPED', 'CANCELLED'], CALLED: ['IN_CONSULTATION', 'SKIPPED', 'CANCELLED'], IN_CONSULTATION: ['COMPLETED'], COMPLETED: [], SKIPPED: ['WAITING', 'CANCELLED'], CANCELLED: [] };
@@ -85,4 +85,14 @@ export async function callNextPatient(doctorId: string) {
 export async function getEstimatedWaitingTime(id: string) {
   const entry = await getQueueEntry(id); if (!entry) throw new Error('Queue entry not found.');
   return estimateWait(entry, readQueue());
+}
+export async function getWaitingRoomDisplay(): Promise<WaitingRoomDisplay> {
+  const entries = await getQueue(); const summary = queueSummary(entries);
+  const room = (doctorId: string) => demoDoctors.find(d => d.doctorId === doctorId)?.room ?? 'Consultation room';
+  return {
+    date: clinicToday(),
+    current: entries.filter(q => activeStatuses.includes(q.queueStatus)).map(q => ({ queueNumber: q.queueNumber, doctorName: doctorName(q.doctorId), room: room(q.doctorId), status: q.queueStatus })),
+    upcoming: entries.filter(q => q.queueStatus === 'WAITING').slice(0, 6).map(q => ({ queueNumber: q.queueNumber, room: room(q.doctorId), estimatedMinutes: estimateWait(q, entries).estimatedMinutes })),
+    progress: summary.progress, waiting: summary.waiting, completed: summary.completed, updatedAt: new Date().toISOString(),
+  };
 }
