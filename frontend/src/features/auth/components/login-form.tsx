@@ -151,7 +151,7 @@ export function LoginForm({ expiredNotice = false, onSwitchToSignUp }: LoginForm
             id="staff-password"
             placeholder="Enter workspace credentials"
             autoComplete="current-password"
-            
+
             error={errors.password?.message}
             disabled={isSubmitting || isSuccess}
             required

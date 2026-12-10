@@ -70,3 +70,15 @@
   background: #CBD5E1;
 }
 
+.healthcare-orbit { position: relative; width: 100%; aspect-ratio: 1; isolation: isolate; }
+.orbit-halo { position: absolute; inset: 25%; border: 1px solid #a2dee235; border-radius: 50%; background: radial-gradient(circle, #7acbd62a, #0d858510 70%); box-shadow: 0 0 70px #0d858530; }
+.orbit-halo::after { content: ''; position: absolute; inset: -17%; border: 1px solid #a2dee21a; border-radius: 50%; }
+.orbit-hospital { position: absolute; inset: 28%; width: 44%; height: 44%; filter: drop-shadow(0 12px 12px #00192350); }
+.orbit-ring { position: absolute; inset: 0; animation: healthcare-clockwise 30s linear infinite; }
+.orbit-position { position: absolute; width: 19%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.orbit-icon { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; border-radius: 50%; color: #205260; border: 1px solid #ffffffa0; background: linear-gradient(135deg, #fff, #d9eff1); box-shadow: 0 8px 20px #00192355, inset 0 2px 3px #fff; animation: healthcare-upright 30s linear infinite; }
+.healthcare-orbit[data-paused="true"] .orbit-ring, .healthcare-orbit[data-paused="true"] .orbit-icon { animation-play-state: paused; }
+@keyframes healthcare-clockwise { to { transform: rotate(360deg); } }
+@keyframes healthcare-upright { to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) { .orbit-ring, .orbit-icon { animation: none !important; } }
+
