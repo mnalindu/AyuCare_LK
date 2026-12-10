@@ -80,5 +80,6 @@
 .healthcare-orbit[data-paused="true"] .orbit-ring, .healthcare-orbit[data-paused="true"] .orbit-icon { animation-play-state: paused; }
 @keyframes healthcare-clockwise { to { transform: rotate(360deg); } }
 @keyframes healthcare-upright { to { transform: rotate(-360deg); } }
+.waiting-room-screen:fullscreen { overflow: auto; padding: clamp(1rem, 3vw, 3rem); }
 @media (prefers-reduced-motion: reduce) { .orbit-ring, .orbit-icon { animation: none !important; } }
 
