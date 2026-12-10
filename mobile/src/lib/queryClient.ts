@@ -4,7 +4,7 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
 import { AppState, Platform, type AppStateStatus } from 'react-native';
 
-import { isApiError, isRetryable } from '@/api/errors';
+import { isRetryable } from '@/api/errors';
 
 export const CACHE_KEY = 'ayucare.queryCache.v1';
 export const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
@@ -62,8 +62,4 @@ export function wireReactNativeManagers(): void {
     const onChange = (status: AppStateStatus) => focusManager.setFocused(status === 'active');
     AppState.addEventListener('change', onChange);
   }
-}
-
-export function isUnauthorized(error: unknown): boolean {
-  return isApiError(error) && error.code === 'UNAUTHORIZED';
 }

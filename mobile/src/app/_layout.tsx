@@ -77,11 +77,11 @@ function ThemedRoot() {
             <Stack.Screen name="(auth)" />
             <Stack.Screen name="(patient)" />
             <Stack.Screen name="(doctor)" />
-            <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy notice' }} />
-            <Stack.Screen name="credits" options={{ headerShown: true, title: 'Image credits' }} />
+            <Stack.Screen name="privacy" options={{ headerShown: true, title: t('privacy.title') }} />
+            <Stack.Screen name="credits" options={{ headerShown: true, title: t('credits.title') }} />
             <Stack.Screen name="branch-picker" options={{ headerShown: false, title: t('branch.title') }} />
             <Stack.Screen name="search" options={{ headerShown: false, title: t('search.title'), animation: 'fade' }} />
-            <Stack.Screen name="change-password" options={{ headerShown: true, title: 'Change password' }} />
+            <Stack.Screen name="change-password" options={{ headerShown: true, title: t('password.changeTitle') }} />
             <Stack.Screen name="_gallery" options={{ headerShown: true, title: 'Component gallery' }} />
           </Stack>
         </ToastProvider>

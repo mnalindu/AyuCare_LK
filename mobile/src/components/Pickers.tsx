@@ -158,7 +158,7 @@ const useStyles = createThemedStyles(({ colors, radius, spacing, touch }) => ({
   },
   segmentItem: {
     flex: 1,
-    minHeight: 40,
+    minHeight: touch.minSize,
     borderRadius: radius.button - 2,
     alignItems: 'center',
     justifyContent: 'center',

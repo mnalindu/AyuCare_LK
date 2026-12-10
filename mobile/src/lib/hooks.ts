@@ -1,7 +1,7 @@
 import { onlineManager } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, AppState } from 'react-native';
+import { AppState } from 'react-native';
 
 /** True when the device has a usable connection (as TanStack Query sees it). */
 export function useIsOnline(): boolean {
@@ -10,25 +10,6 @@ export function useIsOnline(): boolean {
     () => onlineManager.isOnline(),
     () => true,
   );
-}
-
-/** True when the OS "reduce motion" setting is on. */
-export function useReduceMotion(): boolean {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((v) => {
-        if (alive) setReduce(v);
-      })
-      .catch(() => undefined);
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => {
-      alive = false;
-      sub.remove();
-    };
-  }, []);
-  return reduce;
 }
 
 /** True while the app is in the foreground. */

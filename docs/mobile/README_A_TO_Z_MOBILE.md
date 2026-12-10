@@ -65,6 +65,35 @@ Follow `docs/sprint02/README_A_TO_Z.md` section for backend (Postgres, `.env`, `
 - Production builds must use `EXPO_PUBLIC_USE_MOCK=false` and an **HTTPS** API URL.
 - Before real patients use it: privacy notice text, consent, and security review with your supervisor/hospital. The app does not claim any compliance.
 
+## 9a. UI v2: hospitals, theme, media credits
+**Switch hospital (branch).** Each branch is its own AyuCare system with its own backend URL; sign-in and cached data are kept per branch.
+- Before sign-in: tap the hospital chip under the logo on the landing page (or **Sign in** with no hospital chosen) → **Choose hospital** → pick the hospital, then the branch.
+- After sign-in: **Profile → Switch hospital** (the Hospital row above it shows the current one). The app asks to confirm, signs you out of the current branch and clears its cached data, then you sign in to the new branch.
+
+**Theme.** Light, Dark or System (follows the phone). Change it from the sun/moon button in the landing header or the header of every signed-in tab, or from **Profile → Appearance**. The choice is remembered on the device.
+
+**Media credits.** Every bundled photo and video is credited in three places (a unit test checks `credits.ts` against `media.ts`):
+- `mobile/assets/CREDITS.md` (human-readable list: source page, author, license, download date);
+- `mobile/src/config/credits.ts` (the same data used by the app);
+- in the app: **Profile → About this app → Image credits**, or **Image credits** in the landing page footer.
+Files themselves are indexed in `mobile/src/config/media.ts`. To add or replace a photo: put the file under `mobile/assets/images/...`, add it to `media.ts` and to both credit lists.
+
+**Hospital directory (`EXPO_PUBLIC_DIRECTORY_URL`).** The list of hospitals and branches is a JSON file on a web server (HTTPS in release builds):
+```json
+{
+  "chains":   [{ "id": "c1", "name": "Example Hospitals", "shortName": "Example", "isSample": false }],
+  "branches": [{ "id": "c1-kandy", "chainId": "c1", "name": "Kandy", "city": "Kandy",
+                 "apiBaseUrl": "https://kandy.example.org/api/v1", "services": ["OPD"],
+                 "contact": null, "isActive": true, "isSample": false }]
+}
+```
+- Set it in `mobile/.env` as `EXPO_PUBLIC_DIRECTORY_URL=https://.../directory.json` (with `EXPO_PUBLIC_USE_MOCK=false`), then restart with `npx expo start -c`. For EAS builds set it as an EAS environment variable.
+- Only put contact details the hospital has given you; the app never invents them.
+- **Release builds without `EXPO_PUBLIC_DIRECTORY_URL` show no hospitals** ("No hospitals available yet"). The bundled **sample** hospitals (`mobile/src/config/directory.sample.ts`) appear only in development or mock mode and are labelled as samples.
+- The last downloaded directory is cached on the phone, so the list still shows when offline.
+
+Manual check-list for the whole UI v2: `docs/mobile/UI_V2_QA.md`.
+
 ## 10. Troubleshooting
 | Problem | Fix |
 |---|---|

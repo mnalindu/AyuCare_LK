@@ -40,6 +40,7 @@ export function useCarouselAutoplay(count: number, intervalMs: number, running: 
 export type HeroCarouselProps = {
   images: readonly MediaImage[];
   messages?: readonly HeroMessage[];
+  /** Minimum height; the hero grows when large font scales need more room. */
   height: number;
   /** Scroll offset of the landing page, for parallax. */
   scrollY: SharedValue<number>;
@@ -123,7 +124,7 @@ export function HeroCarousel({ images, messages = heroMessages, height, scrollY,
   return (
     <View
       testID="hero-carousel"
-      style={[styles.hero, { height }]}
+      style={[styles.hero, { minHeight: height }]}
       onTouchStart={() => setTouching(true)}
       onTouchEnd={() => setTouching(false)}
       onTouchCancel={() => setTouching(false)}
