@@ -27,7 +27,7 @@ const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
 
 beforeEach(async () => {
   fetchMock.mockReset();
-  global.fetch = fetchMock as unknown as typeof fetch;
+  globalThis.fetch = fetchMock as unknown as typeof fetch;
   configureAuthHandlers(null);
   await tokenStore.save({ accessToken: 'old', refreshToken: 'r1' }, { id: 'u1', role: 'PATIENT', fullName: 'Test' });
 });
