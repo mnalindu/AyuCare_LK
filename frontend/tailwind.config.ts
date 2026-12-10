@@ -8,14 +8,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        'navy-950': '#0B1729',
-        'navy-800': '#20354F',
-        'teal-700': '#0B6D77',
-        'teal-50': '#E9F8F7',
-        'bg-canvas': '#F6F8FB',
-        'border-subtle': '#E2E8F0',
-        'text-strong': '#14253A',
-        'text-muted': '#526176',
+        'navy-950': '#102F3A',
+        'navy-800': '#205260',
+        'teal-700': '#0D8585',
+        'teal-50': '#E8F5F4',
+        'bg-canvas': '#F6F9FA',
+        'border-subtle': '#DCE6E9',
+        'text-strong': '#163842',
+        'text-muted': '#64748B',
         surface: '#FFFFFF',
         'surface-dim': '#ccdbf4',
         'surface-bright': '#f8f9ff',
@@ -25,10 +25,10 @@ const config: Config = {
         'on-surface': '#0c1c2e',
         'on-surface-variant': '#3f484a',
         primary: {
-          DEFAULT: '#0B6D77',
-          hover: '#09565E',
-          active: '#07454B',
-          container: '#0B6D77',
+          DEFAULT: '#0D8585',
+          hover: '#0A7070',
+          active: '#085C5C',
+          container: '#0D8585',
           'on-container': '#9EECF7',
         },
         secondary: {

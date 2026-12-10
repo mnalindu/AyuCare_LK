@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useId } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -24,22 +24,36 @@ export function Dialog({
   maxWidth = 'md',
 }: DialogProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
 
   useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && isOpen) {
         onClose();
+      }
+      if (e.key === 'Tab' && dialogRef.current) {
+        const controls = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex="0"]'));
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first) { e.preventDefault(); dialogRef.current.focus(); }
+        else if (e.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     }
 
     if (isOpen) {
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeyDown);
+      dialogRef.current?.focus();
     }
 
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (isOpen) previousFocus?.focus();
     };
   }, [isOpen, onClose]);
 
@@ -69,8 +83,9 @@ export function Dialog({
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="dialog-title"
-        aria-describedby={description ? 'dialog-description' : undefined}
+        tabIndex={-1}
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
         className={cn(
           'relative w-full rounded-xl border border-border-subtle bg-white shadow-level3 z-10 overflow-hidden flex flex-col max-h-[90vh]',
           maxWidths[maxWidth]
@@ -79,11 +94,11 @@ export function Dialog({
         {/* Header */}
         <div className="flex items-start justify-between p-6 border-b border-border-subtle/60 bg-white">
           <div className="space-y-1">
-            <h2 id="dialog-title" className="font-headline text-lg font-semibold text-text-strong">
+            <h2 id={titleId} className="font-headline text-lg font-semibold text-text-strong">
               {title}
             </h2>
             {description && (
-              <p id="dialog-description" className="text-sm text-text-muted">
+              <p id={descriptionId} className="text-sm text-text-muted">
                 {description}
               </p>
             )}
