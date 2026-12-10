@@ -142,7 +142,7 @@ export const en = {
   'home.viewQueue': 'View live queue',
   'home.quickActions': 'Quick actions',
   'home.action.book': 'Book',
-  'home.action.appointments': 'My appointments',
+  'home.action.appointments': 'Appointments',
   'home.action.profile': 'Profile',
 
   // Patient appointments
