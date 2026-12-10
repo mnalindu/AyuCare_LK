@@ -10,8 +10,8 @@ import { patientName, doctorName, demoDoctors } from '@/lib/demo/appointments';
 import { checkInPatient, getEligibleAppointments, getEstimatedWaitingTime } from '../services/mock-service';
 import { EstimatedWaitTime } from './estimated-wait-time';
 import type { QueueEntry } from '../types';
-export function PatientCheckInForm() {
-  const [search, setSearch] = useState(''); const [selectedId, setSelected] = useState('');
+export function PatientCheckInForm({ initialAppointmentId = '' }: { initialAppointmentId?: string }) {
+  const [search, setSearch] = useState(''); const [selectedId, setSelected] = useState(initialAppointmentId);
   const [success, setSuccess] = useState<QueueEntry | null>(null); const [error, setError] = useState<string | null>(null); const [busy, setBusy] = useState(false); const lock = useRef(false); const toast = useToast();
   const load = useCallback(() => getEligibleAppointments(search), [search]); const resource = useDemoResource(load);
   const loadEstimate = useCallback(async () => success ? getEstimatedWaitingTime(success.queueEntryId) : null, [success]);
