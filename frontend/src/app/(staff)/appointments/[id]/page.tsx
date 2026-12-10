@@ -1,2 +1,2 @@
 import { AppointmentDetails } from '@/features/appointments/components/appointment-details';
-export default async function AppointmentDetailsPage({ params }: { params: Promise<{ id: string }> }) { const { id } = await params; return <AppointmentDetails appointmentId={id} />; }
+export default async function AppointmentDetailsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ action?: string }> }) { const { id } = await params; const { action } = await searchParams; return <AppointmentDetails appointmentId={id} initialAction={action} />; }
