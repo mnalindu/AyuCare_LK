@@ -11,11 +11,15 @@ export const demoDoctors: DoctorOption[] = [
 ];
 function seedAppointments(): AppointmentRecord[] {
   const today = clinicToday(); const timestamp = new Date().toISOString();
+  const nextOpenDay = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay() === 0 ? addDays(date, 1) : date;
+  const firstDate = nextOpenDay(today);
+  const nextDate = nextOpenDay(addDays(firstDate, 1));
+  const times = ['09:00', '10:00', '10:00', '10:30', '11:00', '11:30', '08:00', '11:00', '09:00', '10:00'];
   return Array.from({ length: 10 }, (_, i) => ({
     appointmentId: `DEMO-APT-${String(i + 1).padStart(3, '0')}`, patientId: demoPatients[i].patientId,
-    doctorId: demoDoctors[i % 2].doctorId, appointmentDate: i < 8 ? today : addDays(today, 1),
-    appointmentTime: `${String(9 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`,
-    appointmentStatus: i === 5 ? 'PENDING' : i === 6 ? 'COMPLETED' : i === 7 ? 'CANCELLED' : 'CONFIRMED',
+    doctorId: demoDoctors[i % 2].doctorId, appointmentDate: i < 8 ? firstDate : nextDate,
+    appointmentTime: times[i],
+    appointmentStatus: i === 5 ? 'PENDING' : i === 6 ? (firstDate === today ? 'COMPLETED' : 'PENDING') : i === 7 ? 'CANCELLED' : 'CONFIRMED',
     consultationType: i % 2 ? 'Follow-up' : 'General consultation', reason: 'Synthetic demonstration visit',
     createdAt: timestamp, updatedAt: timestamp,
   }));
