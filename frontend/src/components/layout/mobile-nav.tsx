@@ -3,15 +3,18 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, LayoutDashboard, Users, X } from 'lucide-react';
+import { Activity, X } from 'lucide-react';
+import { navigationForRole } from './navigation';
+import type { StaffUser } from '@/types/auth';
 import { cn } from '@/lib/utils';
 
 export interface MobileNavProps {
   isOpen: boolean;
+  user?: StaffUser | null;
   onClose: () => void;
 }
 
-export function MobileNav({ isOpen, onClose }: MobileNavProps) {
+export function MobileNav({ isOpen, onClose, user }: MobileNavProps) {
   const pathname = usePathname();
 
   useEffect(() => {
@@ -32,10 +35,7 @@ export function MobileNav({ isOpen, onClose }: MobileNavProps) {
 
   if (!isOpen) return null;
 
-  const navItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Patients', href: '/patients', icon: Users },
-  ];
+  const navItems = navigationForRole(user?.role);
 
   return (
     <div

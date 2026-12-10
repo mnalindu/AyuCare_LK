@@ -16,11 +16,13 @@ export function StaffShell({ user, children }: StaffShellProps) {
 
   return (
     <div className="min-h-screen bg-bg-canvas flex flex-col">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-white focus:p-3">Skip to content</a>
       {/* Desktop Persistent Sidebar (hidden on < 1024px) */}
-      <Sidebar className="hidden lg:flex" />
+      <Sidebar className="hidden lg:flex" user={user} />
 
       {/* Mobile Off-Canvas Navigation Drawer */}
       <MobileNav
+        user={user}
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
       />
@@ -33,7 +35,7 @@ export function StaffShell({ user, children }: StaffShellProps) {
 
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-[248px] pt-16">
-        <main className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main id="main-content" className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {children}
         </main>
       </div>

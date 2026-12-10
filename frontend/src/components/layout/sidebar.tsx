@@ -3,30 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, Activity } from 'lucide-react';
+import { Activity } from 'lucide-react';
+import { navigationForRole } from './navigation';
+import type { StaffUser } from '@/types/auth';
 import { cn } from '@/lib/utils';
 
-export interface NavItem {
-  label: string;
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  badge?: string;
-}
-
-const defaultNavItems: NavItem[] = [
-  {
-    label: 'Dashboard',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'Patients',
-    href: '/patients',
-    icon: Users,
-  },
-];
-
-export function Sidebar({ className }: { className?: string }) {
+export function Sidebar({ className, user }: { className?: string; user?: StaffUser | null }) {
   const pathname = usePathname();
 
   return (
@@ -58,7 +40,7 @@ export function Sidebar({ className }: { className?: string }) {
             Navigation
           </div>
           <nav className="flex flex-col gap-1 mt-2">
-            {defaultNavItems.map((item) => {
+            {navigationForRole(user?.role).map((item) => {
               const Icon = item.icon;
               const isActive =
                 item.href === '/dashboard'
@@ -69,6 +51,7 @@ export function Sidebar({ className }: { className?: string }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors',
                     isActive
