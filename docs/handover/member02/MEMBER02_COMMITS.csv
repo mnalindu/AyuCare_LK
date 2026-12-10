@@ -1,0 +1,16 @@
+commit,original_author,original_author_email,original_author_date,subject
+93d5c1726cce1b63041ede2dbd00c78db61b8a29,subas,subashiranshika2002@gmail.com,2026-12-10T20:26:23+05:30,feat(queue): initialize queue feature structure
+27a50ce487e63defe838bb6ac17f0f9f4f09286b,subas,subashiranshika2002@gmail.com,2026-12-10T20:29:21+05:30,feat(queue): add synthetic queue data and mock services
+c2517af1aa658be1bd8c444aa026f51adf908523,subas,subashiranshika2002@gmail.com,2026-12-10T20:33:23+05:30,feat(queue): implement queue management dashboard
+14d7afecc7ce9dfe09251e806bbebf58609cfc1e,subas,subashiranshika2002@gmail.com,2026-12-10T20:36:48+05:30,feat(queue): implement patient check-in interface
+581af391dcfe708bdb2480d715b69fa90a6850b1,subas,subashiranshika2002@gmail.com,2026-12-10T20:40:40+05:30,feat(queue): implement patient queue list and filters
+5eaeea102cc671ddc4ae89212bea2b1c159fb065,subas,subashiranshika2002@gmail.com,2026-12-10T20:44:13+05:30,feat(queue): implement queue status management
+556757431b8e6e8aa4d2b2ac9009815f5f0368bc,subas,subashiranshika2002@gmail.com,2026-12-10T20:46:39+05:30,feat(queue): implement call next patient workflow
+bd21b8043f5330589e880d41680551cd47ecc806,subas,subashiranshika2002@gmail.com,2026-12-10T20:53:01+05:30,feat(queue): display dynamic estimated waiting times
+88a339d1ad30d4051faa1d06172380241d0e778a,subas,subashiranshika2002@gmail.com,2026-12-10T20:55:19+05:30,feat(queue): implement waiting room display
+6323a819bc6ce79643424c3eb2e996cdb9185b6f,subas,subashiranshika2002@gmail.com,2026-12-10T20:58:40+05:30,feat(queue): implement dynamic queue refresh
+569e319ede94d0d86e01a8a79ed2d1c73f3e6297,subas,subashiranshika2002@gmail.com,2026-12-10T21:01:39+05:30,feat(queue): improve reusable components and UI states
+c34875df0a5d11e46ce69d0fd24e79c54bcddc20,subas,subashiranshika2002@gmail.com,2026-12-10T21:04:48+05:30,feat(queue): prepare backend API integration
+e04f05ca45f945eeacaf59b772c5972e7f219304,subas,subashiranshika2002@gmail.com,2026-12-10T21:15:46+05:30,test(queue): cover queue management workflows
+fbf7e224e481895bf841e9366c7983aae496f185,subas,subashiranshika2002@gmail.com,2026-12-10T21:29:25+05:30,fix(queue): exclude patients with active queue entries from eligibility
+14f5c6d8816fe2b486e39292506516f463d9dc06,subas,subashiranshika2002@gmail.com,2026-12-10T21:33:00+05:30,docs(queue): document frontend implementation and API contracts

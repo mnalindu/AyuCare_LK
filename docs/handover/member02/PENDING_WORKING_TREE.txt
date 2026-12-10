@@ -1,0 +1,10 @@
+ D docs/SPRINT02_ARCHITECTURE.md
+ M frontend/src/app/(auth)/layout.tsx
+ M frontend/src/components/layout/mobile-nav.tsx
+ M frontend/src/components/ui/dialog.tsx
+ M frontend/src/lib/demo/appointments.ts
+ D frontend/tests/auth/auth-layout.test.tsx
+ D frontend/tests/components/dialog-accessibility.test.tsx
+ D frontend/tests/integration/sprint02.test.ts
+ M frontend/tests/lib/demo-contract.test.ts
+ D frontend/tests/lib/use-demo-resource.test.tsx

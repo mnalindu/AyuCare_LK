@@ -1,0 +1,2 @@
+# Preserve the review patch's line endings when extracted on Windows.
+*.patch text eol=lf
