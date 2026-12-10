@@ -1,0 +1,51 @@
+# Backend requirements for the mobile app (for the backend member)
+
+Today the backend (Sprint 01) has staff auth and patients only. For the mobile app to be **fully synchronized** with the hospital system, the following is needed. Until then the app runs on the mock adapter. Mobile calls the backend **directly** (`/api/v1`), so CORS is not an issue for native apps, but HTTPS is required in production.
+
+## 1. Data model additions (Prisma)
+- `DoctorProfile` (id, userId → User with role DOCTOR, fullName, specialty, registrationNumber?, doctorLetter, consultationMinutes, isActive). Doctor name/specialty do not exist today.
+- `PatientAccount` (id, patientId unique → Patient, email unique, passwordHash, isActive, lastLoginAt, failedLoginCount, lockedUntil).
+- `Appointment`, `QueueEntry` and `DoctorSchedule` per `docs/sprint02/ARCHITECTURE.md` §3, §5 (statuses and transitions are the single shared contract with the web).
+- `RefreshToken` (hash only, rotation, revokedAt, deviceName?) and optional `DeviceToken` (for push later).
+
+## 2. Auth
+- Add `PATIENT` as a principal type (separate token audience or role claim). `POST /auth/mobile/login` (email + password, `{ accessToken, refreshToken, user: {id, role, fullName} }`), `POST /auth/refresh` (rotation, reuse detection), `POST /auth/logout` (revokes refresh token), `POST /auth/change-password`.
+- Doctors use the existing staff credentials; login response must include `role`.
+- Patient claim: `POST /auth/patient/claim` `{ patientNumber, dateOfBirth, phone, email, password }` → verifies against `Patient`; generic failure message; throttled (e.g. 5/min/IP) and locked after repeated failures. Optionally a clinic-side "invite" flow is safer; decide with the supervisor.
+- `POST /auth/forgot-password`, `POST /auth/reset-password` (token by email/SMS; needs a mail/SMS provider decision).
+- Access token 15 min, refresh 30 days with rotation. Rate limiting and lockout on all login routes. No personal data or tokens in logs.
+
+## 3. Patient endpoints (scoped by JWT `sub`, never by id in the URL)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/me` | profile, patientNumber |
+| PATCH | `/me/profile` | only phone, email, address |
+| GET | `/me/appointments?status=&page=` | own only; includes `canCancel`, `canReschedule` |
+| POST | `/me/appointments` | `{doctorId, date, time, reason?}`; 409 when slot taken |
+| POST | `/me/appointments/:id/cancel` | `{reason?}` |
+| POST | `/me/appointments/:id/reschedule` | `{date, time}` |
+| GET | `/doctors` | public-safe: id, fullName, specialty only |
+| GET | `/doctors/:id/slots?date=` | free/taken only, no patient info |
+| GET | `/me/queue` | today's entry, position (count ahead), estimate; no other patients' data |
+| POST | `/me/devices` | push token (later) |
+
+## 4. Doctor endpoints (scoped to the doctor's own profile)
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/doctor/me` | profile |
+| GET | `/doctor/appointments?from=&to=&q=` | own only; includes `allowedActions` |
+| PATCH | `/doctor/appointments/:id/status` | NO_SHOW / COMPLETED |
+| GET | `/doctor/patients/:id/summary` | only if the patient has an appointment with this doctor; minimal fields |
+| GET | `/doctor/queue` | own queue for today |
+| POST | `/doctor/queue/call-next` | atomic (transaction/row lock), 409 if already in consultation |
+| PATCH | `/doctor/queue/:id/status` | start / complete / skip; includes `allowedActions` |
+| GET | `/doctor/schedule?from=&to=` | blocks, leave days, slot counts |
+
+## 5. Rules for the backend member
+- Ownership checks on every query (filter by principal, not only by role guard). Add tests proving patient A cannot read patient B and doctor A cannot read doctor B's queue.
+- Reuse the same service layer for web staff endpoints and mobile endpoints so there is one set of business rules (transitions, ordering, wait estimate).
+- Standard error shape (as existing `ApiErrorResponse`) with machine `code`s the app can map.
+- Timestamps ISO, dates `YYYY-MM-DD`, times `HH:mm`, timezone Asia/Colombo for day boundaries.
+- Swagger docs for every endpoint above; the mobile `src/api/*` functions are written to those contracts (see `/mob-integrate`).
+- Privacy: confirm with the supervisor what patient data may be exposed to doctors and patients and the consent/privacy notice text. The app must not claim compliance or encryption beyond what is implemented.
+- Push notifications (optional later): Expo push service; send on appointment confirmed/cancelled/rescheduled and when the patient is called. Requires a development build, not Expo Go.
