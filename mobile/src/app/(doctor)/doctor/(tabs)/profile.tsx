@@ -12,6 +12,7 @@ import {
   ErrorState,
   KeyValueRow,
   ListRow,
+  SampleDataNote,
   Screen,
   SkeletonCard,
 } from '@/components';
@@ -65,6 +66,7 @@ export default function DoctorProfileScreen() {
         <ListRow title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
         <Divider />
         <ListRow title={t('common.version', { version: APP_VERSION })} />
+        <SampleDataNote />
       </Card>
 
       <Button label={t('auth.signOut')} variant="outline" icon="log-out-outline" onPress={() => setConfirm(true)} />

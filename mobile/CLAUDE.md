@@ -5,19 +5,20 @@ Expo (React Native) + TypeScript strict app for **patients and doctors**. Full s
 ## Commands (run inside `mobile/`)
 - `npx tsc --noEmit` · `npx expo lint` · `npm test` · `npx expo start` (dev server, QR code)
 - **Gate = typecheck + lint + test, all green.** Also run `npx expo-doctor` once per foundation/polish step and report warnings.
-- Install packages only with `npx expo install <pkg>` (compatible versions). Only packages listed in ARCHITECTURE §1 unless the step says otherwise. State the reason for any addition in the commit message.
+- Install packages only with `npx expo install <pkg>` (compatible versions). Only packages listed in ARCHITECTURE §1 (including the UI v2 additions) unless the step says otherwise. State the reason for any addition in the commit message.
 
 ## Rules
 1. Screens never call `fetch`. They use TanStack Query hooks in `src/features/**/hooks.ts` that call functions in `src/api/**`. Switch mock/real inside `src/api/index.ts` only.
 2. Tokens only in `expo-secure-store`. Never log tokens or personal data. No `console.log` left in code.
-3. Role scoping is server-side; the UI additionally guards routes with the session role (`app/(patient)` PATIENT only, `app/(doctor)` DOCTOR only).
+3. Role scoping is server-side; the UI additionally guards routes with the session role (`src/app/(patient)` PATIENT only, `src/app/(doctor)` DOCTOR only).
 4. Enums, dates (`YYYY-MM-DD`), times (`HH:mm`, shown 12-hour `09:30 AM`), timezone Asia/Colombo: same as `docs/sprint02/ARCHITECTURE.md` §3 and §5.
-5. Use theme tokens and UI kit components. No hard-coded colors or font sizes inside screens. Strings through `src/i18n/en.ts`.
+5. Use theme tokens (via `useTheme()`, light **and** dark; Appearance System / Light / Dark) and UI kit components. No hard-coded colors, spacing, radii, font sizes or durations inside screens. Strings through `src/i18n/en.ts`.
 6. Every data screen: skeleton, empty, error + Retry, pull-to-refresh, offline banner. Destructive actions confirm.
-7. Accessibility: `accessibilityRole`/`accessibilityLabel` on touchables, 48 dp targets, font scaling safe, contrast AA.
-8. Mock mode is dev only and shows a "Demo data" banner. No real-looking personal data.
+7. Accessibility: `accessibilityRole`/`accessibilityLabel` on touchables, 48 dp targets, font scaling safe, contrast AA in both themes, reduced motion respected (Reanimated animations on the UI thread).
+8. Mock mode is dev only: `assertSafeConfig` throws at startup when `!__DEV__ && USE_MOCK` (keep it). No top "Demo data" banner; mock mode shows only a small "Sample data mode" line in Profile → About this app. No real-looking personal data.
 9. TypeScript strict. No `any`, `@ts-ignore`, `@ts-expect-error` to pass the gate.
 10. Do not edit `frontend/` or `backend/`.
+11. Multi-hospital: the API base URL comes from the selected branch (`src/session/branch.ts`); sessions are namespaced per branch and every query key includes `branchId`. Never hard-code a backend URL. Sample hospital names have no logos, no invented contact details. See ARCHITECTURE §10.
 
 ## Working style
 - Do exactly the requested step. Delegate each numbered step to a subagent; it returns ≤ 6 lines (files, gate result, leftovers).

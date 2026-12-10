@@ -14,6 +14,8 @@ import {
   ErrorState,
   ListRow,
   ProgressBar,
+  SampleDataNote,
+  Screen,
   SectionHeader,
   SegmentedControl,
   Skeleton,
@@ -158,5 +160,18 @@ describe('UI kit', () => {
     expect(onConfirm).toHaveBeenCalled();
     await fireEvent.press(screen.getAllByRole('button', { name: 'No' })[1] ?? screen.getByText('No'));
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('Screen no longer shows a demo banner; SampleDataNote shows the sample data line in mock mode', async () => {
+    await render(
+      wrap(
+        <Screen title="Profile">
+          <SampleDataNote />
+        </Screen>,
+      ),
+    );
+    expect(screen.queryByTestId('demo-banner')).toBeNull();
+    expect(screen.getByTestId('sample-data-note')).toBeTruthy();
+    expect(screen.getByText(/Sample data mode/)).toBeTruthy();
   });
 });

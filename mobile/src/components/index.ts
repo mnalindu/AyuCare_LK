@@ -8,7 +8,7 @@ export { DateStrip, ProgressBar, SegmentedControl, SlotGrid, type SegmentOption 
 export { Divider, KeyValueRow, ListRow, SectionHeader } from './Rows';
 export { Screen } from './Screen';
 export { Skeleton, SkeletonCard, SkeletonList } from './Skeleton';
-export { DemoBanner, EmptyState, ErrorState, OfflineBanner, OfflineWriteNote } from './States';
+export { EmptyState, ErrorState, OfflineBanner, OfflineWriteNote, SampleDataNote } from './States';
 export { StatCard } from './StatCard';
 export { TextField } from './TextField';
 export { ToastProvider, useToast } from './Toast';

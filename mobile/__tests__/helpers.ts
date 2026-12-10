@@ -7,6 +7,16 @@ import type { MobileRole } from '@/types';
 export const FIXED_NOW = new Date('2026-12-10T01:30:00Z');
 
 export function setupMock(now: Date = FIXED_NOW): void {
+  // Pin only `Date` so screens (which read the real clock) agree with the seeded mock data;
+  // timers stay real so waitFor and query retries behave normally.
+  jest.useFakeTimers({
+    now,
+    doNotFake: [
+      'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame',
+      'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'setImmediate',
+      'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout',
+    ],
+  });
   mockConfig.latencyMs = [0, 0];
   mockConfig.failRate = 0;
   mockConfig.autoAdvanceMs = 0;

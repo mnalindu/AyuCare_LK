@@ -5,7 +5,7 @@ import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 import { colors, spacing } from '@/theme';
 
 import { AppText } from './AppText';
-import { DemoBanner, OfflineBanner } from './States';
+import { OfflineBanner } from './States';
 
 export type ScreenProps = {
   children: ReactNode;
@@ -23,7 +23,7 @@ export type ScreenProps = {
   testID?: string;
 };
 
-/** Safe-area aware page with pull-to-refresh, keyboard avoidance, demo and offline banners. */
+/** Safe-area aware page with pull-to-refresh, keyboard avoidance and offline banner. */
 export function Screen({
   children,
   title,
@@ -38,7 +38,6 @@ export function Screen({
 }: ScreenProps) {
   const header = (
     <View style={styles.headerBlock}>
-      <DemoBanner />
       <OfflineBanner />
       {title ? (
         <View style={styles.titleRow}>

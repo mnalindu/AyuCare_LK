@@ -59,3 +59,13 @@ The zod schemas in `mobile/src/types/*.ts` are the contract (validated in `mobil
 - `GET /doctor/queue`, `POST /doctor/queue/call-next` and `PATCH /doctor/queue/:id/status {action: START|COMPLETE|SKIP}` all return the full `DoctorQueue` (`entries`, `current`, `canCallNext`, `callNextBlockedReason`, `avgConsultMinutes?`, `updatedAt`); entries carry `allowedActions`.
 - `PATCH /doctor/appointments/:id/status {status: COMPLETED|NO_SHOW}`; doctor appointments carry `allowedActions: MARK_COMPLETED|MARK_NO_SHOW`.
 - Today the staff `POST /auth/login` already works for doctors, but its response has no `fullName` or `refreshToken`; the app falls back to the email name and signs out when the access token expires.
+
+## 7. Multi-hospital directory
+Each hospital branch runs its own AyuCare system (own backend URL, own database). The single mobile app finds branches through a central directory.
+- **Directory**: a central directory, either static JSON served over HTTPS or a small service run by the AyuCare team, listing hospital chains (`id`, `name`, `shortName`) and their branches (`id`, `chainId`, `name`, `city`, `apiBaseUrl`, `services`, optional `contact {phone, email, address}`, `isActive`). The app reads it from `EXPO_PUBLIC_DIRECTORY_URL` and validates it with zod.
+- **Public, no-PII endpoints on every branch backend** (no auth, rate-limited):
+  - `GET /public/branch-info`: branch name, chain, city, contact details the hospital approves.
+  - `GET /public/doctors`: `id`, `name`, `specialty` only.
+  - `GET /public/services`: list of services offered.
+- **Accounts are per branch**: patient and doctor accounts exist only in the branch where they were created.
+- **Tokens are per branch**: each branch uses its own signing secrets, so a token issued by one branch must be rejected by every other branch.

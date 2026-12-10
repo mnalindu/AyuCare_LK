@@ -21,7 +21,7 @@ export const en = {
   'common.version': 'App version {version}',
   'common.dr': 'Dr {name}',
   'common.minutesShort': '{count} min',
-  'demo.banner': 'Demo data — not real patients or appointments',
+  'demo.sampleDataMode': 'Sample data mode — not real patients or appointments',
   'offline.banner': 'Offline — showing last saved data',
   'offline.writeDisabled': 'You are offline. Connect to the internet to make changes.',
 

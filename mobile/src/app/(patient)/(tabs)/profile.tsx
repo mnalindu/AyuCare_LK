@@ -16,6 +16,7 @@ import {
   KeyValueRow,
   ListRow,
   OfflineWriteNote,
+  SampleDataNote,
   Screen,
   SectionHeader,
   SkeletonCard,
@@ -173,6 +174,7 @@ export default function PatientProfile() {
         <ListRow title={t('profile.privacy')} onPress={() => router.push('/privacy')} />
         <Divider />
         <ListRow title={t('common.version', { version: APP_VERSION })} />
+        <SampleDataNote />
       </Card>
 
       <Button label={t('auth.signOut')} variant="outline" icon="log-out-outline" onPress={() => setConfirmSignOut(true)} />

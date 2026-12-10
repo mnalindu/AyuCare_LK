@@ -63,14 +63,14 @@ export function ErrorState({ error, onRetry, retrying = false, title }: ErrorSta
   );
 }
 
-/** Shown on every screen while demo (mock) data is active. */
-export function DemoBanner() {
+/** Small "Sample data mode" line for Profile -> About; renders nothing outside mock mode. */
+export function SampleDataNote() {
   if (!isMockMode) return null;
   return (
-    <View style={[styles.banner, styles.demo]} accessibilityRole="alert" testID="demo-banner">
-      <Ionicons name="flask-outline" size={16} color={colors.warning} />
-      <AppText variant="small" color="warning" style={styles.bannerText}>
-        {t('demo.banner')}
+    <View style={styles.sampleNote} testID="sample-data-note">
+      <Ionicons name="flask-outline" size={16} color={colors.textMuted} />
+      <AppText variant="caption" color="textMuted" style={styles.bannerText}>
+        {t('demo.sampleDataMode')}
       </AppText>
     </View>
   );
@@ -122,6 +122,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.input,
   },
   bannerText: { flex: 1 },
-  demo: { backgroundColor: colors.warningBg },
+  sampleNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   offline: { backgroundColor: colors.navy },
 });
