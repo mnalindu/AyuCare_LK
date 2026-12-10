@@ -1,11 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -22,6 +22,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const counter = useRef(0);
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
+  const { colors } = useTheme();
 
   const hide = useCallback(() => {
     if (timer.current) clearTimeout(timer.current);
@@ -66,7 +68,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             testID="toast"
           >
             <Ionicons name={icon} size={20} color={iconColor} />
-            <AppText variant="label" color="textOnPrimary" style={styles.text}>
+            <AppText variant="label" color="textStrong" style={styles.text}>
               {toast.message}
             </AppText>
           </Pressable>
@@ -82,20 +84,22 @@ export function useToast(): ToastContextValue {
   return ctx;
 }
 
-const styles = StyleSheet.create({
-  host: { position: 'absolute', left: spacing.lg, right: spacing.lg, alignItems: 'center' },
+const useStyles = createThemedStyles(({ colors, radius, spacing: sp, elevation }) => ({
+  host: { position: 'absolute', left: sp.lg, right: sp.lg, alignItems: 'center' },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.navy,
+    gap: sp.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.card,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    paddingHorizontal: sp.lg,
+    paddingVertical: sp.md,
     minHeight: 48,
     maxWidth: 520,
     alignSelf: 'stretch',
-    ...shadow.card,
+    ...elevation.level3,
   },
   text: { flex: 1 },
-});
+}));

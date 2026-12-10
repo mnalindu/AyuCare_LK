@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import { OfflineBanner } from './States';
@@ -36,6 +36,8 @@ export function Screen({
   edges = ['top', 'left', 'right'],
   testID,
 }: ScreenProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const header = (
     <View style={styles.headerBlock}>
       <OfflineBanner />
@@ -63,7 +65,7 @@ export function Screen({
       keyboardShouldPersistTaps="handled"
       refreshControl={
         onRefresh ? (
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} progressBackgroundColor={colors.surface} />
         ) : undefined
       }
     >
@@ -87,8 +89,8 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.canvas },
+const useStyles = createThemedStyles(({ colors, spacing }) => ({
+  root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   content: { padding: spacing.screen, paddingBottom: spacing.xxxl, gap: spacing.lg },
   headerBlock: { gap: spacing.sm },
@@ -102,4 +104,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     gap: spacing.sm,
   },
-});
+}));

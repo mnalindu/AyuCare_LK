@@ -1,8 +1,21 @@
 import { StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
-import { colors, typography, type TypographyVariant } from '@/theme';
+import { typography, useTheme, type TypographyVariant } from '@/theme';
 
-export type AppTextColor = 'textStrong' | 'textMuted' | 'primary' | 'textOnPrimary' | 'danger' | 'success' | 'warning' | 'info';
+export type AppTextColor =
+  | 'textStrong'
+  | 'textMuted'
+  | 'primary'
+  | 'onPrimary'
+  | 'onDanger'
+  | 'textOnPrimary'
+  | 'onImage'
+  | 'onInverse'
+  | 'accent'
+  | 'danger'
+  | 'success'
+  | 'warning'
+  | 'info';
 
 export type AppTextProps = TextProps & {
   variant?: TypographyVariant;
@@ -12,8 +25,9 @@ export type AppTextProps = TextProps & {
   tabular?: boolean;
 };
 
-/** All text goes through this so fonts, sizes and scaling stay consistent. */
+/** All text goes through this so fonts, sizes, colors and scaling stay consistent. */
 export function AppText({ variant = 'body', color = 'textStrong', align, tabular, style, ...rest }: AppTextProps) {
+  const { colors } = useTheme();
   return (
     <Text
       maxFontSizeMultiplier={variant === 'display' ? 1.4 : 1.8}

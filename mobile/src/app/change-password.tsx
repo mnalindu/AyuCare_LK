@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api, isApiError } from '@/api';
 import { errorMessage } from '@/api/errors';
@@ -11,9 +11,10 @@ import { changePasswordSchema, type ChangePasswordValues } from '@/features/shar
 import { t } from '@/i18n';
 import { useIsOnline } from '@/lib/hooks';
 import { useSession } from '@/session/session';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 export default function ChangePasswordScreen() {
+  const styles = useStyles();
   const { status } = useSession();
   const toast = useToast();
   const online = useIsOnline();
@@ -106,6 +107,6 @@ export default function ChangePasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
-});
+}));

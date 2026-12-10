@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { isApiError } from '@/api';
 import { errorMessage } from '@/api/errors';
@@ -13,9 +13,10 @@ import { useBookAppointment, useRescheduleAppointment } from '@/features/patient
 import { t } from '@/i18n';
 import { formatDate, formatTime12 } from '@/lib/datetime';
 import { useIsOnline } from '@/lib/hooks';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 export default function Review() {
+  const styles = useStyles();
   const draft = useBookingDraft();
   const book = useBookAppointment();
   const reschedule = useRescheduleAppointment();
@@ -90,6 +91,6 @@ export default function Review() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
-});
+}));

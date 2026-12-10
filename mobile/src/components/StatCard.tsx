@@ -1,10 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles } from '@/theme';
 
 import { AppText } from './AppText';
 
 export function StatCard({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.card} accessible accessibilityLabel={`${label}: ${value}`}>
       <AppText variant="title" tabular numberOfLines={1}>
@@ -17,7 +18,7 @@ export function StatCard({ label, value }: { label: string; value: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, radius, spacing }) => ({
   card: {
     flexGrow: 1,
     flexBasis: '45%',
@@ -29,4 +30,4 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     gap: spacing.xxs,
   },
-});
+}));

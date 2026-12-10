@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, Button, Card, EmptyState, ErrorState, ProgressBar, Screen, Skeleton, StatusBadge } from '@/components';
 import { doctorTitle } from '@/features/patient/components';
@@ -8,10 +8,12 @@ import { aheadLabel, useCalledHaptic, waitLabel } from '@/features/patient/queue
 import { t } from '@/i18n';
 import { formatTimestampTime } from '@/lib/datetime';
 import { lastName } from '@/lib/format';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing, useTheme } from '@/theme';
 import type { PatientQueue } from '@/types';
 
 function StatusMessage({ q }: { q: PatientQueue }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const doctor = doctorTitle(q.doctorName);
   switch (q.status) {
     case 'CALLED':
@@ -58,6 +60,7 @@ function StatusMessage({ q }: { q: PatientQueue }) {
 }
 
 export default function QueueScreen() {
+  const styles = useStyles();
   const query = useMyQueue(10_000);
   const q = query.data;
   useCalledHaptic(q);
@@ -142,7 +145,7 @@ export default function QueueScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   flex: { flex: 1 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   waiting: { gap: spacing.sm, marginTop: spacing.sm },
@@ -155,4 +158,4 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   footerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, flexWrap: 'wrap' },
-});
+}));

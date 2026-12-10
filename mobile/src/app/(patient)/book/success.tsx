@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, Button, Card, KeyValueRow, Screen, SkeletonCard, StatusBadge } from '@/components';
 import { bookingDraft } from '@/features/patient/bookingDraft';
@@ -9,9 +9,11 @@ import { doctorTitle } from '@/features/patient/components';
 import { useAppointment } from '@/features/patient/hooks';
 import { t } from '@/i18n';
 import { formatDate, formatTime12 } from '@/lib/datetime';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useTheme } from '@/theme';
 
 export default function BookingSuccess() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { id = '', mode } = useLocalSearchParams<{ id: string; mode?: string }>();
   const appointment = useAppointment(id);
   const a = appointment.data;
@@ -56,7 +58,7 @@ export default function BookingSuccess() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   hero: { alignItems: 'center', gap: spacing.sm, marginTop: spacing.xl },
   icon: {
     width: 72,
@@ -66,4 +68,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

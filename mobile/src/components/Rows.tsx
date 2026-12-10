@@ -2,11 +2,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, spacing, touch } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 
 export function SectionHeader({ title, actionLabel, onAction }: { title: string; actionLabel?: string; onAction?: () => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <AppText variant="subheading" accessibilityRole="header" style={styles.flex}>
@@ -42,6 +43,8 @@ export type ListRowProps = {
 };
 
 export function ListRow({ title, subtitle, meta, left, right, onPress, accessibilityLabel, chevron = Boolean(onPress), testID }: ListRowProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const content = (
     <>
       {left}
@@ -86,6 +89,7 @@ export function ListRow({ title, subtitle, meta, left, right, onPress, accessibi
 
 /** Label + value pair for detail screens. */
 export function KeyValueRow({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.kv} accessible accessibilityLabel={`${label}: ${value}`}>
       <AppText variant="caption" color="textMuted">
@@ -97,10 +101,11 @@ export function KeyValueRow({ label, value }: { label: string; value: string }) 
 }
 
 export function Divider() {
+  const styles = useStyles();
   return <View style={styles.divider} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, spacing, touch }) => ({
   flex: { flex: 1 },
   section: { flexDirection: 'row', alignItems: 'center', minHeight: touch.minSize, gap: spacing.sm },
   sectionAction: { minHeight: touch.minSize, justifyContent: 'center', paddingHorizontal: spacing.xs },
@@ -116,4 +121,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.neutralBg },
   kv: { gap: spacing.xxs, paddingVertical: spacing.xs },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-});
+}));

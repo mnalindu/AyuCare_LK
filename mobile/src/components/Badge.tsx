@@ -1,24 +1,33 @@
 import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { radius, spacing, useTheme, type ThemeColors } from '@/theme';
 import type { AppointmentStatus, QueuePriority, QueueStatus } from '@/types';
 
 import { AppText } from './AppText';
 
 export type BadgeTone = 'success' | 'warning' | 'danger' | 'neutral' | 'teal' | 'info';
 
-const TONES: Record<BadgeTone, { bg: string; fg: string }> = {
-  success: { bg: colors.successBg, fg: colors.success },
-  warning: { bg: colors.warningBg, fg: colors.warning },
-  danger: { bg: colors.dangerBg, fg: colors.danger },
-  neutral: { bg: colors.neutralBg, fg: colors.neutral },
-  teal: { bg: colors.primarySoft, fg: colors.primary },
-  info: { bg: colors.infoBg, fg: colors.info },
-};
+export function badgeToneColors(colors: ThemeColors, tone: BadgeTone): { bg: string; fg: string } {
+  switch (tone) {
+    case 'success':
+      return { bg: colors.successBg, fg: colors.success };
+    case 'warning':
+      return { bg: colors.warningBg, fg: colors.warning };
+    case 'danger':
+      return { bg: colors.dangerBg, fg: colors.danger };
+    case 'teal':
+      return { bg: colors.primarySoft, fg: colors.primary };
+    case 'info':
+      return { bg: colors.infoBg, fg: colors.info };
+    default:
+      return { bg: colors.neutralBg, fg: colors.neutral };
+  }
+}
 
 export function Badge({ label, tone = 'neutral' }: { label: string; tone?: BadgeTone }) {
-  const c = TONES[tone];
+  const { colors } = useTheme();
+  const c = badgeToneColors(colors, tone);
   return (
     <View style={[styles.badge, { backgroundColor: c.bg }]} accessible accessibilityLabel={label}>
       <View style={[styles.dot, { backgroundColor: c.fg }]} />

@@ -1,8 +1,8 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { t } from '@/i18n';
 import { formatDate, formatTime12 } from '@/lib/datetime';
-import { colors, radius, spacing, touch } from '@/theme';
+import { createThemedStyles } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -19,6 +19,7 @@ export function SegmentedControl<T extends string>({
   onChange: (value: T) => void;
   accessibilityLabel?: string;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.segment} accessibilityRole="tablist" accessibilityLabel={accessibilityLabel}>
       {options.map((o) => {
@@ -56,6 +57,7 @@ export function DateStrip({
   /** Optional small line under the day number, e.g. "3 free". */
   caption?: (date: string) => string | null;
 }) {
+  const styles = useStyles();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
       {dates.map((date) => {
@@ -73,13 +75,13 @@ export function DateStrip({
             accessibilityState={{ selected: isSelected, disabled }}
             style={[styles.day, isSelected ? styles.daySelected : null, disabled ? styles.dayDisabled : null]}
           >
-            <AppText variant="small" color={isSelected ? 'textOnPrimary' : 'textMuted'} maxFontSizeMultiplier={1.3}>
+            <AppText variant="small" color={isSelected ? 'onPrimary' : 'textMuted'} maxFontSizeMultiplier={1.3}>
               {formatDate(date, 'weekdayShort')}
             </AppText>
-            <AppText variant="heading" color={isSelected ? 'textOnPrimary' : 'textStrong'} tabular maxFontSizeMultiplier={1.3}>
+            <AppText variant="heading" color={isSelected ? 'onPrimary' : 'textStrong'} tabular maxFontSizeMultiplier={1.3}>
               {formatDate(date, 'dayNumber')}
             </AppText>
-            <AppText variant="small" color={isSelected ? 'textOnPrimary' : 'textMuted'} maxFontSizeMultiplier={1.3}>
+            <AppText variant="small" color={isSelected ? 'onPrimary' : 'textMuted'} maxFontSizeMultiplier={1.3}>
               {sub ?? formatDate(date, 'short').split(' ')[1]}
             </AppText>
           </Pressable>
@@ -98,6 +100,7 @@ export function SlotGrid({
   selected: string | null;
   onSelect: (time: string) => void;
 }) {
+  const styles = useStyles();
   return (
     <View style={styles.grid} accessibilityRole="list">
       {slots.map((s) => {
@@ -116,7 +119,7 @@ export function SlotGrid({
             <AppText
               variant="label"
               tabular
-              color={isSelected ? 'textOnPrimary' : s.available ? 'textStrong' : 'textMuted'}
+              color={isSelected ? 'onPrimary' : s.available ? 'textStrong' : 'textMuted'}
               style={!s.available ? styles.strike : null}
               maxFontSizeMultiplier={1.4}
             >
@@ -130,6 +133,7 @@ export function SlotGrid({
 }
 
 export function ProgressBar({ value, label }: { value: number; label: string }) {
+  const styles = useStyles();
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   return (
     <View
@@ -144,7 +148,7 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, radius, spacing, touch }) => ({
   segment: {
     flexDirection: 'row',
     backgroundColor: colors.neutralBg,
@@ -193,4 +197,4 @@ const styles = StyleSheet.create({
   strike: { textDecorationLine: 'line-through' },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.neutralBg, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.primary },
-});
+}));

@@ -1,8 +1,8 @@
 import { Redirect } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
-import { colors } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 import type { MobileRole } from '@/types';
 
 import { useSession } from './session';
@@ -12,6 +12,8 @@ import { useSession } from './session';
  * from seeing the wrong screens.
  */
 export function RequireRole({ role, children }: { role: MobileRole; children: ReactNode }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { status, user } = useSession();
   if (status === 'loading') {
     return (
@@ -32,6 +34,6 @@ export function homeFor(role: string | undefined): '/home' | '/doctor/today' | '
   return '/sign-in';
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas },
-});
+}));

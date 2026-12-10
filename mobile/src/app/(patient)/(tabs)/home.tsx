@@ -1,6 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText, Button, Card, EmptyState, ErrorState, Screen, SectionHeader, SkeletonCard, type IconName } from '@/components';
 import { bookingDraft } from '@/features/patient/bookingDraft';
@@ -11,7 +11,7 @@ import { t } from '@/i18n';
 import { colomboHour, formatDate, todayColombo } from '@/lib/datetime';
 import { firstName } from '@/lib/format';
 import { useSession } from '@/session/session';
-import { colors, radius, spacing, touch } from '@/theme';
+import { createThemedStyles, radius, spacing, touch, useTheme } from '@/theme';
 
 function greeting(name: string): string {
   const h = colomboHour();
@@ -26,6 +26,8 @@ function startBooking() {
 }
 
 function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={onPress}
@@ -42,6 +44,7 @@ function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; 
 }
 
 export default function PatientHome() {
+  const styles = useStyles();
   const { user } = useSession();
   const upcoming = useAppointments('upcoming');
   const queue = useMyQueue(30_000);
@@ -121,7 +124,7 @@ export default function PatientHome() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   flex: { flex: 1 },
   gap: { gap: spacing.sm },
   queueRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
@@ -141,4 +144,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   pressed: { backgroundColor: colors.neutralBg },
-});
+}));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   AppText,
@@ -22,10 +22,11 @@ import { callNextBlockedMessage, queueErrorMessage } from '@/features/doctor/log
 import { t } from '@/i18n';
 import { formatTimestampTime } from '@/lib/datetime';
 import { useIsOnline } from '@/lib/hooks';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 import type { QueueAction } from '@/types';
 
 function Count({ label, value }: { label: string; value: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.count} accessible accessibilityLabel={`${label}: ${value}`}>
       <AppText variant="title" tabular>
@@ -39,6 +40,7 @@ function Count({ label, value }: { label: string; value: number }) {
 }
 
 export default function DoctorQueueScreen() {
+  const styles = useStyles();
   const query = useDoctorQueue(10_000);
   const callNext = useCallNext();
   const action = useQueueAction();
@@ -199,7 +201,7 @@ export default function DoctorQueueScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   flex: { flex: 1, gap: spacing.xs },
   counts: { flexDirection: 'row', justifyContent: 'space-around' },
   count: { alignItems: 'center', minWidth: 72 },
@@ -208,4 +210,4 @@ const styles = StyleSheet.create({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   callNext: { gap: spacing.xs },
   listCard: { gap: 0, borderRadius: radius.card },
-});
+}));

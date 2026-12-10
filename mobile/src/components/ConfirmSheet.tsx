@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { t } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -35,6 +35,7 @@ export function ConfirmSheet({
   children,
 }: ConfirmSheetProps) {
   const insets = useSafeAreaInsets();
+  const styles = useStyles();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={loading ? undefined : onCancel} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.root}>
@@ -75,17 +76,20 @@ export function ConfirmSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, radius, spacing: sp, elevation }) => ({
   root: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlay },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.scrim },
   sheet: {
     backgroundColor: colors.surface,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    gap: spacing.md,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    paddingHorizontal: sp.xl,
+    paddingTop: sp.md,
+    gap: sp.md,
+    ...elevation.level3,
   },
   handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.borderStrong },
-  actions: { gap: spacing.sm, marginTop: spacing.sm },
-});
+  actions: { gap: sp.sm, marginTop: sp.sm },
+}));

@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, Badge, Card, DateStrip, EmptyState, ErrorState, Screen, SectionHeader, Skeleton, SkeletonCard } from '@/components';
 import { useSchedule } from '@/features/doctor/hooks';
 import { t } from '@/i18n';
 import { addDays, formatDate, formatTime12, todayColombo, weekRange } from '@/lib/datetime';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 export default function DoctorSchedule() {
+  const styles = useStyles();
   const today = todayColombo();
   // This week and next week, Monday to Sunday.
   const from = weekRange(today).from;
@@ -97,7 +98,7 @@ export default function DoctorSchedule() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   slot: {
@@ -113,4 +114,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   slotBooked: { backgroundColor: colors.primarySoft, borderColor: colors.primarySoft },
-});
+}));

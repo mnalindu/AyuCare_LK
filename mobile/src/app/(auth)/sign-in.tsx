@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { isMockMode } from '@/api';
 import { AppText, Button, Card, Divider, Screen, SegmentedControl, TextField } from '@/components';
@@ -10,10 +10,11 @@ import { signInErrorMessage } from '@/features/shared/authErrors';
 import { signInSchema, type SignInValues } from '@/features/shared/validation';
 import { t } from '@/i18n';
 import { useSession } from '@/session/session';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 import type { MobileRole } from '@/types';
 
 export default function SignInScreen() {
+  const styles = useStyles();
   const { signIn, signInDemo, notice, clearNotice } = useSession();
   const [mode, setMode] = useState<MobileRole>('PATIENT');
   const [formError, setFormError] = useState<string | null>(null);
@@ -172,7 +173,7 @@ export default function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   brand: { alignItems: 'center', gap: spacing.xs, marginTop: spacing.xl, marginBottom: spacing.sm },
   logo: {
     width: 56,
@@ -185,4 +186,4 @@ const styles = StyleSheet.create({
   },
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-});
+}));

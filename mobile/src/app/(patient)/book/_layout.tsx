@@ -1,10 +1,11 @@
 import { Stack } from 'expo-router';
 
-import { stackScreenOptions } from '@/features/shared/navigation';
+import { useStackScreenOptions } from '@/features/shared/navigation';
 import { useBookingDraft } from '@/features/patient/bookingDraft';
 import { t } from '@/i18n';
 
 export default function BookLayout() {
+  const stackScreenOptions = useStackScreenOptions();
   const draft = useBookingDraft();
   const title = draft.mode === 'reschedule' ? t('book.rescheduleTitle') : t('book.title');
   return (

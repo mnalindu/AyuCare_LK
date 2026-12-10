@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, Button, EmptyState, ErrorState, SkeletonCard, SlotGrid } from '@/components';
 import { bookingDraft, useBookingDraft } from '@/features/patient/bookingDraft';
@@ -7,9 +7,10 @@ import { BookingStep } from '@/features/patient/BookingStep';
 import { useSlots } from '@/features/patient/hooks';
 import { t } from '@/i18n';
 import { formatDate } from '@/lib/datetime';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 export default function ChooseTime() {
+  const styles = useStyles();
   const draft = useBookingDraft();
   const slots = useSlots(draft.doctor?.id ?? null, draft.date);
 
@@ -55,6 +56,6 @@ export default function ChooseTime() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   notice: { backgroundColor: colors.warningBg, borderRadius: radius.input, padding: spacing.md },
-});
+}));

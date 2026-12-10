@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, spacing, touch } from '@/theme';
+import { radius, spacing, touch, useTheme, type ThemeColors } from '@/theme';
 
 import { AppText, type AppTextColor } from './AppText';
 
@@ -24,13 +24,22 @@ export type ButtonProps = {
   testID?: string;
 };
 
-const VARIANTS: Record<ButtonVariant, { bg: string; pressed: string; border: string; text: AppTextColor; icon: string }> = {
-  primary: { bg: colors.primary, pressed: colors.primaryDark, border: colors.primary, text: 'textOnPrimary', icon: colors.textOnPrimary },
-  secondary: { bg: colors.primarySoft, pressed: '#D3EAEC', border: colors.primarySoft, text: 'primary', icon: colors.primary },
-  ghost: { bg: colors.transparent, pressed: colors.neutralBg, border: colors.transparent, text: 'primary', icon: colors.primary },
-  destructive: { bg: colors.danger, pressed: '#8F1C13', border: colors.danger, text: 'textOnPrimary', icon: colors.textOnPrimary },
-  outline: { bg: colors.surface, pressed: colors.neutralBg, border: colors.borderStrong, text: 'textStrong', icon: colors.textStrong },
-};
+type VariantColors = { bg: string; pressed: string; border: string; text: AppTextColor; icon: string };
+
+function variantColors(c: ThemeColors, variant: ButtonVariant): VariantColors {
+  switch (variant) {
+    case 'secondary':
+      return { bg: c.primarySoft, pressed: c.primarySoftPressed, border: c.primarySoft, text: 'primary', icon: c.primary };
+    case 'ghost':
+      return { bg: c.transparent, pressed: c.neutralBg, border: c.transparent, text: 'primary', icon: c.primary };
+    case 'destructive':
+      return { bg: c.danger, pressed: c.dangerPressed, border: c.danger, text: 'onDanger', icon: c.onDanger };
+    case 'outline':
+      return { bg: c.surface, pressed: c.neutralBg, border: c.borderStrong, text: 'textStrong', icon: c.textStrong };
+    default:
+      return { bg: c.primary, pressed: c.primaryPressed, border: c.primary, text: 'onPrimary', icon: c.onPrimary };
+  }
+}
 
 export function Button({
   label,
@@ -45,7 +54,8 @@ export function Button({
   style,
   testID,
 }: ButtonProps) {
-  const v = VARIANTS[variant];
+  const { colors } = useTheme();
+  const v = variantColors(colors, variant);
   const inactive = disabled || loading;
   return (
     <Pressable

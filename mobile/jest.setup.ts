@@ -88,3 +88,8 @@ jest.mock('expo-video', () => {
     getCurrentVideoCacheSize: jest.fn(() => 0),
   };
 });
+
+jest.mock('expo-system-ui', () => ({
+  setBackgroundColorAsync: jest.fn(async () => undefined),
+  getBackgroundColorAsync: jest.fn(async () => null),
+}));

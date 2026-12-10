@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { api } from '@/api';
 import { AppText, Button, Card, Screen, TextField, useToast } from '@/components';
@@ -14,9 +14,10 @@ import {
   type ClaimVerifyValues,
 } from '@/features/shared/validation';
 import { t } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 export default function RegisterScreen() {
+  const styles = useStyles();
   const toast = useToast();
   const [step, setStep] = useState<1 | 2>(1);
   const [verified, setVerified] = useState<ClaimVerifyValues | null>(null);
@@ -203,6 +204,6 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
-});
+}));

@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { t } from '@/i18n';
-import { colors, fontFamily, radius, spacing, touch } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -17,6 +17,8 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
 };
 
 export function TextField({ label, error, helper, secure = false, optional = false, multiline, ...inputProps }: TextFieldProps) {
+  const styles = useStyles();
+  const { colors, scheme } = useTheme();
   const [hidden, setHidden] = useState(secure);
   const [focused, setFocused] = useState(false);
   const borderColor = error ? colors.danger : focused ? colors.primary : colors.borderStrong;
@@ -36,6 +38,8 @@ export function TextField({ label, error, helper, secure = false, optional = fal
           accessibilityHint={error ?? helper}
           placeholderTextColor={colors.textMuted}
           maxFontSizeMultiplier={1.6}
+          keyboardAppearance={scheme}
+          selectionColor={colors.primary}
           onFocus={(e) => {
             setFocused(true);
             inputProps.onFocus?.(e);
@@ -71,7 +75,7 @@ export function TextField({ label, error, helper, secure = false, optional = fal
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, fontFamily, radius, spacing, touch }) => ({
   wrap: { gap: spacing.xs },
   label: { marginBottom: spacing.xxs },
   inputRow: {
@@ -94,4 +98,4 @@ const styles = StyleSheet.create({
   },
   multiline: { minHeight: 96, textAlignVertical: 'top', paddingTop: spacing.md },
   toggle: { width: touch.minSize, height: touch.minSize, alignItems: 'center', justifyContent: 'center' },
-});
+}));

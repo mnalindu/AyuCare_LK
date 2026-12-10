@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText, Avatar, Card, StatusBadge } from '@/components';
 import { t } from '@/i18n';
 import { formatTime12, formatTimestamp, relativeDayLabel } from '@/lib/datetime';
-import { colors, spacing } from '@/theme';
+import { createThemedStyles, spacing, useTheme } from '@/theme';
 import type { Appointment, StatusEvent } from '@/types';
 
 export function doctorTitle(fullName: string): string {
@@ -16,6 +16,8 @@ export function appointmentWhen(a: { date: string; time: string }): string {
 }
 
 export function AppointmentCard({ appointment, onPress }: { appointment: Appointment; onPress: () => void }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const doctor = doctorTitle(appointment.doctor.fullName);
   const when = appointmentWhen(appointment);
   return (
@@ -51,6 +53,7 @@ export function AppointmentCard({ appointment, onPress }: { appointment: Appoint
 
 /** Vertical status history. */
 export function StatusTimeline({ events }: { events: StatusEvent[] }) {
+  const styles = useStyles();
   return (
     <View style={styles.timeline}>
       {events.map((e, i) => (
@@ -71,7 +74,7 @@ export function StatusTimeline({ events }: { events: StatusEvent[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   meta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm },
@@ -83,4 +86,4 @@ const styles = StyleSheet.create({
   dotCurrent: { backgroundColor: colors.primary, width: 12, height: 12, borderRadius: 6 },
   line: { flex: 1, width: 2, backgroundColor: colors.border, marginTop: 2 },
   eventText: { flex: 1, paddingBottom: spacing.md },
-});
+}));

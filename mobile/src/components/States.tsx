@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { errorMessage, isMockMode } from '@/api';
 import { t } from '@/i18n';
 import { useIsOnline } from '@/lib/hooks';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import { Button, type IconName } from './Button';
@@ -18,6 +18,8 @@ export type EmptyStateProps = {
 };
 
 export function EmptyState({ title, body, icon = 'calendar-clear-outline', actionLabel, onAction }: EmptyStateProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.state}>
       <View style={styles.iconWrap}>
@@ -39,6 +41,8 @@ export function EmptyState({ title, body, icon = 'calendar-clear-outline', actio
 export type ErrorStateProps = { error: unknown; onRetry: () => void; retrying?: boolean; title?: string };
 
 export function ErrorState({ error, onRetry, retrying = false, title }: ErrorStateProps) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.state} accessibilityLiveRegion="polite">
       <View style={[styles.iconWrap, styles.iconDanger]}>
@@ -65,6 +69,8 @@ export function ErrorState({ error, onRetry, retrying = false, title }: ErrorSta
 
 /** Small "Sample data mode" line for Profile -> About; renders nothing outside mock mode. */
 export function SampleDataNote() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   if (!isMockMode) return null;
   return (
     <View style={styles.sampleNote} testID="sample-data-note">
@@ -77,12 +83,14 @@ export function SampleDataNote() {
 }
 
 export function OfflineBanner() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const online = useIsOnline();
   if (online) return null;
   return (
     <View style={[styles.banner, styles.offline]} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="offline-banner">
-      <Ionicons name="cloud-offline-outline" size={16} color={colors.textOnPrimary} />
-      <AppText variant="small" color="textOnPrimary" style={styles.bannerText}>
+      <Ionicons name="cloud-offline-outline" size={16} color={colors.onInverse} />
+      <AppText variant="small" color="onInverse" style={styles.bannerText}>
         {t('offline.banner')}
       </AppText>
     </View>
@@ -100,7 +108,7 @@ export function OfflineWriteNote() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, radius, spacing }) => ({
   state: { alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.lg, gap: spacing.sm },
   iconWrap: {
     width: 56,
@@ -123,5 +131,5 @@ const styles = StyleSheet.create({
   },
   bannerText: { flex: 1 },
   sampleNote: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
-  offline: { backgroundColor: colors.navy },
-});
+  offline: { backgroundColor: colors.inverseSurface },
+}));

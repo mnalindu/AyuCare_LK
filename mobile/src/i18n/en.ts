@@ -318,6 +318,19 @@ export const en = {
   'a11y.unavailable': 'unavailable',
   'a11y.closeToast': 'Dismiss message',
   'gallery.title': 'Component gallery',
+  'theme.mode.system': 'System',
+  'theme.mode.light': 'Light',
+  'theme.mode.dark': 'Dark',
+  'theme.toggleLabel': 'Appearance: {mode}',
+  'theme.toggleHint': 'Switches to {next}',
+  'a11y.clearSearch': 'Clear search',
+  'a11y.search': 'Search',
+  'a11y.account': 'Account',
+  'a11y.signIn': 'Sign in',
+  'a11y.accountOf': 'Account, {name}',
+  'a11y.pageOf': 'Slide {current} of {total}',
+  'a11y.expanded': 'expanded',
+  'a11y.collapsed': 'collapsed',
 } as const;
 
 export type StringKey = keyof typeof en;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, shadow, spacing } from '@/theme';
+import { createThemedStyles } from '@/theme';
 
 export type CardProps = {
   children: ReactNode;
@@ -15,6 +15,7 @@ export type CardProps = {
 };
 
 export function Card({ children, onPress, accessibilityLabel, accessibilityHint, style, tone = 'default', testID }: CardProps) {
+  const styles = useStyles();
   const toneStyle = tone === 'primary' ? styles.primary : tone === 'muted' ? styles.muted : null;
   if (onPress) {
     return (
@@ -37,7 +38,7 @@ export function Card({ children, onPress, accessibilityLabel, accessibilityHint,
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors, radius, spacing, elevation }) => ({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.card,
@@ -45,9 +46,9 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.lg,
     gap: spacing.sm,
-    ...shadow.card,
+    ...elevation.level1,
   },
   primary: { backgroundColor: colors.primary, borderColor: colors.primary },
-  muted: { backgroundColor: colors.neutralBg, borderColor: colors.border, shadowOpacity: 0, elevation: 0 },
+  muted: { backgroundColor: colors.surfaceAlt, borderColor: colors.border, shadowOpacity: 0, elevation: 0 },
   pressed: { opacity: 0.85 },
-});
+}));

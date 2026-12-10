@@ -1,12 +1,14 @@
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { homeFor } from '@/session/guards';
 import { useSession } from '@/session/session';
-import { colors } from '@/theme';
+import { createThemedStyles, useTheme } from '@/theme';
 
 /** Entry: route by session status and role. */
 export default function Index() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { status, user } = useSession();
   if (status === 'loading') {
     return (
@@ -19,6 +21,6 @@ export default function Index() {
   return <Redirect href="/sign-in" />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.canvas },
-});
+}));

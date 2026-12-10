@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { errorMessage } from '@/api/errors';
 import {
@@ -30,9 +30,10 @@ import { t } from '@/i18n';
 import { formatDate } from '@/lib/datetime';
 import { useIsOnline } from '@/lib/hooks';
 import { useSession } from '@/session/session';
-import { colors, radius, spacing } from '@/theme';
+import { createThemedStyles, radius, spacing } from '@/theme';
 
 export default function PatientProfile() {
+  const styles = useStyles();
   const profile = useProfile();
   const update = useUpdateProfile();
   const { signOut } = useSession();
@@ -193,9 +194,9 @@ export default function PatientProfile() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = createThemedStyles(({ colors }) => ({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   menu: { padding: 0, gap: 0, overflow: 'hidden' },
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },
-});
+}));
