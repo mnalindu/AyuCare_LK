@@ -70,4 +70,4 @@ export async function confirmAppointment(id: string) {
     return { ...record, appointmentStatus: 'CONFIRMED' };
   });
 }
-export const appointmentService: AppointmentService = { getAppointments, getAppointmentById, createAppointment, rescheduleAppointment, cancelAppointment };
+export const appointmentService: AppointmentService = { getAppointments, getAppointmentById, createAppointment, rescheduleAppointment, cancelAppointment, confirmAppointment, getDoctors, getPatients, getDoctorSchedule, getAvailableTimeSlots };
