@@ -8,8 +8,8 @@ describe('AuthSplitCard Component (Redesigned Split Auth Experience)', () => {
     render(<AuthSplitCard />);
 
     // Headings
-    expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /secure clinical operations/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /sign in to ayucare/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /care, connected/i })).toBeInTheDocument();
 
     // Fields
     expect(screen.getByLabelText(/clinic staff email/i)).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe('AuthSplitCard Component (Redesigned Split Auth Experience)', () => {
 
     // Sign up headings & visual panel
     expect(screen.getByRole('heading', { name: /request staff access/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /join the clinical network/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /care, connected/i })).toBeInTheDocument();
 
     // Fields in signup
     expect(screen.getByLabelText(/full legal name/i)).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe('AuthSplitCard Component (Redesigned Split Auth Experience)', () => {
     fireEvent.click(screen.getByRole('button', { name: /submit access request/i }));
 
     await waitFor(() => {
-      expect(screen.getByText(/access request received/i)).toBeInTheDocument();
+      expect(screen.getByText(/administrator setup required/i)).toBeInTheDocument();
       expect(screen.getByText(/colombo central op clinic administrator/i)).toBeInTheDocument();
     });
   });
@@ -89,6 +89,6 @@ describe('AuthSplitCard Component (Redesigned Split Auth Experience)', () => {
     const signInBtns = screen.getAllByRole('button', { name: /sign in/i });
     fireEvent.click(signInBtns[0]);
 
-    expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /sign in to ayucare/i })).toBeInTheDocument();
   });
 });

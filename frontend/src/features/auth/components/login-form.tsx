@@ -82,10 +82,10 @@ export function LoginForm({ expiredNotice = false, onSwitchToSignUp }: LoginForm
       {/* Heading */}
       <div>
         <h2 className="font-headline text-2xl font-bold text-text-strong tracking-tight">
-          Welcome Back
+          Sign in to AyuCare
         </h2>
         <p className="text-xs text-text-muted mt-1 leading-relaxed">
-          Sign in to your clinical operations workspace. All sessions are encrypted and audited.
+          Welcome back. Enter your assigned staff credentials to continue.
         </p>
       </div>
 
@@ -124,7 +124,7 @@ export function LoginForm({ expiredNotice = false, onSwitchToSignUp }: LoginForm
             placeholder="staff.reception@ayucare.lk"
             autoComplete="username"
             leftIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
-            helperText="SLMC-registered clinic email (e.g. doctor, receptionist, admin)"
+            helperText="Use the email assigned by your clinic administrator."
             error={errors.email?.message}
             disabled={isSubmitting || isSuccess}
             required
@@ -143,7 +143,7 @@ export function LoginForm({ expiredNotice = false, onSwitchToSignUp }: LoginForm
             </label>
             <span className="flex items-center gap-1 text-[11px] text-text-muted">
               <Lock className="h-3 w-3 text-text-muted" aria-hidden="true" />
-              256-bit Encrypted
+              Staff access
             </span>
           </div>
 
@@ -151,7 +151,7 @@ export function LoginForm({ expiredNotice = false, onSwitchToSignUp }: LoginForm
             id="staff-password"
             placeholder="Enter workspace credentials"
             autoComplete="current-password"
-            helperText="Minimum 1 character required by backend DTO"
+            
             error={errors.password?.message}
             disabled={isSubmitting || isSuccess}
             required
@@ -178,7 +178,7 @@ export function LoginForm({ expiredNotice = false, onSwitchToSignUp }: LoginForm
       <div className="pt-2 flex items-start gap-2 text-xs text-text-muted border-t border-border-subtle">
         <ShieldCheck className="h-4 w-4 shrink-0 text-teal-700 mt-0.5" aria-hidden="true" />
         <p className="leading-relaxed text-[11px]">
-          <strong>Authorized Personnel Only:</strong> Access attempts are recorded in accordance with National Digital Health Guidelines and clinical data protection policies.
+          <strong>Authorized Personnel Only:</strong> Use your assigned clinic account. Contact your administrator if you need help signing in.
         </p>
       </div>
 

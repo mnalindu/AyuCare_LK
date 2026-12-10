@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     resolvedSearchParams.mode === 'signup' ? 'signup' : 'login';
 
   return (
-    <div className="relative w-full min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 md:p-8 bg-bg-canvas overflow-x-hidden">
+    <div className="relative w-full min-h-screen bg-white overflow-x-hidden">
       {/* Subtle Ambient Background Glows */}
       <div
         className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full bg-teal-100/50 blur-3xl opacity-60 pointer-events-none"
@@ -35,7 +35,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
       />
 
       {/* Main Split Authentication Card */}
-      <div className="relative z-10 w-full max-w-5xl">
+      <div className="relative z-10 w-full">
         <AuthSplitCard
           expiredNotice={expired}
           initialMode={initialMode}
