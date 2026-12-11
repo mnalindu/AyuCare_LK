@@ -10,6 +10,7 @@ import { useAssistant } from '@/features/assistant/store';
 import { assistantStrings } from '@/features/assistant/strings';
 import { spacing, touch, useTheme } from '@/theme';
 
+import { ChatPanel } from './ChatPanel';
 import { HelperAvatar } from './HelperAvatar';
 
 /** Launcher circle size (dp). Also the touch target. */
@@ -93,7 +94,7 @@ export type AssistantLauncherProps = {
  * Floating helper button, mounted once by the root layout as an overlay. Only the button takes
  * touches. Bottom-right by default, above the tab bar when one shows; drag to move, it snaps to
  * the nearest side and remembers where it was left. Hidden during the splash, while the chat is
- * open and while the keyboard is up.
+ * open and while the keyboard is up. Also renders the chat panel overlay.
  */
 export function AssistantLauncher({ splashVisible }: AssistantLauncherProps) {
   const { colors, elevation, motion, spacing: sp, radius } = useTheme();
@@ -217,7 +218,10 @@ export function AssistantLauncher({ splashVisible }: AssistantLauncherProps) {
   const bubbleStyle = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() - bubbleHeight.get() - sp.sm }] }));
   const onBubbleLayout = (e: LayoutChangeEvent) => bubbleHeight.set(e.nativeEvent.layout.height);
 
-  if (hidden || !positionReady) return null;
+  // The chat panel is a sibling overlay rendered from here, so no app screen or layout is edited.
+  const panel = <ChatPanel origin={positionReady ? { x: baseX + LAUNCHER_SIZE / 2, y: baseY + LAUNCHER_SIZE / 2 } : undefined} />;
+
+  if (hidden || !positionReady) return panel;
 
   const showBubble = bubbleVisible;
 
@@ -230,48 +234,51 @@ export function AssistantLauncher({ splashVisible }: AssistantLauncherProps) {
   };
 
   return (
-    <View pointerEvents="box-none" style={StyleSheet.absoluteFill} testID="assistant-launcher-layer">
-      {showBubble ? (
-        <Animated.View style={[styles.bubbleWrap, bubbleSide, { maxWidth: width - 2 * margin }, bubbleStyle]} onLayout={onBubbleLayout}>
-          <Pressable
-            testID="assistant-intro-bubble"
-            accessibilityRole="button"
-            accessibilityLabel={assistantStrings.launcher.introDismiss}
-            accessibilityLiveRegion="polite"
-            onPress={() => setBubbleVisible(false)}
-            style={[
-              styles.bubble,
-              elevation.level2,
-              { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, paddingHorizontal: sp.md, paddingVertical: sp.sm },
-            ]}
-          >
-            <AppText variant="label">{assistantStrings.launcher.intro(assistantName)}</AppText>
-          </Pressable>
-        </Animated.View>
-      ) : null}
-      <Animated.View
-        {...panResponder.panHandlers}
-        testID="assistant-launcher"
-        style={[styles.button, elevation.level2, { backgroundColor: colors.surface }, buttonStyle]}
-      >
-        <AnimatedPressable
-          testID="assistant-launcher-button"
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          accessibilityHint={assistantStrings.launcher.a11yHint}
-          haptic
-          onPress={onPress}
-          style={styles.press}
+    <>
+      <View pointerEvents="box-none" style={StyleSheet.absoluteFill} testID="assistant-launcher-layer">
+        {showBubble ? (
+          <Animated.View style={[styles.bubbleWrap, bubbleSide, { maxWidth: width - 2 * margin }, bubbleStyle]} onLayout={onBubbleLayout}>
+            <Pressable
+              testID="assistant-intro-bubble"
+              accessibilityRole="button"
+              accessibilityLabel={assistantStrings.launcher.introDismiss}
+              accessibilityLiveRegion="polite"
+              onPress={() => setBubbleVisible(false)}
+              style={[
+                styles.bubble,
+                elevation.level2,
+                { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, paddingHorizontal: sp.md, paddingVertical: sp.sm },
+              ]}
+            >
+              <AppText variant="label">{assistantStrings.launcher.intro(assistantName)}</AppText>
+            </Pressable>
+          </Animated.View>
+        ) : null}
+        <Animated.View
+          {...panResponder.panHandlers}
+          testID="assistant-launcher"
+          style={[styles.button, elevation.level2, { backgroundColor: colors.surface }, buttonStyle]}
         >
-          <GlassSurface style={[StyleSheet.absoluteFill, styles.ring]}>
-            <View style={styles.center}>
-              <HelperAvatar size={LAUNCHER_SIZE - sp.md} waving={showBubble} testID="assistant-avatar" />
-            </View>
-          </GlassSurface>
-        </AnimatedPressable>
-        <View pointerEvents="none" style={[styles.dot, { backgroundColor: colors.success, borderColor: colors.surface }]} />
-      </Animated.View>
-    </View>
+          <AnimatedPressable
+            testID="assistant-launcher-button"
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityHint={assistantStrings.launcher.a11yHint}
+            haptic
+            onPress={onPress}
+            style={styles.press}
+          >
+            <GlassSurface style={[StyleSheet.absoluteFill, styles.ring]}>
+              <View style={styles.center}>
+                <HelperAvatar size={LAUNCHER_SIZE - sp.md} waving={showBubble} testID="assistant-avatar" />
+              </View>
+            </GlassSurface>
+          </AnimatedPressable>
+          <View pointerEvents="none" style={[styles.dot, { backgroundColor: colors.success, borderColor: colors.surface }]} />
+        </Animated.View>
+      </View>
+      {panel}
+    </>
   );
 }
 
