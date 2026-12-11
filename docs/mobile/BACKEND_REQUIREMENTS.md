@@ -71,3 +71,34 @@ Each hospital branch runs its own AyuCare system (own backend URL, own database)
 - **Tokens are per branch**: each branch uses its own signing secrets, so a token issued by one branch must be rejected by every other branch.
 - **HTTPS only**: every `apiBaseUrl` (and the directory URL) must be `https`; release builds of the app refuse other URLs. `EXPO_PUBLIC_API_URL` is a development-only override for a local branch backend.
 - **App behaviour the backend can rely on**: the app keeps one active branch, stores the session under `session.<branchId>` in SecureStore, and on a branch switch calls `POST /auth/logout` on the old branch before clearing its local session and cache.
+
+## 8. Assistant AI endpoint (optional)
+The in-app helper assistant works fully on the phone by default (the "local brain": curated help content plus the app's existing read-only API calls). It is free and works offline. This endpoint is only needed if the hospital later wants AI-written answers. Do not build it unless the hospital approves the running cost.
+- **Endpoint**: `POST /assistant/chat` on each branch backend (same base URL as the other mobile endpoints). Requires the user's bearer token, like every other authenticated mobile endpoint; tokens from another branch are rejected.
+- **Request body** (what the app's `RemoteBrain` sends):
+  ```json
+  {
+    "message": "How do I cancel my appointment?",
+    "history": [{ "role": "user", "text": "hi" }, { "role": "assistant", "text": "Hi! I'm ..." }],
+    "audience": "patient",
+    "branchId": "colombo-central"
+  }
+  ```
+  `history` is at most the last 6 messages (role `user|assistant` and text only). `audience` is `signedOut|patient|doctor`. `branchId` may be `null`.
+- **Response body** (validated by the app with zod; anything that fails validation is ignored and the local brain answers instead):
+  ```json
+  {
+    "text": "Open Appointments, tap the appointment, then tap Cancel appointment.",
+    "actions": [{ "label": "Open appointments", "route": "/appointments" }],
+    "chips": ["Reschedule", "My next appointment"]
+  }
+  ```
+  `text` 1 to 4000 characters. `actions` optional, at most 4, each `{label, route, params?}` where `route` must be one of the app's real screen paths (listed in `mobile/src/features/assistant/knowledge/routes.ts`); `params` is a string-to-string map. `chips` optional, at most 4 strings of up to 80 characters. Any error, timeout or invalid shape makes the app fall back to the local brain.
+- **LLM key on the server only**: the LLM provider API key is held by the branch backend and is never sent to or stored in the app.
+- **Grounded answers only**: answers must be based on the same knowledge base the app uses (`mobile/src/features/assistant/knowledge/`), sent to the model as context or stored server-side, plus the authenticated user's own data only (their own appointments and queue; a doctor's own queue and schedule). Never include other patients' or other doctors' data. If the answer is not in that context, reply that you are not sure instead of guessing.
+- **No medical advice**: refuse diagnosis, treatment and medicine/dosage questions and point the user to their doctor or the hospital. The app also runs its own safety check (emergency words, medical advice, other people's data) on the phone before calling this endpoint, and those messages are never sent.
+- **Read-only**: the endpoint must not change data (no booking, cancelling or status changes). It may only suggest an action button that opens an existing screen, where the user confirms as usual.
+- **Rate limit per user** (for example a small number of requests per minute and a daily cap), returning 429 with the standard error shape. The app treats 429 like any other error and answers locally.
+- **Minimal retention**: do not store chat text longer than needed to answer the request. Do not log message text or send it to analytics. If any retention is needed for abuse handling, agree the period with the hospital and state it in the privacy notice.
+- **Cost note**: LLM APIs are usually paid per use, so keep this off unless the hospital approves the cost. The free default is the local brain.
+- **Turning it on in the app**: only after this endpoint is live on the branch, build the app with `EXPO_PUBLIC_ASSISTANT_REMOTE=true`. Without it the app never calls this endpoint.
