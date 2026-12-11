@@ -25,3 +25,10 @@ Expo (React Native) + TypeScript strict app for **patients and doctors**. Full s
 - Tests with the code in `mobile/__tests__/`. Commit after each green step, never push, never commit `.env*`, `node_modules`, `.expo`.
 - Gate fails 3 times on the same error → stop and report the exact error.
 - Do not read or print `.env*` files.
+
+## Change freeze (owner rule — highest priority)
+The approved app is frozen. Do not change, restyle, refactor, rename, move or delete any existing
+file or behavior unless the owner explicitly names that change in the current request.
+New features are added in new files. Touching an existing file requires asking the owner first,
+naming the file and the reason. Before every commit, check `git diff --name-status` and revert
+anything the request did not ask for.
