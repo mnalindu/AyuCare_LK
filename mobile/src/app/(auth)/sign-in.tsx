@@ -12,6 +12,7 @@ import { useBranchLabel } from '@/features/directory/hooks';
 import { signInErrorMessage } from '@/features/shared/authErrors';
 import { signInSchema, type SignInValues } from '@/features/shared/validation';
 import { t } from '@/i18n';
+import { BACK_TO_HOME_LABEL, goBackOrHome, useHardwareBackOrHome } from '@/lib/navigation/goBackOrHome';
 import { useBranch } from '@/session/branch';
 import { useSession } from '@/session/session';
 import { createThemedStyles, radius, spacing, useTheme } from '@/theme';
@@ -51,6 +52,7 @@ export default function SignInScreen() {
   const [mode, setMode] = useState<MobileRole>('PATIENT');
   const [formError, setFormError] = useState<string | null>(null);
   const [demoPending, setDemoPending] = useState<MobileRole | null>(null);
+  useHardwareBackOrHome();
 
   const {
     control,
@@ -89,6 +91,16 @@ export default function SignInScreen() {
 
   return (
     <Screen>
+      <Button
+        label={t('common.back')}
+        accessibilityLabel={BACK_TO_HOME_LABEL}
+        onPress={goBackOrHome}
+        variant="ghost"
+        icon="arrow-back"
+        block={false}
+        style={styles.back}
+        testID="sign-in-back"
+      />
       <BranchBanner />
       <View style={styles.brand}>
         <View style={styles.logo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -208,6 +220,7 @@ export default function SignInScreen() {
 }
 
 const useStyles = createThemedStyles(({ colors }) => ({
+  back: { alignSelf: 'flex-start', marginTop: spacing.sm },
   brand: { alignItems: 'center', gap: spacing.xs, marginTop: spacing.xl, marginBottom: spacing.sm },
   logo: { marginBottom: spacing.sm },
   error: { backgroundColor: colors.dangerBg, borderRadius: radius.input, padding: spacing.md },

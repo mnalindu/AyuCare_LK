@@ -21,6 +21,7 @@ import {
 import { BranchRow, ChainCard } from '@/features/directory/components';
 import { useDirectory } from '@/features/directory/hooks';
 import { t } from '@/i18n';
+import { goBackOrHome, useHardwareBackOrHome } from '@/lib/navigation/goBackOrHome';
 import { selectBranch, useBranch } from '@/session/branch';
 import { useSession } from '@/session/session';
 import { createThemedStyles, useTheme } from '@/theme';
@@ -38,6 +39,7 @@ export default function BranchPickerScreen() {
   const toast = useToast();
   const { next } = useLocalSearchParams<{ next?: string }>();
   const { branch: selected } = useBranch();
+  useHardwareBackOrHome();
   const { status, switchBranch } = useSession();
   const directory = useDirectory();
   // undefined = not navigated yet: open at the last chosen branch's chain (remembers the last choice).
@@ -172,9 +174,7 @@ export default function BranchPickerScreen() {
       <GlassHeader
         title={t('branch.title')}
         left={
-          router.canGoBack() ? (
-            <IconButton icon="arrow-back" accessibilityLabel={t('common.back')} onPress={() => router.back()} testID="picker-back" />
-          ) : null
+          <IconButton icon="arrow-back" accessibilityLabel={t('common.back')} onPress={goBackOrHome} testID="picker-back" />
         }
       >
         <SearchField
