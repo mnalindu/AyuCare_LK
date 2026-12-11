@@ -11,6 +11,8 @@ import { t } from '@/i18n';
 import { SessionProvider } from '@/session/session';
 import { fontFamily, ThemeProvider, useTheme } from '@/theme';
 import { useAppFonts } from '@/theme/fonts';
+import { AssistantLauncher } from '@/components/assistant';
+import { AssistantProvider } from '@/features/assistant/store';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 wireReactNativeManagers();
@@ -85,6 +87,7 @@ function ThemedRoot() {
             <Stack.Screen name="_gallery" options={{ headerShown: true, title: 'Component gallery' }} />
           </Stack>
         </ToastProvider>
+        <AssistantLauncher splashVisible={splashVisible} />
         {splashVisible ? <AnimatedSplash onFirstFrame={hideNativeSplash} onFinish={onSplashFinish} /> : null}
       </View>
     </NavigationThemeProvider>
@@ -108,7 +111,9 @@ export default function RootLayout() {
           }}
         >
           <SessionProvider>
+            <AssistantProvider>
             <ThemedRoot />
+            </AssistantProvider>
           </SessionProvider>
         </PersistQueryClientProvider>
       </ThemeProvider>
