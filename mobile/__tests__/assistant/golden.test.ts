@@ -149,6 +149,8 @@ const KNOWLEDGE_GOLDEN: Golden[] = [
   ['patient', 'booking karanna', 'book-appointment'],
   ['patient', 'appt book', 'book-appointment'],
   ['patient', 'I want to channel a doctor', 'book-appointment'],
+  ['patient', 'hw do i resheduel', 'reschedule-appointment'],
+  ['patient', 'queue eka balanna kohomada', 'queue-number'],
   ['patient', 'doctor kenek channel karanna', 'book-appointment'],
   ['patient', 'How do I cancel my appointment?', 'cancel-appointment'],
   ['patient', 'cancle my booking', 'cancel-appointment'],
@@ -209,6 +211,9 @@ const KNOWLEDGE_GOLDEN: Golden[] = [
   // signed out
   ['signedOut', 'how do I sign in', 'sign-in'],
   ['signedOut', 'login wenne kohomada', 'sign-in'],
+  ['signedOut', 'how to cancel karanna appointment eka', 'manage-signed-out'],
+  ['signedOut', 'how do I reschedule my appointment', 'manage-signed-out'],
+  ['signedOut', 'where can i see my appointments', 'manage-signed-out'],
   ['signedOut', 'how do I create an account', 'create-account'],
   ['signedOut', 'register wenna', 'create-account'],
   ['signedOut', 'I forgot my password', 'forgot-password'],

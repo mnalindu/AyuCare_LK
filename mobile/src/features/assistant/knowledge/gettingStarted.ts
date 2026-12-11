@@ -208,4 +208,33 @@ export const gettingStartedEntries: KnowledgeEntry[] = [
     ],
     related: ['sign-in', 'create-account', 'search'],
   },
+  {
+    id: 'manage-signed-out',
+    audience: 'signedOut',
+    title: 'Manage my appointments',
+    keywords: ['cancel', 'cancellation', 'reschedule', 'change', 'move', 'my', 'appointments', 'upcoming', 'past'],
+    synonyms: [
+      'cancel my booking',
+      'cancel my appointment',
+      'change my appointment',
+      'see my appointments',
+      'cancel karanna',
+      'appointment eka cancel karanna',
+      'appointment eka wenas karanna',
+      'reschedule karanna',
+    ],
+    examples: [
+      'How do I cancel my appointment?',
+      'How can I reschedule my booking?',
+      'Where can I see my appointments?',
+      'I need to change my appointment time',
+    ],
+    answer:
+      'Your appointments are inside your patient account:\n' +
+      '1. Sign in as a Patient at the hospital branch where you booked.\n' +
+      '2. Open "Appointments" and tap the appointment.\n' +
+      '3. Use "Reschedule" or "Cancel appointment" if the clinic still allows changes.',
+    actions: [{ label: 'Sign in', route: '/sign-in' }],
+    related: ['sign-in', 'switch-hospital', 'book-signed-out'],
+  },
 ];

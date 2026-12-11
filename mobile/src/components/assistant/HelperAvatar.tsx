@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -13,6 +13,9 @@ import Animated, {
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 import { useTheme } from '@/theme';
+
+/** Hide the decorative SVG from screen readers on native; react-native-svg on web would pass these to the DOM. */
+const SVG_HIDDEN = Platform.OS === 'web' ? {} : ({ accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const);
 
 /** Helper character motion (dp and ms). Durations derive from the motion tokens. */
 export const AVATAR_MOTION = {
@@ -120,7 +123,7 @@ export function HelperAvatar({ size, waving = false, testID }: HelperAvatarProps
 
   return (
     <Animated.View testID={testID} pointerEvents="none" style={[{ width: size, height: size }, floatStyle]}>
-      <Svg width={size} height={size} viewBox="0 0 64 64" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={size} height={size} viewBox="0 0 64 64" {...SVG_HIDDEN}>
         {/* face */}
         <Circle cx={32} cy={36} r={20} fill={colors.primarySoft} stroke={colors.primary} strokeWidth={2} />
         {/* soft medical cap */}

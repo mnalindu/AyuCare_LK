@@ -133,6 +133,9 @@ export const patientEntries: KnowledgeEntry[] = [
       'reschedule karanna',
       'wena davasakata maru karanna',
       'time eka change karanna',
+      'resheduel',
+      'reshedule',
+      'rescedule',
     ],
     examples: [
       'How do I reschedule my appointment?',
@@ -246,6 +249,7 @@ export const patientEntries: KnowledgeEntry[] = [
       'queue eka',
       'mage number eka',
       'queue eke kiweniyada',
+      'queue eka balanna',
     ],
     examples: [
       'What is my queue number?',
