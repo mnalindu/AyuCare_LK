@@ -235,4 +235,28 @@ export const doctorEntries: KnowledgeEntry[] = [
     actions: [{ label: 'Open Profile', route: '/doctor/profile' }],
     related: ['change-password', 'theme', 'sign-out'],
   },
+  {
+    id: 'doctor-booking',
+    audience: 'doctor',
+    title: 'Booking for patients',
+    keywords: ['book', 'booking', 'new', 'make', 'create', 'add', 'channel'],
+    synonyms: [
+      'book an appointment',
+      'make a booking',
+      'add an appointment',
+      'book for a patient',
+      'appointment ekak book karanna',
+    ],
+    examples: [
+      'How do I book an appointment?',
+      'Can I book an appointment for a patient?',
+      'How do I add a new appointment?',
+      'Can I make a booking from the doctor app?',
+    ],
+    answer:
+      'Doctors cannot book appointments in this app. Patients book in the AyuCare app with "Book an appointment", or the clinic can help them.\n' +
+      'Booked appointments with you show in the "Appointments" tab and on "Today".',
+    actions: [{ label: 'Open Appointments', route: '/doctor/appointments' }],
+    related: ['doctor-appointments', 'doctor-today'],
+  },
 ];

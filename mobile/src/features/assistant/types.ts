@@ -1,3 +1,8 @@
+import type { QueryClient } from '@tanstack/react-query';
+
+import type { Api } from '@/api/contract';
+import type { Branch, SessionUser } from '@/types';
+
 /** Who the assistant is talking to. Decides which help topics and live answers apply. */
 export type AssistantAudience = 'signedOut' | 'patient' | 'doctor';
 
@@ -54,6 +59,22 @@ export type BrainContext = {
   branchId: string | null;
   /** Recent messages, oldest first (no persistence or logging happens in the brain). */
   history: readonly ChatMessage[];
+  /** Read-only access to the user's own data for live answers. Built by the chat UI; tests pass mocks. */
+  live?: LiveDataContext;
+};
+
+/**
+ * What live answers need. Uses the app's existing API functions and the shared TanStack QueryClient
+ * (same query keys as the screens), so answers match the screens and cached data works offline.
+ */
+export type LiveDataContext = {
+  queryClient: QueryClient;
+  api: Pick<Api, 'patient' | 'doctor' | 'queue' | 'public'>;
+  user: SessionUser | null;
+  branch: Branch | null;
+  online: boolean;
+  /** Clock override for tests. */
+  now?: () => Date;
 };
 
 export interface AssistantBrain {
