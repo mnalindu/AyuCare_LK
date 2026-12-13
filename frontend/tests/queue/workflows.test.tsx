@@ -118,4 +118,18 @@ describe('Queue frontend workflows', () => {
     expect(await getWaitingRoomDisplay()).toMatchObject({ date: '2026-12-13', current: [], upcoming: [], waiting: 0, completed: 0, progress: 0 });
     expect(screen.queryByText(/Demo Patient/)).not.toBeInTheDocument();
   });
+  it('calls each selected doctor once even when call-next is clicked repeatedly', async () => {
+    mount(<QueueDashboard />);
+    await screen.findByRole('table');
+    const button = screen.getByRole('button', { name: 'Call next patient' });
+    fireEvent.click(button); fireEvent.click(button);
+    expect(await screen.findByText('Calling A-001')).toBeInTheDocument();
+    expect(button).toBeDisabled();
+    fireEvent.change(screen.getByLabelText('Serving doctor'), { target: { value: 'DEMO-DR-02' } });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button); fireEvent.click(button);
+    expect(await screen.findByText('Calling A-002')).toBeInTheDocument();
+    expect((await getQueue()).filter(q => q.queueStatus === 'CALLED').map(q => q.queueNumber)).toEqual(['A-001', 'A-002']);
+    expect((await getQueueEntry('DEMO-Q-3'))?.queueStatus).toBe('WAITING');
+  });
 });

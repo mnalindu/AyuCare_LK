@@ -97,6 +97,13 @@ describe('Queue mock service', () => {
     await expect(checkInPatient({ appointmentId: 'DEMO-APT-SECOND', patientId: original.patientId })).rejects.toThrow(/active queue entry/);
     expect(queueStore.read()).toEqual(before);
   });
+  it('rejects unavailable doctors at eligibility, check-in and call-next boundaries', async () => {
+    const a = (await getEligibleAppointments())[0];
+    appointmentBoundary.update(a.appointmentId, record => ({ ...record, doctorId: 'DEMO-DR-03' }));
+    expect(await getEligibleAppointments(a.appointmentId)).toEqual([]);
+    await expect(checkInPatient({ appointmentId: a.appointmentId, patientId: a.patientId })).rejects.toThrow(/doctor is unavailable/);
+    await expect(callNextPatient('DEMO-DR-03')).rejects.toThrow(/available doctor/);
+  });
   it.each(['2026-12-12', '2026-12-14'])('seeds and checks in on working date %s', async date => {
     vi.setSystemTime(new Date(`${date}T02:00:00Z`));
     expect(await getQueue()).toHaveLength(3);
