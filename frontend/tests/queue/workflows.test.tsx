@@ -8,7 +8,7 @@ import { StaffRole } from '@/types/auth';
 import { PatientCheckInForm } from '@/features/queue/components/patient-check-in-form';
 import { QueueDashboard } from '@/features/queue/components/queue-dashboard';
 import { WaitingRoomDisplay } from '@/features/queue/components/waiting-room-display';
-import { callNextPatient, getQueue, getQueueEntry, getWaitingRoomDisplay, queueStore } from '@/features/queue/services/mock-service';
+import { callNextPatient, getQueue, getQueueEntry, getWaitingRoomDisplay, queueStore, updateQueueStatus } from '@/features/queue/services/mock-service';
 import { clinicToday, addDays } from '@/lib/demo/dates';
 vi.mock('next/navigation', () => ({ usePathname: () => '/queue/waiting-room', useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 function mount(element: React.ReactNode, role = StaffRole.RECEPTIONIST) { return render(<ToastProvider><SprintAccessProvider role={role}>{element}</SprintAccessProvider></ToastProvider>); }
@@ -131,5 +131,17 @@ describe('Queue frontend workflows', () => {
     expect(await screen.findByText('Calling A-002')).toBeInTheDocument();
     expect((await getQueue()).filter(q => q.queueStatus === 'CALLED').map(q => q.queueNumber)).toEqual(['A-001', 'A-002']);
     expect((await getQueueEntry('DEMO-Q-3'))?.queueStatus).toBe('WAITING');
+  });
+  it('shows persisted historical rows without mutation controls', async () => {
+    await getQueue();
+    vi.setSystemTime(new Date('2026-12-11T02:00:00Z'));
+    mount(<QueueDashboard />);
+    await screen.findByText(/No results/);
+    fireEvent.change(screen.getByLabelText('Queue date'), { target: { value: '2026-12-10' } });
+    const table = await screen.findByRole('table');
+    expect(within(table).getAllByRole('row')).toHaveLength(4);
+    expect(within(table).queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Call next patient' })).not.toBeInTheDocument();
+    await expect(updateQueueStatus('DEMO-Q-1', 'SKIPPED')).rejects.toThrow(/Historical queue/);
   });
 });

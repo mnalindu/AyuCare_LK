@@ -104,6 +104,16 @@ describe('Queue mock service', () => {
     await expect(checkInPatient({ appointmentId: a.appointmentId, patientId: a.patientId })).rejects.toThrow(/doctor is unavailable/);
     await expect(callNextPatient('DEMO-DR-03')).rejects.toThrow(/available doctor/);
   });
+  it('retains historical queues while rejecting status writes after the clinic date changes', async () => {
+    const before = await getQueue(); const appointments = appointmentStore.read();
+    vi.setSystemTime(new Date('2026-12-11T02:00:00Z'));
+    expect(await getQueue()).toEqual([]);
+    expect(await getQueue({ date: '2026-12-10' })).toEqual(before);
+    await expect(updateQueueStatus('DEMO-Q-1', 'CANCELLED')).rejects.toThrow(/Historical queue/);
+    await expect(callNextPatient('DEMO-DR-01')).rejects.toThrow(/No waiting patients/);
+    expect(queueStore.read()).toEqual(before);
+    expect(appointmentStore.read()).toEqual(appointments);
+  });
   it.each(['2026-12-12', '2026-12-14'])('seeds and checks in on working date %s', async date => {
     vi.setSystemTime(new Date(`${date}T02:00:00Z`));
     expect(await getQueue()).toHaveLength(3);
