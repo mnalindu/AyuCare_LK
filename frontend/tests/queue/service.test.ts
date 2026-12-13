@@ -73,4 +73,10 @@ describe('Queue mock service', () => {
     appointmentStore.update(records => ({ value: [...records, { ...original, appointmentId: 'DEMO-APT-SECOND', queueEntryId: undefined, appointmentTime: '16:00' }], result: null }));
     expect(await getEligibleAppointments('DEMO-APT-SECOND')).toEqual([]);
   });
+  it.each(['2026-12-12', '2026-12-14'])('seeds and checks in on working date %s', async date => {
+    vi.setSystemTime(new Date(`${date}T02:00:00Z`));
+    expect(await getQueue()).toHaveLength(3);
+    const a = (await getEligibleAppointments('Patient 04'))[0];
+    expect(await checkInPatient({ appointmentId: a.appointmentId, patientId: a.patientId })).toMatchObject({ queueDate: date, queueNumber: 'A-004' });
+  });
 });

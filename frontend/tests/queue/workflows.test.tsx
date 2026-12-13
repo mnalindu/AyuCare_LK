@@ -85,4 +85,28 @@ describe('Queue frontend workflows', () => {
     localStorage.removeItem(queueStore.key); fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('table')).toBeInTheDocument();
   });
+  it('shows an empty Sunday dashboard and prevents calling an empty queue', async () => {
+    vi.setSystemTime(new Date('2026-12-13T02:00:00Z'));
+    mount(<QueueDashboard />);
+    expect(await screen.findByText(/No results/)).toBeInTheDocument();
+    expect(await getQueue()).toEqual([]);
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Call next patient' })).toBeDisabled();
+    await expect(callNextPatient('DEMO-DR-01')).rejects.toThrow('No waiting patients for this doctor.');
+  });
+  it('offers no appointment check-in on a closed Sunday', async () => {
+    vi.setSystemTime(new Date('2026-12-13T02:00:00Z'));
+    mount(<PatientCheckInForm />);
+    expect(await screen.findByText(/No results/)).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm check-in' })).toBeDisabled();
+  });
+  it('renders the empty Sunday waiting room without patient details', async () => {
+    vi.setSystemTime(new Date('2026-12-13T02:00:00Z'));
+    mount(<WaitingRoomDisplay />);
+    expect(await screen.findByText('No waiting queue numbers.')).toBeInTheDocument();
+    expect(screen.getByText(/Your queue number will appear here when called/)).toBeInTheDocument();
+    expect(await getWaitingRoomDisplay()).toMatchObject({ date: '2026-12-13', current: [], upcoming: [], waiting: 0, completed: 0, progress: 0 });
+    expect(screen.queryByText(/Demo Patient/)).not.toBeInTheDocument();
+  });
 });
