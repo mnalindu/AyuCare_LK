@@ -130,6 +130,19 @@ describe('Queue frontend workflows', () => {
     expect(within(current).getByText('A-001')).toBeInTheDocument();
     expect(screen.queryByText(/Demo Patient/)).not.toBeInTheDocument();
   });
+  it('recovers a refresh error after saved data is repaired in another tab', async () => {
+    mount(<QueueDashboard />);
+    await screen.findByRole('table');
+    const saved = localStorage.getItem(queueStore.key)!;
+    localStorage.setItem(queueStore.key, 'broken');
+    fireEvent(window, new StorageEvent('storage', { key: queueStore.key }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('invalid');
+    localStorage.setItem(queueStore.key, saved);
+    fireEvent(window, new StorageEvent('storage', { key: queueStore.key }));
+    expect(await screen.findByRole('table')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(await getQueue()).toHaveLength(3);
+  });
   it('calls each selected doctor once even when call-next is clicked repeatedly', async () => {
     mount(<QueueDashboard />);
     await screen.findByRole('table');
