@@ -118,6 +118,18 @@ describe('Queue frontend workflows', () => {
     expect(await getWaitingRoomDisplay()).toMatchObject({ date: '2026-12-13', current: [], upcoming: [], waiting: 0, completed: 0, progress: 0 });
     expect(screen.queryByText(/Demo Patient/)).not.toBeInTheDocument();
   });
+  it('updates the waiting room when another tab changes stored queue data', async () => {
+    mount(<WaitingRoomDisplay />);
+    await screen.findByText('Coming up next');
+    const entries = await getQueue();
+    // A different tab writes storage without this document's demo-change event.
+    localStorage.setItem(queueStore.key, JSON.stringify(entries.map(q => q.queueEntryId === 'DEMO-Q-1' ? { ...q, queueStatus: 'CALLED' } : q)));
+    fireEvent(window, new StorageEvent('storage', { key: queueStore.key }));
+    expect(await screen.findByText(/Please proceed to/)).toBeInTheDocument();
+    const current = screen.getByRole('heading', { name: 'Now serving' }).closest('section')!;
+    expect(within(current).getByText('A-001')).toBeInTheDocument();
+    expect(screen.queryByText(/Demo Patient/)).not.toBeInTheDocument();
+  });
   it('calls each selected doctor once even when call-next is clicked repeatedly', async () => {
     mount(<QueueDashboard />);
     await screen.findByRole('table');
