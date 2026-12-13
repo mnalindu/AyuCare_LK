@@ -120,4 +120,15 @@ describe('Queue mock service', () => {
     const a = (await getEligibleAppointments('Patient 04'))[0];
     expect(await checkInPatient({ appointmentId: a.appointmentId, patientId: a.patientId })).toMatchObject({ queueDate: date, queueNumber: 'A-004' });
   });
+  it('keeps estimates positive for an overrun and excludes cancellations from completion progress', async () => {
+    await callNextPatient('DEMO-DR-01');
+    await updateQueueStatus('DEMO-Q-1', 'IN_CONSULTATION');
+    vi.advanceTimersByTime(60 * 60000);
+    expect(await getEstimatedWaitingTime('DEMO-Q-3')).toMatchObject({ position: 1, estimatedMinutes: 1 });
+    await updateQueueStatus('DEMO-Q-1', 'COMPLETED');
+    await updateQueueStatus('DEMO-Q-2', 'CANCELLED');
+    expect(queueSummary(await getQueue())).toMatchObject({ completed: 1, cancelled: 1, progress: 50 });
+    await updateQueueStatus('DEMO-Q-3', 'CANCELLED');
+    expect(queueSummary(await getQueue()).progress).toBe(100);
+  });
 });
