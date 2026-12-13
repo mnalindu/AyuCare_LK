@@ -64,6 +64,15 @@ describe('Queue frontend workflows', () => {
     expect(screen.queryByRole('link', { name: 'Patient check-in' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cancel queue entry' })).not.toBeInTheDocument();
   });
+  it('lets read-only users focus the scrollable patient queue from the keyboard', async () => {
+    mount(<QueueDashboard />, StaffRole.DOCTOR);
+    await screen.findByRole('table');
+    const region = screen.getByRole('region', { name: 'Patient queue table' });
+    expect(region).toHaveAttribute('tabindex', '0');
+    region.focus();
+    expect(region).toHaveFocus();
+    expect(within(region).getByRole('table', { name: 'Synthetic patient queue' })).toBeInTheDocument();
+  });
   it('updates the waiting room without exposing patient identity or contact details', async () => {
     mount(<WaitingRoomDisplay />); await screen.findByText('Coming up next');
     await act(async () => { await callNextPatient('DEMO-DR-01'); });
