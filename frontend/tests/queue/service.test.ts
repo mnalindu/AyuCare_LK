@@ -89,6 +89,14 @@ describe('Queue mock service', () => {
     expect(filterQueue(entries, { sort: 'checkIn' }).map(q => q.queueNumber)).toEqual(['A-003', 'A-002', 'A-001']);
     expect(entries.map(q => q.queueNumber)).toEqual(['A-001', 'A-002', 'A-003']);
   });
+  it('rejects direct check-in of another appointment for an already active patient', async () => {
+    await getQueue();
+    const original = appointmentBoundary.find('DEMO-APT-001')!;
+    appointmentStore.write([...appointmentStore.read(), { ...original, appointmentId: 'DEMO-APT-SECOND', queueEntryId: undefined }]);
+    const before = queueStore.read();
+    await expect(checkInPatient({ appointmentId: 'DEMO-APT-SECOND', patientId: original.patientId })).rejects.toThrow(/active queue entry/);
+    expect(queueStore.read()).toEqual(before);
+  });
   it.each(['2026-12-12', '2026-12-14'])('seeds and checks in on working date %s', async date => {
     vi.setSystemTime(new Date(`${date}T02:00:00Z`));
     expect(await getQueue()).toHaveLength(3);
