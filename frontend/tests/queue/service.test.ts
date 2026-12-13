@@ -73,6 +73,22 @@ describe('Queue mock service', () => {
     appointmentStore.update(records => ({ value: [...records, { ...original, appointmentId: 'DEMO-APT-SECOND', queueEntryId: undefined, appointmentTime: '16:00' }], result: null }));
     expect(await getEligibleAppointments('DEMO-APT-SECOND')).toEqual([]);
   });
+  it('combines trimmed, case-insensitive search with doctor, status and date filters', async () => {
+    const entries = await getQueue();
+    const filters = { search: '  dEmO pAtIeNt 03  ', doctorId: 'DEMO-DR-01', status: 'WAITING', date: '2026-12-10' };
+    expect(filterQueue(entries, filters).map(q => q.queueNumber)).toEqual(['A-003']);
+    expect(filterQueue(entries, { ...filters, doctorId: 'DEMO-DR-02' })).toEqual([]);
+    expect(filterQueue(entries, { ...filters, status: 'COMPLETED' })).toEqual([]);
+    expect(filterQueue(entries, { ...filters, date: '2026-12-09' })).toEqual([]);
+    expect(filterQueue(entries, { search: '   ' })).toHaveLength(3);
+    expect(await getEligibleAppointments('  dEmO pAtIeNt 04  ')).toHaveLength(1);
+  });
+  it('sorts appointment and check-in times without mutating the supplied records', async () => {
+    const entries = (await getQueue()).map((q, i) => ({ ...q, appointmentTime: ['11:00', '09:00', '10:00'][i], checkedInAt: `2026-12-10T02:0${2 - i}:00Z` }));
+    expect(filterQueue(entries, { sort: 'appointment' }).map(q => q.queueNumber)).toEqual(['A-002', 'A-003', 'A-001']);
+    expect(filterQueue(entries, { sort: 'checkIn' }).map(q => q.queueNumber)).toEqual(['A-003', 'A-002', 'A-001']);
+    expect(entries.map(q => q.queueNumber)).toEqual(['A-001', 'A-002', 'A-003']);
+  });
   it.each(['2026-12-12', '2026-12-14'])('seeds and checks in on working date %s', async date => {
     vi.setSystemTime(new Date(`${date}T02:00:00Z`));
     expect(await getQueue()).toHaveLength(3);
