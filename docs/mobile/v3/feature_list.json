@@ -259,7 +259,7 @@
       "id": "F01",
       "phase": "Features",
       "title": "Hospital page after sign-in",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "S03"
       ],
@@ -273,36 +273,36 @@
           "id": "F01.1",
           "verify": "test",
           "text": "Shows the selected branch's services, departments, opening hours and contacts from the API, and leaves out fields the hospital did not give",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/hospital-page.test.tsx::shows name, city, hours, services, departments and contacts as the server sent them"
         },
         {
           "id": "F01.2",
           "verify": "test",
           "text": "Links open doctors, pharmacy, labs, bills and booking for the same branch",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/hospital-page.test.tsx::open pharmacy, lab reports, bills and all doctors"
         },
         {
           "id": "F01.3",
           "verify": "test",
           "text": "Call, email and directions buttons appear only when the data exists and use the branch's own details",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/hospital-page.test.tsx::open the own details of this branch"
         },
         {
           "id": "F01.4",
           "verify": "test",
           "text": "Switch hospital uses the existing branch picker and the existing confirm and sign-out behaviour",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/hospital-page.test.tsx::opens the existing picker, which asks first and then signs out"
         },
         {
           "id": "F01.5",
           "verify": "test",
           "text": "Skeleton, empty, error with Retry, pull to refresh and offline states work",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/hospital-page.test.tsx::offline with nothing saved says so and does not load forever"
         },
         {
           "id": "F01.6",
@@ -311,7 +311,8 @@
           "passes": false,
           "evidence": ""
         }
-      ]
+      ],
+      "completedAt": "2026-12-20T19:20:41.113Z"
     },
     {
       "id": "F02",

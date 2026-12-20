@@ -33,6 +33,11 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 
 ## Steps
 
+### F01 Hospital page (21 December 2026)
+- `/hospital` with today's hours, call, directions, book, services, departments, six doctors, links by feature flag, hours, contact and the existing switch. New first tile on Home.
+- Review: 1 MUST FIX (extra digits in a phone text could change the number that is called) and 5 smaller findings fixed with tests. Today's hours now change at midnight while the page is open.
+- Phone check F01.6 is open: the sample hospitals have no phone number or address, so Call and Directions do not show in the demo.
+
 ### S03 Shared base (20 December 2026)
 - Types, JSON Schemas, real and demo adapters for 8 new areas; Health tab; "Your hospital" tiles on Home; feature flags for tiles, rows, pages and Ayu. Demo: Wattala has no lab reports, Narahenpita has no pharmacy.
 - New pages (visits, prescriptions, labs, reminders, tracker, pharmacy, bills) only say "Not ready yet" until their F step. Real adapters are tested against made-up replies, not a server.

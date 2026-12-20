@@ -26,6 +26,10 @@ One line each: date, decision, reason.
 | 2026-12-20 | Old PDFs are cleaned when the signed-in part opens or closes, not at the very start of the app | `src/app/_layout.tsx` is frozen; if Android stops the app within that minute the PDF stays in the private app cache until the next sign-in |
 | 2026-12-20 | Before sign-in Ayu uses only saved hospital details to know what is switched off | The answer must come as fast as before |
 | 2026-12-20 | For F10: `GET /me/bills?status=` takes one status, the "To pay" tab needs two | Settle it in F10, before B05 builds it |
+| 2026-12-21 | A phone text is a Call button only when it is clearly one number; otherwise it is only shown | Calling a wrong number, above all an emergency number, is worse than no button |
+| 2026-12-21 | Directions: `geo:` link on Android, Apple Maps link on iPhone | Opens the phone's own maps app, no library; only the place of the hospital is in the link |
+| 2026-12-21 | A doctor on the hospital page starts a booking with that doctor | F02 makes the doctor page and changes this |
+| 2026-12-21 | For B02: opening hours have no value for "open 24 hours" | Agree on one in the contract before the backend builds it |
 
 ## Later (not in v3)
 - Online payment, medicine delivery, video consultation, AI service for the assistant

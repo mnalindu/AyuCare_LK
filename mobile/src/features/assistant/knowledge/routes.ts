@@ -20,6 +20,7 @@ export const APP_ROUTES = [
   '/forgot-password',
   '/health',
   '/home',
+  '/hospital',
   '/labs',
   '/pharmacy',
   '/prescriptions',

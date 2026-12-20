@@ -12,6 +12,7 @@ import { useBranchInfo } from './hooks';
 type Tile = { id: string; route: string; icon: IconName; label: StringKey; feature?: BranchFeature };
 
 const TILES: readonly Tile[] = [
+  { id: 'hospital', route: '/hospital', icon: 'business-outline', label: 'hospital.tile.hospital' },
   { id: 'pharmacy', route: '/pharmacy', icon: 'medkit-outline', label: 'hospital.tile.pharmacy', feature: 'pharmacy' },
   { id: 'visits', route: '/visits', icon: 'document-text-outline', label: 'hospital.tile.visits' },
   { id: 'labs', route: '/labs', icon: 'flask-outline', label: 'hospital.tile.labs', feature: 'labs' },
