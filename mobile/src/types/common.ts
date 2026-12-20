@@ -37,6 +37,8 @@ export const ApiErrorCodeSchema = z.enum([
   'INVALID_RESPONSE',
   /** No hospital branch selected yet (the app cannot know which system to call). */
   'NO_BRANCH',
+  /** Stopped because the patient signed out or switched hospital. */
+  'CANCELLED',
   /** A non-https backend URL in a release build. */
   'INSECURE_URL',
   'UNKNOWN',

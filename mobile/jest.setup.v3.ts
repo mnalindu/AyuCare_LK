@@ -1,0 +1,83 @@
+/* eslint-disable @typescript-eslint/no-require-imports */
+type MockInput = string | Uint8Array;
+
+/**
+ * expo-crypto AES-GCM with real encryption from Node, so tests prove that stored text is unreadable
+ * and that a changed file, another key or other associated data is refused. Same shape as the SDK 58 API:
+ * strings are base64, a new 12 byte nonce for every write, 16 byte tag.
+ */
+jest.mock('expo-crypto', () => {
+  const nodeCrypto = require('node:crypto') as typeof import('node:crypto');
+  const IV = 12;
+  const TAG = 16;
+  const bytes = (input: MockInput) => (typeof input === 'string' ? Buffer.from(input, 'base64') : Buffer.from(input));
+
+  class MockAesKey {
+    raw: Buffer;
+    constructor(raw: Buffer) {
+      this.raw = raw;
+    }
+    static async generate(size = 256) {
+      return new MockAesKey(nodeCrypto.randomBytes(size / 8));
+    }
+    static async import(input: MockInput, encoding?: 'hex' | 'base64') {
+      const raw = typeof input === 'string' ? Buffer.from(input, encoding) : Buffer.from(input);
+      if (![16, 24, 32].includes(raw.length)) throw new Error('Invalid key size');
+      return new MockAesKey(raw);
+    }
+    get size() {
+      return this.raw.length * 8;
+    }
+    async encoded(encoding: 'hex' | 'base64') {
+      return this.raw.toString(encoding);
+    }
+  }
+
+  class MockSealed {
+    raw: Buffer;
+    constructor(raw: Buffer) {
+      this.raw = raw;
+    }
+    static fromCombined(combined: MockInput) {
+      const raw = bytes(combined);
+      if (raw.length < IV + TAG) throw new Error('Sealed data is too short');
+      return new MockSealed(raw);
+    }
+    async combined(encoding?: 'bytes' | 'base64') {
+      return encoding === 'base64' ? this.raw.toString('base64') : new Uint8Array(this.raw);
+    }
+  }
+
+  return {
+    AESKeySize: { AES128: 128, AES192: 192, AES256: 256 },
+    AESEncryptionKey: MockAesKey,
+    AESSealedData: MockSealed,
+    aesEncryptAsync: jest.fn(async (plain: MockInput, key: MockAesKey, options: { additionalData?: MockInput } = {}) => {
+      const iv = nodeCrypto.randomBytes(IV);
+      const cipher = nodeCrypto.createCipheriv('aes-256-gcm', key.raw, iv);
+      if (options.additionalData) cipher.setAAD(bytes(options.additionalData));
+      const body = Buffer.concat([cipher.update(bytes(plain)), cipher.final()]);
+      return new MockSealed(Buffer.concat([iv, body, cipher.getAuthTag()]));
+    }),
+    aesDecryptAsync: jest.fn(async (sealed: MockSealed, key: MockAesKey, options: { additionalData?: MockInput } = {}) => {
+      const { raw } = sealed;
+      const decipher = nodeCrypto.createDecipheriv('aes-256-gcm', key.raw, raw.subarray(0, IV));
+      if (options.additionalData) decipher.setAAD(bytes(options.additionalData));
+      decipher.setAuthTag(raw.subarray(raw.length - TAG));
+      return new Uint8Array(Buffer.concat([decipher.update(raw.subarray(IV, raw.length - TAG)), decipher.final()]));
+    }),
+  };
+});
+
+jest.mock('expo-local-authentication', () => ({
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
+  getEnrolledLevelAsync: jest.fn(async () => 3),
+  authenticateAsync: jest.fn(async () => ({ success: true })),
+}));
+
+jest.mock('expo-screen-capture', () => ({
+  preventScreenCaptureAsync: jest.fn(async () => undefined),
+  allowScreenCaptureAsync: jest.fn(async () => undefined),
+  enableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
+  disableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
+}));

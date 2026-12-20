@@ -12,6 +12,7 @@ import {
   loadHistory,
   loadIntroSeen,
   removeHistory,
+  removePlainHistories,
   saveAssistantName,
   saveHistory,
   saveIntroSeen,
@@ -80,6 +81,7 @@ export function AssistantProvider({ children }: { children: ReactNode }) {
   // Name and intro flag: read once.
   useEffect(() => {
     let active = true;
+    removePlainHistories().catch(() => undefined);
     Promise.all([loadAssistantName(), loadIntroSeen()])
       .then(([name, seen]) => {
         if (!active) return;

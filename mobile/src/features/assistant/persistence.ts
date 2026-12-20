@@ -1,11 +1,12 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { cacheEpoch, open, seal } from '@/lib/secureCache';
 import { sanitizeKeyPart } from '@/session/tokenStore';
 
 import { assistantStrings } from './strings';
 import type { AssistantAction, ChatMessage, ChatMessageKind } from './types';
 
-/** AsyncStorage keys (not secrets; chat text stays on this phone only). */
+/** AsyncStorage keys (not secrets). Chat stays on this phone; a signed-in user's chat is encrypted. */
 export const ASSISTANT_NAME_KEY = 'ayucare.assistant.name';
 export const ASSISTANT_INTRO_SEEN_KEY = 'ayucare.assistant.introSeen';
 export const ASSISTANT_HISTORY_PREFIX = 'ayucare.assistant.history';
@@ -146,28 +147,65 @@ export async function saveIntroSeen(): Promise<void> {
   }
 }
 
-export async function loadHistory(key: string): Promise<ChatMessage[]> {
+const isGuestKey = (key: string) => key.endsWith(`.${GUEST_KEY_PART}`);
+
+function parseList(raw: string | null): unknown[] {
   try {
-    return parseHistory(await AsyncStorage.getItem(key));
+    const data: unknown = JSON.parse(raw ?? '[]');
+    return Array.isArray(data) ? data : [];
   } catch {
     return [];
   }
 }
 
-/** Saves the newest 50 messages; an empty list removes the key. */
-export async function saveHistory(key: string, messages: readonly ChatMessage[]): Promise<void> {
+/** Writes run one after the other, so an older save never replaces a newer one. */
+let writes: Promise<void> = Promise.resolve();
+function inOrder(work: () => Promise<void>): Promise<void> {
+  // A failed write keeps the in-memory state.
+  writes = writes.then(work).catch(() => undefined);
+  return writes;
+}
+
+export async function loadHistory(key: string): Promise<ChatMessage[]> {
   try {
-    if (messages.length === 0) await AsyncStorage.removeItem(key);
-    else await AsyncStorage.setItem(key, JSON.stringify(capHistory(messages)));
+    const raw = await AsyncStorage.getItem(key);
+    if (isGuestKey(key)) return parseHistory(raw);
+    // One encrypted text per message. Plain messages of an older version are not read.
+    const sealed = parseList(raw).filter((item): item is string => typeof item === 'string');
+    const texts = await Promise.all(sealed.map((item) => open(item, ['chat', key])));
+    return parseHistory(`[${texts.filter((text) => text !== null).join(',')}]`);
   } catch {
-    // Kept in memory for this run.
+    return [];
   }
 }
 
-export async function removeHistory(key: string): Promise<void> {
-  try {
-    await AsyncStorage.removeItem(key);
-  } catch {
-    // Nothing saved.
-  }
+/**
+ * Saves the newest 50 messages; an empty list removes the key. A signed-in user's messages are encrypted
+ * with the cache key, so they cannot be read after sign-out.
+ */
+export function saveHistory(key: string, messages: readonly ChatMessage[]): Promise<void> {
+  const startedIn = cacheEpoch();
+  return inOrder(async () => {
+    const newest = capHistory(messages);
+    if (newest.length === 0) return AsyncStorage.removeItem(key);
+    if (isGuestKey(key)) return AsyncStorage.setItem(key, JSON.stringify(newest));
+    const sealed = await Promise.all(newest.map((message) => seal(JSON.stringify(message), ['chat', key], startedIn)));
+    if (startedIn !== cacheEpoch() || sealed.some((item) => item === null)) return undefined;
+    return AsyncStorage.setItem(key, JSON.stringify(sealed));
+  });
+}
+
+export function removeHistory(key: string): Promise<void> {
+  return inOrder(() => AsyncStorage.removeItem(key));
+}
+
+/** Deletes signed-in users' chats that an older version saved as plain text. Runs at app start. */
+export function removePlainHistories(): Promise<void> {
+  return inOrder(async () => {
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(`${ASSISTANT_HISTORY_PREFIX}.`) && !isGuestKey(k));
+    for (const key of keys) {
+      const items = parseList(await AsyncStorage.getItem(key));
+      if (items.length === 0 || items.some((item) => typeof item !== 'string')) await AsyncStorage.removeItem(key);
+    }
+  });
 }

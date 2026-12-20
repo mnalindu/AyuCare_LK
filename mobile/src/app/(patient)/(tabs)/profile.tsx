@@ -17,6 +17,7 @@ import {
   TextField,
   useToast,
 } from '@/components';
+import { PrivacySection } from '@/features/lock/PrivacySection';
 import { useProfile, useUpdateProfile } from '@/features/patient/hooks';
 import { profileSchema, type ProfileValues } from '@/features/shared/validation';
 import { AboutSection, SettingsSection, SignOutSection } from '@/features/shared/ProfileSections';
@@ -156,6 +157,7 @@ export default function PatientProfile() {
       ) : null}
 
       <SettingsSection />
+      <PrivacySection />
       <AboutSection />
       <SignOutSection />
     </TabScreen>

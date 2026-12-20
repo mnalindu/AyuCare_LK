@@ -13,6 +13,9 @@ import { fontFamily, ThemeProvider, useTheme } from '@/theme';
 import { useAppFonts } from '@/theme/fonts';
 import { AssistantLauncher } from '@/components/assistant';
 import { AssistantProvider } from '@/features/assistant/store';
+import { AppLockGate } from '@/features/lock/AppLockGate';
+import { AppLockOffer } from '@/features/lock/AppLockOffer';
+import { ScreenPrivacyGuard } from '@/features/lock/ScreenPrivacyGuard';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 wireReactNativeManagers();
@@ -62,31 +65,35 @@ function ThemedRoot() {
   return (
     <NavigationThemeProvider value={navTheme}>
       <View style={styles.root}>
-        <ToastProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.background },
-              headerTintColor: colors.primary,
-              headerTitleStyle: { fontFamily: fontFamily.headingSemi, color: colors.textStrong },
-              headerStyle: { backgroundColor: colors.surface },
-              headerShadowVisible: false,
-              headerBackButtonDisplayMode: 'minimal',
-              animation: 'slide_from_right',
-            }}
-          >
-            <Stack.Screen name="index" />
-            <Stack.Screen name="(auth)" />
-            <Stack.Screen name="(patient)" />
-            <Stack.Screen name="privacy" options={{ headerShown: true, title: t('privacy.title') }} />
-            <Stack.Screen name="credits" options={{ headerShown: true, title: t('credits.title') }} />
-            <Stack.Screen name="branch-picker" options={{ headerShown: false, title: t('branch.title') }} />
-            <Stack.Screen name="search" options={{ headerShown: false, title: t('search.title'), animation: 'fade' }} />
-            <Stack.Screen name="change-password" options={{ headerShown: true, title: t('password.changeTitle') }} />
-            <Stack.Screen name="_gallery" options={{ headerShown: true, title: 'Component gallery' }} />
-          </Stack>
-        </ToastProvider>
-        <AssistantLauncher splashVisible={splashVisible} />
+        <ScreenPrivacyGuard />
+        <AppLockGate paused={splashVisible}>
+          <ToastProvider>
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: colors.background },
+                headerTintColor: colors.primary,
+                headerTitleStyle: { fontFamily: fontFamily.headingSemi, color: colors.textStrong },
+                headerStyle: { backgroundColor: colors.surface },
+                headerShadowVisible: false,
+                headerBackButtonDisplayMode: 'minimal',
+                animation: 'slide_from_right',
+              }}
+            >
+              <Stack.Screen name="index" />
+              <Stack.Screen name="(auth)" />
+              <Stack.Screen name="(patient)" />
+              <Stack.Screen name="privacy" options={{ headerShown: true, title: t('privacy.title') }} />
+              <Stack.Screen name="credits" options={{ headerShown: true, title: t('credits.title') }} />
+              <Stack.Screen name="branch-picker" options={{ headerShown: false, title: t('branch.title') }} />
+              <Stack.Screen name="search" options={{ headerShown: false, title: t('search.title'), animation: 'fade' }} />
+              <Stack.Screen name="change-password" options={{ headerShown: true, title: t('password.changeTitle') }} />
+              <Stack.Screen name="_gallery" options={{ headerShown: true, title: 'Component gallery' }} />
+            </Stack>
+            <AppLockOffer paused={splashVisible} />
+          </ToastProvider>
+          <AssistantLauncher splashVisible={splashVisible} />
+        </AppLockGate>
         {splashVisible ? <AnimatedSplash onFirstFrame={hideNativeSplash} onFinish={onSplashFinish} /> : null}
       </View>
     </NavigationThemeProvider>

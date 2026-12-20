@@ -120,7 +120,7 @@
       "id": "S02",
       "phase": "Setup",
       "title": "Security base: private cache, app lock, screen privacy",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "S01"
       ],
@@ -134,50 +134,50 @@
           "id": "S02.1",
           "verify": "test",
           "text": "The saved query cache is encrypted with AES-GCM; patient names, numbers and diagnoses never appear as plain text in AsyncStorage",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/secure-cache.test.tsx::never stores patient names, numbers or diagnoses as plain text"
         },
         {
           "id": "S02.2",
           "verify": "test",
           "text": "The cache key lives only in SecureStore; a missing key or damaged cache gives an empty cache, not a crash",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/secure-cache.test.tsx::starts empty when the cache key is missing"
         },
         {
           "id": "S02.3",
           "verify": "test",
           "text": "The old plain cache key ayucare.queryCache.v1 is deleted on first start after the update",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/secure-cache.test.tsx::deletes the old plain cache ayucare.queryCache.v1 on the first start"
         },
         {
           "id": "S02.4",
           "verify": "test",
           "text": "Sign-out and branch switch delete the encrypted cache and cancel running requests",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/secure-cache.test.tsx::%s deletes the encrypted cache and its key"
         },
         {
           "id": "S02.5",
           "verify": "test",
           "text": "With app lock on, the app asks to unlock after more than 60 seconds in the background and hides content until then",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/app-lock.test.tsx::asks to unlock after more than 60 seconds in the background and hides content until then"
         },
         {
           "id": "S02.6",
           "verify": "test",
           "text": "App lock failure offers retry or sign out, and never shows data behind the lock",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/app-lock.test.tsx::offers retry or sign out, and shows no data"
         },
         {
           "id": "S02.7",
           "verify": "test",
           "text": "Health, bill and pass screens turn on screen-capture protection while open",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/screen-privacy.test.tsx::blocks screen capture and the app-switcher preview while $name is open"
         },
         {
           "id": "S02.8",
@@ -186,7 +186,8 @@
           "passes": false,
           "evidence": ""
         }
-      ]
+      ],
+      "completedAt": "2026-12-20T13:42:38.199Z"
     },
     {
       "id": "S03",

@@ -30,6 +30,14 @@ let memory: Stored & { branchId: string } = { tokens: null, user: null, branchId
 const active = (): Stored => (memory.branchId === selectedBranchId() ? memory : { tokens: null, user: null });
 const useSecureStore = Platform.OS !== 'web';
 
+/** Changes run one after the other, so deleting a session always comes after a write that started earlier. */
+let changes: Promise<unknown> = Promise.resolve();
+function inOrder(work: () => Promise<unknown>): Promise<void> {
+  const run = changes.then(work).then(() => undefined);
+  changes = run.catch(() => undefined);
+  return run;
+}
+
 async function write(key: string, value: string | null): Promise<void> {
   if (!useSecureStore) return;
   if (value === null) await SecureStore.deleteItemAsync(key);
@@ -65,11 +73,25 @@ export const tokenStore = {
     }
   },
 
+  /** Id of the account saved for the selected branch. Reads only: the copy in memory is not changed. */
+  async savedUserId(): Promise<string | null> {
+    const current = active().user;
+    if (current) return current.id;
+    try {
+      const parsed = SessionUserSchema.safeParse(JSON.parse((await read(sessionKeys(selectedBranchId()).user)) ?? 'null'));
+      return parsed.success ? parsed.data.id : null;
+    } catch {
+      return null;
+    }
+  },
+
   async save(tokens: AuthTokens, user: SessionUser): Promise<void> {
     const branchId = selectedBranchId();
     const k = sessionKeys(branchId);
     memory = { tokens, user, branchId };
-    await Promise.all([write(k.access, tokens.accessToken), write(k.refresh, tokens.refreshToken), write(k.user, JSON.stringify(user))]);
+    await inOrder(() =>
+      Promise.all([write(k.access, tokens.accessToken), write(k.refresh, tokens.refreshToken), write(k.user, JSON.stringify(user))]),
+    );
   },
 
   async saveTokens(tokens: AuthTokens): Promise<void> {
@@ -77,7 +99,7 @@ export const tokenStore = {
     if (memory.branchId !== branchId) return;
     const k = sessionKeys(branchId);
     memory = { ...memory, tokens };
-    await Promise.all([write(k.access, tokens.accessToken), write(k.refresh, tokens.refreshToken)]);
+    await inOrder(() => Promise.all([write(k.access, tokens.accessToken), write(k.refresh, tokens.refreshToken)]));
   },
 
   /** Clears the session of the selected branch (or of `branchId`). */
@@ -85,8 +107,13 @@ export const tokenStore = {
     if (memory.branchId === branchId || memory.branchId !== selectedBranchId()) {
       memory = { tokens: null, user: null, branchId: selectedBranchId() };
     }
+    await tokenStore.forgetSaved(branchId);
+  },
+
+  /** Deletes the saved session but keeps it in memory, so the server can still be told about the sign-out. */
+  async forgetSaved(branchId: string = selectedBranchId()): Promise<void> {
     const k = sessionKeys(branchId);
-    await Promise.all([write(k.access, null), write(k.refresh, null), write(k.user, null)]);
+    await inOrder(() => Promise.all([write(k.access, null), write(k.refresh, null), write(k.user, null)]));
   },
 
   getAccessToken(): string | null {

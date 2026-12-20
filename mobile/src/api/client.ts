@@ -35,6 +35,22 @@ type AuthHandlers = {
 let authHandlers: AuthHandlers | null = null;
 let refreshInFlight: Promise<string | null> | null = null;
 
+const running = new Set<AbortController>();
+/** Goes up at sign-out and branch switch; an answer that belongs to an older number is dropped. */
+let generation = 0;
+
+/** Stops every running request. Called at sign-out and branch switch, so no old answer reaches the next session. */
+export function cancelAllRequests(): void {
+  generation += 1;
+  refreshInFlight = null;
+  running.forEach((controller) => controller.abort());
+  running.clear();
+}
+
+function assertCurrent(startedIn: number): void {
+  if (startedIn !== generation) throw new ApiError(0, 'CANCELLED', 'Request cancelled');
+}
+
 export function configureAuthHandlers(handlers: AuthHandlers | null): void {
   authHandlers = handlers;
 }
@@ -43,13 +59,13 @@ export function configureAuthHandlers(handlers: AuthHandlers | null): void {
 function refreshOnce(): Promise<string | null> {
   if (!authHandlers) return Promise.resolve(null);
   if (!refreshInFlight) {
-    const handlers = authHandlers;
-    refreshInFlight = handlers
+    const refresh: Promise<string | null> = authHandlers
       .refresh()
       .catch(() => null)
       .finally(() => {
-        refreshInFlight = null;
+        if (refreshInFlight === refresh) refreshInFlight = null;
       });
+    refreshInFlight = refresh;
   }
   return refreshInFlight;
 }
@@ -119,15 +135,19 @@ async function toApiError(response: Response): Promise<ApiError> {
 }
 
 async function rawRequest(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const startedIn = generation;
   const controller = new AbortController();
+  running.add(controller);
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (error) {
+    assertCurrent(startedIn);
     if (controller.signal.aborted) throw new ApiError(0, 'TIMEOUT', 'Request timed out');
     throw new ApiError(0, 'NETWORK', error instanceof Error ? error.name : 'Network error');
   } finally {
     clearTimeout(timer);
+    running.delete(controller);
   }
 }
 
@@ -141,6 +161,7 @@ export async function apiFetch<S extends z.ZodType | undefined = undefined>(
 ): Promise<Result<S>> {
   const { method = 'GET', body, auth = true, query, schema, timeoutMs = REQUEST_TIMEOUT_MS, branch } = options;
   const url = buildUrl(path, query, resolveBaseUrl(currentEnv(branch)));
+  const startedIn = generation;
 
   const send = (token: string | null): Promise<Response> => {
     const headers: Record<string, string> = { Accept: 'application/json' };
@@ -151,9 +172,12 @@ export async function apiFetch<S extends z.ZodType | undefined = undefined>(
 
   let response = await send(auth ? tokenStore.getAccessToken() : null);
 
+  assertCurrent(startedIn);
   if (response.status === 401 && auth) {
     const newToken = await refreshOnce();
+    assertCurrent(startedIn);
     if (newToken) response = await send(newToken);
+    assertCurrent(startedIn);
     if (!newToken || response.status === 401) {
       authHandlers?.onSessionExpired();
       throw new ApiError(401, 'UNAUTHORIZED', 'Session expired');
@@ -170,6 +194,7 @@ export async function apiFetch<S extends z.ZodType | undefined = undefined>(
   } catch {
     throw new ApiError(response.status, 'INVALID_RESPONSE', 'Response was not valid JSON');
   }
+  assertCurrent(startedIn);
 
   if (schema) {
     const parsed = schema.safeParse(data);
