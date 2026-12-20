@@ -1,0 +1,104 @@
+{
+  "note": "Approved files. The guard hook and the gate read this. Only the owner changes it.",
+  "baselineTag": "baseline/v3-start",
+  "backendBaselineTag": "baseline/v3-backend",
+  "forbidden": [
+    "frontend/**"
+  ],
+  "frozen": [
+    "mobile/src/features/landing/**",
+    "mobile/src/features/search/**",
+    "mobile/src/features/directory/**",
+    "mobile/src/theme/**",
+    "mobile/src/components/*.tsx",
+    "mobile/src/components/brand/**",
+    "mobile/src/components/assistant/**",
+    "mobile/src/config/media.ts",
+    "mobile/src/config/credits.ts",
+    "mobile/assets/**",
+    "mobile/src/app/index.tsx",
+    "mobile/src/app/branch-picker.tsx",
+    "mobile/src/app/search.tsx",
+    "mobile/src/app/credits.tsx",
+    "mobile/src/app/_layout.tsx",
+    "mobile/src/app/(auth)/**"
+  ],
+  "existingTests": [
+    "mobile/__tests__/**"
+  ],
+  "backend": [
+    "backend/**",
+    "docker-compose.yml"
+  ],
+  "backendOwned": [
+    "backend/src/**",
+    "backend/test/*.ts",
+    "backend/prisma/migrations/2026110*/**",
+    "backend/prisma/migrations/20261210*/**",
+    "backend/scripts/*.ts",
+    "backend/Dockerfile",
+    "docker-compose.yml"
+  ],
+  "backendAllowedEdits": [
+    "backend/src/mobile/**",
+    "backend/src/generated/**",
+    "backend/src/app.module.ts",
+    "backend/src/appointments/appointments.module.ts",
+    "backend/src/common/http-exception.filter.ts",
+    "backend/scripts/seed-mobile-demo.ts"
+  ],
+  "harness": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "mobile/CLAUDE.md",
+    ".claude/**",
+    "tools/harness/**",
+    "docs/mobile/**"
+  ],
+  "locked": [
+    ".claude/hooks/**",
+    ".claude/settings.json",
+    "tools/harness/**",
+    "docs/mobile/v3/frozen.json",
+    "docs/mobile/v3/feature_list.json",
+    "docs/mobile/v3/state.json"
+  ],
+  "exceptions": {
+    "S01": [
+      "mobile/src/app/(auth)/sign-in.tsx",
+      "mobile/src/app/(auth)/_layout.tsx",
+      "mobile/src/app/index.tsx",
+      "mobile/src/app/_layout.tsx",
+      "mobile/src/features/landing/LandingScreen.tsx",
+      "mobile/__tests__/doctor/doctor.test.tsx",
+      "mobile/__tests__/api/mock.test.ts",
+      "mobile/__tests__/assistant/golden.test.ts",
+      "mobile/__tests__/assistant/store.test.tsx",
+      "mobile/__tests__/assistant/knowledge.test.ts",
+      "mobile/__tests__/branch/multi-branch.test.tsx",
+      "mobile/__tests__/patient/account.test.tsx",
+      "mobile/__tests__/signed-in/restyle.test.tsx",
+      "mobile/__tests__/helpers.ts"
+    ],
+    "S02": [
+      "mobile/src/app/_layout.tsx"
+    ],
+    "F05": [
+      "mobile/src/features/landing/sections.tsx",
+      "mobile/__tests__/landing/landing.test.tsx"
+    ],
+    "F11": [
+      "mobile/src/app/_layout.tsx",
+      "mobile/__tests__/signed-in/restyle.test.tsx"
+    ],
+    "F15": [
+      "mobile/__tests__/assistant/golden.test.ts"
+    ],
+    "F16": [
+      "mobile/src/app/_layout.tsx"
+    ],
+    "R03": [
+      "mobile/assets/images/**"
+    ]
+  }
+}

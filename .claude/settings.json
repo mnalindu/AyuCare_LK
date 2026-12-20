@@ -8,16 +8,25 @@
       "Bash(npm --prefix frontend test *)",
       "Bash(npm --prefix mobile run *)",
       "Bash(npm --prefix mobile test *)",
+      "Bash(npm --prefix backend run *)",
+      "Bash(npm --prefix backend test *)",
+      "Bash(node tools/harness/*)",
       "Bash(npx tsc *)",
       "Bash(npx vitest *)",
       "Bash(npx jest *)",
       "Bash(npx expo lint *)",
       "Bash(npx expo-doctor *)",
+      "Bash(npx expo install --check *)",
+      "Bash(npx prisma validate *)",
+      "Bash(npx prisma generate *)",
+      "Bash(npx prisma migrate status *)",
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
+      "Bash(git show *)",
       "Bash(git branch *)",
       "Bash(git add *)",
+      "Bash(git rm *)",
       "Bash(git commit *)",
       "Bash(ls *)"
     ],
@@ -34,6 +43,37 @@
       "Read(./backend/.env.local)",
       "Read(./mobile/.env)",
       "Read(./mobile/.env.local)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/session-start.mjs"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Read|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs"
+            ],
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }

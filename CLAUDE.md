@@ -1,14 +1,19 @@
-# AyuCare LK — project memory for Claude Code
+# AyuCare LK: project memory for Claude Code
 
 Clinic and dispensary management system (Sri Lanka). Monorepo:
 `frontend/` Next.js 15 (App Router), React 19, TypeScript strict, Tailwind 3, Vitest.
-`backend/` NestJS 11, Prisma 7, PostgreSQL (Sprint 01: auth + patients only).
+`backend/` NestJS 11, Prisma 7, PostgreSQL.
+`mobile/` Expo app for **patients only**.
+
+@AGENTS.md
+
+The rules above are for mobile v3 work. The section below is for work on the staff web app in `frontend/` only, and does not apply to `mobile/` or `backend/`.
+
+# Staff web app (`frontend/`)
 
 **Sprint 02 (frontend only):** Member 01 = Appointment Management UI, Member 02 = Intelligent Queue UI.
 Read `docs/sprint02/ARCHITECTURE.md` before any Sprint 02 work. Step specs live beside it.
 The Sprint 01 code is the style source of truth. Copy its patterns. Never redesign or reformat it.
-
-**Mobile app (`mobile/`, patients + doctors):** Expo (React Native + TypeScript), separate from the staff web app. Rules in `docs/mobile/ARCHITECTURE.md` and `mobile/CLAUDE.md`. Web rules below apply to `frontend/` only; mobile work follows the mobile docs and never edits `frontend/` or `backend/`.
 
 ## Commands (run inside `frontend/`)
 - `npm run typecheck` · `npm run lint` · `npm test` · `npm run build` · `npm run dev` (port 3000)

@@ -1,0 +1,2207 @@
+{
+ "note": "Change only with: node tools/harness/step.mjs. Never edit, remove or reword a check.",
+ "version": 1,
+ "steps": [
+  {
+   "id": "S00",
+   "phase": "Setup",
+   "title": "Baseline, safety tags and frozen-copy test",
+   "status": "todo",
+   "dependsOn": [],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/MASTER_PROMPT.md (First run)"
+   ],
+   "acceptance": [
+    {
+     "id": "S00.1",
+     "verify": "review",
+     "text": "The starting branch, commit, Node version, number of test files and number of passing tests are written in PROGRESS.md",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S00.2",
+     "verify": "review",
+     "text": "Tag baseline/v3-start points at the commit that contains the harness and the approved app",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S00.3",
+     "verify": "test",
+     "text": "A frozen-copy test fails if any existing landing, auth, branch or search text or hero message changes",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "S01",
+   "phase": "Setup",
+   "title": "Remove the doctor part from the app",
+   "status": "todo",
+   "dependsOn": [
+    "S00"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/DOCTOR_REMOVAL.md"
+   ],
+   "acceptance": [
+    {
+     "id": "S01.1",
+     "verify": "test",
+     "text": "Sign-in shows no Patient/Doctor switch and no demo doctor button, and a patient can still sign in",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.2",
+     "verify": "test",
+     "text": "A doctor or other staff account is refused with 'Use the AyuCare staff web portal.' and nothing is stored",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.3",
+     "verify": "test",
+     "text": "A stored doctor session from an older app version is cleared at start and the landing page opens",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.4",
+     "verify": "test",
+     "text": "No route under /doctor exists and APP_ROUTES matches the route files",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.5",
+     "verify": "test",
+     "text": "The assistant has only signedOut and patient audiences and never offers a doctor screen",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.6",
+     "verify": "test",
+     "text": "Live queue in demo mode still moves forward by itself after the doctor functions are removed",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.7",
+     "verify": "review",
+     "text": "Patients can still find doctors, open a doctor profile and book; no shared component was deleted",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.8",
+     "verify": "review",
+     "text": "Every deleted or edited test is listed in PROGRESS.md with the reason; no patient test was weakened",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S01.9",
+     "verify": "phone",
+     "text": "Landing and sign-in look the same as before apart from the removed doctor switch and button",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "phase": "Setup",
+   "title": "Security base: private cache, app lock, screen privacy",
+   "status": "todo",
+   "dependsOn": [
+    "S01"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/SECURITY.md",
+    "docs/mobile/v3/FEATURES.md (S02)"
+   ],
+   "acceptance": [
+    {
+     "id": "S02.1",
+     "verify": "test",
+     "text": "The saved query cache is encrypted with AES-GCM; patient names, numbers and diagnoses never appear as plain text in AsyncStorage",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S02.2",
+     "verify": "test",
+     "text": "The cache key lives only in SecureStore; a missing key or damaged cache gives an empty cache, not a crash",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S02.3",
+     "verify": "test",
+     "text": "The old plain cache key ayucare.queryCache.v1 is deleted on first start after the update",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S02.4",
+     "verify": "test",
+     "text": "Sign-out and branch switch delete the encrypted cache and cancel running requests",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S02.5",
+     "verify": "test",
+     "text": "With app lock on, the app asks to unlock after more than 60 seconds in the background and hides content until then",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S02.6",
+     "verify": "test",
+     "text": "App lock failure offers retry or sign out, and never shows data behind the lock",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S02.7",
+     "verify": "test",
+     "text": "Health, bill and pass screens turn on screen-capture protection while open",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S02.8",
+     "verify": "phone",
+     "text": "Fingerprint or device PIN unlock works on a real phone and the app-switcher preview hides health data",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "phase": "Setup",
+   "title": "Shared base for new features: contracts, mock data, Health tab, flags",
+   "status": "todo",
+   "dependsOn": [
+    "S02"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (S03)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "S03.1",
+     "verify": "test",
+     "text": "Every new response type has a zod schema, a synthetic fixture that parses, and an exported JSON Schema file",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S03.2",
+     "verify": "test",
+     "text": "Mock data for all new areas is seeded per branch, is deterministic for a fixed date and uses no real names of patients",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S03.3",
+     "verify": "test",
+     "text": "A branch feature flag that is off hides the tile, the route and the assistant answer for that feature",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S03.4",
+     "verify": "test",
+     "text": "The Health tab shows its sections and each opens the right screen; the four old tabs keep their names and routes",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S03.5",
+     "verify": "test",
+     "text": "Every new query key starts with ['patient', branchId] so sign-out and branch switch clear it",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S03.6",
+     "verify": "review",
+     "text": "New shared components are in mobile/src/components/v3 and use theme tokens only",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "S03.7",
+     "verify": "phone",
+     "text": "Five tabs fit on a small phone with large text",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F01",
+   "phase": "Features",
+   "title": "Hospital page after sign-in",
+   "status": "todo",
+   "dependsOn": [
+    "S03"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F01)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F01.1",
+     "verify": "test",
+     "text": "Shows the selected branch's services, departments, opening hours and contacts from the API, and leaves out fields the hospital did not give",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F01.2",
+     "verify": "test",
+     "text": "Links open doctors, pharmacy, labs, bills and booking for the same branch",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F01.3",
+     "verify": "test",
+     "text": "Call, email and directions buttons appear only when the data exists and use the branch's own details",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F01.4",
+     "verify": "test",
+     "text": "Switch hospital uses the existing branch picker and the existing confirm and sign-out behaviour",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F01.5",
+     "verify": "test",
+     "text": "Skeleton, empty, error with Retry, pull to refresh and offline states work",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F01.6",
+     "verify": "phone",
+     "text": "Directions and call open the right phone apps",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F02",
+   "phase": "Features",
+   "title": "Doctor page with today's waiting time",
+   "status": "todo",
+   "dependsOn": [
+    "F01"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F02)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F02.1",
+     "verify": "test",
+     "text": "Shows name, specialty, working days, fee and free days; missing fields are left out",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F02.2",
+     "verify": "test",
+     "text": "Shows now-serving number, waiting count and an estimate labelled as an estimate",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F02.3",
+     "verify": "test",
+     "text": "Shows 'Not working today' or 'Session not started' instead of a zero wait when that is the case",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F02.4",
+     "verify": "test",
+     "text": "Refreshes every 15 seconds only while the screen is open and in front",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F02.5",
+     "verify": "test",
+     "text": "Never shows any patient name or number other than the now-serving queue number",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F02.6",
+     "verify": "test",
+     "text": "Book opens the existing booking flow with this doctor chosen",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F02.7",
+     "verify": "test",
+     "text": "Favourite doctors are saved per branch and per account and cleared on sign-out",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F03",
+   "phase": "Features",
+   "title": "Booking extras: rebook, calendar, reminders",
+   "status": "todo",
+   "dependsOn": [
+    "F02"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F03)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F03.1",
+     "verify": "test",
+     "text": "Book again from a past visit starts booking with the same doctor and no old date or time",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F03.2",
+     "verify": "test",
+     "text": "The existing booking steps and their tests are unchanged and green",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F03.3",
+     "verify": "test",
+     "text": "A confirmed booking sets reminders 24 hours and 2 hours before; cancel removes them and reschedule moves them",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F03.4",
+     "verify": "test",
+     "text": "No reminder is set for a time that has already passed",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F03.5",
+     "verify": "test",
+     "text": "Add to calendar is optional, asks permission only when tapped, and puts no reason or health detail in the event",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F03.6",
+     "verify": "phone",
+     "text": "A reminder arrives on a real phone",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F04",
+   "phase": "Features",
+   "title": "Visit pass (QR) and check-in status",
+   "status": "todo",
+   "dependsOn": [
+    "F03"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F04)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F04.1",
+     "verify": "test",
+     "text": "The pass appears only on the visit day for a scheduled appointment",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F04.2",
+     "verify": "test",
+     "text": "The QR holds only the short-lived server token, never a name, patient number or date of birth",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F04.3",
+     "verify": "test",
+     "text": "The pass renews before it expires and shows an expired state when offline too long",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F04.4",
+     "verify": "test",
+     "text": "A short code is shown as text for desks without a scanner",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F04.5",
+     "verify": "test",
+     "text": "After the desk checks the patient in, the pass is replaced by the live queue card",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F04.6",
+     "verify": "phone",
+     "text": "Reception can scan the QR from the phone screen",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F05",
+   "phase": "Features",
+   "title": "Medical records: visits, conditions, allergies",
+   "status": "todo",
+   "dependsOn": [
+    "F04"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F05)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F05.1",
+     "verify": "test",
+     "text": "Visits are listed newest first, in pages, with doctor, date and diagnosis when released",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.2",
+     "verify": "test",
+     "text": "A visit that the doctor has not signed shows 'Summary not ready' and no clinical text",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.3",
+     "verify": "test",
+     "text": "Visit detail shows complaints, findings, diagnosis, vital signs, prescriptions and labs linked to that visit",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.4",
+     "verify": "test",
+     "text": "Internal doctor notes are never requested, typed in the contract or shown",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.5",
+     "verify": "test",
+     "text": "Vital signs show units and never a judgement such as normal or high unless the server sends a flag",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.6",
+     "verify": "test",
+     "text": "Allergies show first on the records screen; 'No allergies recorded' is not shown as 'No allergies'",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.7",
+     "verify": "test",
+     "text": "The patient can ask for a correction, which creates a request and never edits the record",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.8",
+     "verify": "test",
+     "text": "The landing card for health records no longer says Coming soon and nothing else on landing changed",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F05.9",
+     "verify": "test",
+     "text": "Assistant help for health records describes the new screens",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F06",
+   "phase": "Features",
+   "title": "Prescriptions",
+   "status": "todo",
+   "dependsOn": [
+    "F05"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F06)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F06.1",
+     "verify": "test",
+     "text": "Only issued prescriptions appear; drafts are never shown",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F06.2",
+     "verify": "test",
+     "text": "Each medicine shows name, strength, dose, route, frequency, days and instructions exactly as issued",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F06.3",
+     "verify": "test",
+     "text": "Print or share makes a PDF with hospital, doctor, date, prescription number and all items",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F06.4",
+     "verify": "test",
+     "text": "User text in the PDF is HTML-escaped",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F06.5",
+     "verify": "test",
+     "text": "Buttons lead to 'Send to pharmacy' and 'Set reminders' with this prescription chosen",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F06.6",
+     "verify": "test",
+     "text": "Offline shows the last saved prescriptions read-only with the offline banner",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F07",
+   "phase": "Features",
+   "title": "Hospital pharmacy orders",
+   "status": "todo",
+   "dependsOn": [
+    "F06"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F07)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F07.1",
+     "verify": "test",
+     "text": "An issued prescription can be sent to the branch pharmacy once; a double tap creates one order",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F07.2",
+     "verify": "test",
+     "text": "Order status moves Submitted, Accepted, Ready, Collected and shows Rejected or Cancelled with the reason",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F07.3",
+     "verify": "test",
+     "text": "Items the pharmacy cannot supply are shown as not available and are not charged",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F07.4",
+     "verify": "test",
+     "text": "Price shows 'Price confirmed by pharmacy' until the server sends the price; the app never works out a price",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F07.5",
+     "verify": "test",
+     "text": "The order can be cancelled only while the server allows it",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F07.6",
+     "verify": "test",
+     "text": "A refill request is sent as a request and the pharmacist decides",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F07.7",
+     "verify": "test",
+     "text": "A prescription from one branch can never be sent to another branch",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F07.8",
+     "verify": "phone",
+     "text": "Order status changes on the phone after the pharmacist updates it",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F08",
+   "phase": "Features",
+   "title": "Medicine reminders",
+   "status": "todo",
+   "dependsOn": [
+    "F07"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F08)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F08.1",
+     "verify": "test",
+     "text": "Reminders are suggested from a prescription, and the patient must confirm the times before any is set",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F08.2",
+     "verify": "test",
+     "text": "A frequency the app cannot read for certain gives no suggested times and asks the patient to choose",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F08.3",
+     "verify": "test",
+     "text": "Reminders stop after the last day on the prescription",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F08.4",
+     "verify": "test",
+     "text": "The patient can mark Taken or Skipped and see the last 7 days",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F08.5",
+     "verify": "test",
+     "text": "Notification text says 'Time for your medicine' without the medicine name unless the patient turns names on",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F08.6",
+     "verify": "test",
+     "text": "Reminders are removed on sign-out and kept separate per branch and profile",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F08.7",
+     "verify": "test",
+     "text": "The app never advises a missed or double dose and points to the doctor or pharmacist",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F08.8",
+     "verify": "phone",
+     "text": "Reminders arrive on time with the app closed",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F09",
+   "phase": "Features",
+   "title": "Lab reports",
+   "status": "todo",
+   "dependsOn": [
+    "F08"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F09)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F09.1",
+     "verify": "test",
+     "text": "Only released reports show results; others show 'In progress' without values",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F09.2",
+     "verify": "test",
+     "text": "Each result shows value, unit, reference range and the flag sent by the server; the app never works out a flag",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F09.3",
+     "verify": "test",
+     "text": "The trend chart uses only results with the same test and unit, and has a text alternative",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F09.4",
+     "verify": "test",
+     "text": "A standard line says to discuss results with the doctor; the app gives no interpretation",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F09.5",
+     "verify": "test",
+     "text": "Print or share makes a PDF of the report",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F09.6",
+     "verify": "test",
+     "text": "Assistant help for lab reports describes the new screen",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F10",
+   "phase": "Features",
+   "title": "Bills: automatic bill, print and history",
+   "status": "todo",
+   "dependsOn": [
+    "F09"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F10)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F10.1",
+     "verify": "test",
+     "text": "A bill appears without any patient action after a completed visit and after a pharmacy order is ready",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F10.2",
+     "verify": "test",
+     "text": "Line items, discount, total, paid and balance are shown exactly as the server sends them, in LKR with two decimals",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F10.3",
+     "verify": "test",
+     "text": "Money is handled as whole cents; no floating point sums in the app",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F10.4",
+     "verify": "test",
+     "text": "Print opens the phone print screen, and Share makes a PDF with bill number, date, hospital, patient, items, payments and balance",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F10.5",
+     "verify": "test",
+     "text": "The PDF of an unpaid bill says Unpaid and is not titled Receipt; a paid one is titled Receipt",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F10.6",
+     "verify": "test",
+     "text": "A voided bill is marked Void and has no pay or print-receipt button",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F10.7",
+     "verify": "test",
+     "text": "Pay at the counter is shown while online payment is off; no card field exists anywhere in the app",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F10.8",
+     "verify": "phone",
+     "text": "A bill prints or saves as PDF from a real phone",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F11",
+   "phase": "Features",
+   "title": "Notification centre and push",
+   "status": "todo",
+   "dependsOn": [
+    "F10"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F11)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F11.1",
+     "verify": "test",
+     "text": "The list shows unread first, opens the right screen and marks the item read",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.2",
+     "verify": "test",
+     "text": "The bell badge count matches the server and clears after Mark all read",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.3",
+     "verify": "test",
+     "text": "Push permission is asked only after an explanation and only when the patient turns it on",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.4",
+     "verify": "test",
+     "text": "The push token is registered for the active branch and removed on sign-out and branch switch",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.5",
+     "verify": "test",
+     "text": "Text shown on the lock screen never contains a diagnosis, medicine, test name or amount",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.6",
+     "verify": "test",
+     "text": "A tap on a notification for another branch or a signed-out user opens a safe screen, not someone else's data",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.7",
+     "verify": "test",
+     "text": "In Expo Go without push support the screen explains it and the in-app list still works",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.8",
+     "verify": "test",
+     "text": "The Notifications row in Profile is now a working setting and the assistant help matches",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F11.9",
+     "verify": "phone",
+     "text": "Push arrives in the development build",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F12",
+   "phase": "Features",
+   "title": "Family profiles",
+   "status": "todo",
+   "dependsOn": [
+    "F11"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F12)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F12.1",
+     "verify": "test",
+     "text": "A request to link a family member stays Pending until hospital staff approve it",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F12.2",
+     "verify": "test",
+     "text": "Only approved profiles can be chosen, and the active profile is always visible on every health screen",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F12.3",
+     "verify": "test",
+     "text": "Changing profile cancels running requests and clears the earlier person's cached data before the new data shows",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F12.4",
+     "verify": "test",
+     "text": "Bookings, records, bills and reminders use the active profile",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F12.5",
+     "verify": "test",
+     "text": "An expired or removed link returns to the patient's own profile with a message",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F12.6",
+     "verify": "test",
+     "text": "The linked adult can be removed at any time by the account owner",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F12.7",
+     "verify": "test",
+     "text": "The assistant still refuses questions about other people and points to the profile switcher",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F13",
+   "phase": "Features",
+   "title": "Health tracker",
+   "status": "todo",
+   "dependsOn": [
+    "F12"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F13)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F13.1",
+     "verify": "test",
+     "text": "Blood pressure, blood sugar, weight, temperature and pulse can be added with unit and time",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F13.2",
+     "verify": "test",
+     "text": "Values that cannot be real are refused with a clear message",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F13.3",
+     "verify": "test",
+     "text": "Entries are marked 'Added by you' and are never mixed into hospital records",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F13.4",
+     "verify": "test",
+     "text": "The chart has a text alternative and shows units",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F13.5",
+     "verify": "test",
+     "text": "The app shows no diagnosis, target or judgement about a reading",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F13.6",
+     "verify": "test",
+     "text": "Entries can be edited and deleted by the patient",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F14",
+   "phase": "Features",
+   "title": "Privacy and security centre",
+   "status": "todo",
+   "dependsOn": [
+    "F13"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F14)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F14.1",
+     "verify": "test",
+     "text": "The consent screen shows the version, is accepted before health data is first opened, and can be withdrawn",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F14.2",
+     "verify": "test",
+     "text": "Signed-in devices are listed and can be signed out one by one or all together",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F14.3",
+     "verify": "test",
+     "text": "'Who viewed my record' lists role, action and time from the server",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F14.4",
+     "verify": "test",
+     "text": "A request for a copy of data or to close the account asks for the password again and shows its status",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F14.5",
+     "verify": "test",
+     "text": "App lock, screen privacy and medicine names in notifications can be changed here",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F14.6",
+     "verify": "review",
+     "text": "The privacy text has a clear placeholder until the hospital supplies the final text; no compliance claim appears anywhere",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F15",
+   "phase": "Features",
+   "title": "Ayu assistant knows the new features",
+   "status": "todo",
+   "dependsOn": [
+    "F14"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F15)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F15.1",
+     "verify": "test",
+     "text": "Safety checks still run first, and every existing emergency, medical and privacy test passes unchanged",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F15.2",
+     "verify": "test",
+     "text": "Live answers work for next reminder, latest bill, pharmacy order status, latest lab report status, prescriptions and hospital hours",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F15.3",
+     "verify": "test",
+     "text": "Live answers use the same data as the screens and only the active profile's data",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F15.4",
+     "verify": "test",
+     "text": "The assistant never reads out lab values, diagnoses or dose advice; it opens the screen instead",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F15.5",
+     "verify": "test",
+     "text": "English, Singlish and common typing mistakes are covered by at least 5 questions for each new topic",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F15.6",
+     "verify": "test",
+     "text": "Every action button opens a real route and never changes data by itself",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F15.7",
+     "verify": "test",
+     "text": "The chat launcher, panel and name settings look and behave as before",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F16",
+   "phase": "Features",
+   "title": "Sinhala and Tamil",
+   "status": "todo",
+   "dependsOn": [
+    "F15"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F16)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F16.1",
+     "verify": "test",
+     "text": "Every English key exists in Sinhala and Tamil with the same placeholders",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F16.2",
+     "verify": "test",
+     "text": "English stays the default, and the choice in Profile is kept after restart",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F16.3",
+     "verify": "test",
+     "text": "Medicine instructions from the doctor are shown as written and never machine-translated",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F16.4",
+     "verify": "test",
+     "text": "A key marked as not reviewed shows English in a release build",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F16.5",
+     "verify": "test",
+     "text": "Sinhala and Tamil text is not cut off at 360 dp and large font on the main screens",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F16.6",
+     "verify": "phone",
+     "text": "A native reader has checked the Sinhala and the Tamil text",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "F17",
+   "phase": "Features",
+   "title": "Help, emergency and visit feedback",
+   "status": "todo",
+   "dependsOn": [
+    "F16"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/FEATURES.md (F17)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "F17.1",
+     "verify": "test",
+     "text": "The emergency button opens the dialler with 1990 and never calls by itself",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F17.2",
+     "verify": "test",
+     "text": "Help shows the branch's own contacts and the common questions",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F17.3",
+     "verify": "test",
+     "text": "Feedback can be given once for a completed visit and can be skipped",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F17.4",
+     "verify": "test",
+     "text": "Feedback text warns not to write urgent medical problems",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "F17.5",
+     "verify": "test",
+     "text": "Emergency and help screens work offline",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B00",
+   "phase": "Backend",
+   "title": "Bring in the Sprint 02 backend and make the mobile module",
+   "status": "todo",
+   "dependsOn": [
+    "S03"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B00)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B00.1",
+     "verify": "review",
+     "text": "origin/devops/web-cd is merged into the v3 branch with a merge commit, and the tag baseline/v3-backend marks it",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B00.2",
+     "verify": "test",
+     "text": "All earlier backend tests pass before any new code",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B00.3",
+     "verify": "test",
+     "text": "Error replies now include a machine code when one is given; replies without a code look exactly as before",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B00.4",
+     "verify": "test",
+     "text": "Every route under /me refuses a missing token, a staff token and an expired token",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B00.5",
+     "verify": "test",
+     "text": "A patient token is refused on every staff route",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B00.6",
+     "verify": "review",
+     "text": "The list of changed team-owned files in PROGRESS.md matches frozen.json and is ready to show the backend owner",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B01",
+   "phase": "Backend",
+   "title": "Patient accounts and sign-in",
+   "status": "todo",
+   "dependsOn": [
+    "B00"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B01)",
+    "docs/mobile/v3/SECURITY.md",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B01.1",
+     "verify": "test",
+     "text": "Claim works only when patient number, date of birth and phone all match, and the failure message never says which was wrong",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B01.2",
+     "verify": "test",
+     "text": "Claim, login, refresh and reset are rate limited and the account locks after repeated failures",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B01.3",
+     "verify": "test",
+     "text": "Login returns a 15-minute access token and a rotating refresh token; only the hash of the refresh token is stored",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B01.4",
+     "verify": "test",
+     "text": "Using an old refresh token again ends that whole device session",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B01.5",
+     "verify": "test",
+     "text": "Change password checks the old password and signs out other devices",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B01.6",
+     "verify": "test",
+     "text": "Reset tokens work once, expire in 30 minutes, and the reply is the same for known and unknown emails",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B01.7",
+     "verify": "test",
+     "text": "Logout revokes the session on the server",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B01.8",
+     "verify": "test",
+     "text": "No password, token, phone or email is written to the log",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B02",
+   "phase": "Backend",
+   "title": "Doctors, slots, booking and live queue for patients",
+   "status": "todo",
+   "dependsOn": [
+    "B01"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B02)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B02.1",
+     "verify": "test",
+     "text": "Public doctor lists show only id, name, specialty, days, room and fee of doctors marked public",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B02.2",
+     "verify": "test",
+     "text": "Slots show taken and free times, agree with the staff availability endpoint, and never say who booked",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B02.3",
+     "verify": "test",
+     "text": "Two patients booking the same slot together gives one success and one 409 SLOT_TAKEN",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B02.4",
+     "verify": "test",
+     "text": "A patient can list, cancel and reschedule only their own appointments; another id gives 404",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B02.5",
+     "verify": "test",
+     "text": "Staff see a booking made on the phone in the existing GET /appointments, and the patient sees one made by reception",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B02.6",
+     "verify": "test",
+     "text": "My queue matches the staff queue number, people ahead and estimate at every status",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B02.7",
+     "verify": "test",
+     "text": "Doctor today gives the now-serving number and waiting count without patient data",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B02.8",
+     "verify": "test",
+     "text": "The visit pass is signed, expires in 5 minutes, works once for check-in, and works only on its own branch",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B03",
+   "phase": "Backend",
+   "title": "Records, prescriptions and labs",
+   "status": "todo",
+   "dependsOn": [
+    "B02"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B03)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B03.1",
+     "verify": "test",
+     "text": "Visits return clinical fields only when the encounter is signed",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B03.2",
+     "verify": "test",
+     "text": "Internal notes never appear in any patient reply",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B03.3",
+     "verify": "test",
+     "text": "Only issued prescriptions are returned",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B03.4",
+     "verify": "test",
+     "text": "Lab values are returned only after release, and only staff with the right role can enter or release them",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B03.5",
+     "verify": "test",
+     "text": "Patient A gets 404 for every record id of patient B",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B03.6",
+     "verify": "test",
+     "text": "Each read of a record writes one access log row without clinical text",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B04",
+   "phase": "Backend",
+   "title": "Pharmacy catalogue and orders",
+   "status": "todo",
+   "dependsOn": [
+    "B03"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B04)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B04.1",
+     "verify": "test",
+     "text": "An order is created only from the patient's own issued prescription, and a repeated request with the same key returns the same order",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B04.2",
+     "verify": "test",
+     "text": "Only the allowed status changes work, and only for a pharmacist",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B04.3",
+     "verify": "test",
+     "text": "Prices and quantities come from the server; a price sent by the app is ignored or refused",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B04.4",
+     "verify": "test",
+     "text": "Stock goes down once when the order becomes Ready and never below zero under parallel requests",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B04.5",
+     "verify": "test",
+     "text": "Cancelling after Ready is refused for the patient",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B05",
+   "phase": "Backend",
+   "title": "Automatic bills and payments",
+   "status": "todo",
+   "dependsOn": [
+    "B04"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B05)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B05.1",
+     "verify": "test",
+     "text": "A completed appointment gets exactly one bill, even when the job runs twice or in parallel",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B05.2",
+     "verify": "test",
+     "text": "A ready pharmacy order gets exactly one bill with the same lines and prices",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B05.3",
+     "verify": "test",
+     "text": "A doctor without a fee set gives no bill and a clear note for staff; no price is made up",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B05.4",
+     "verify": "test",
+     "text": "Totals are added in whole cents and always equal the sum of lines minus discount",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B05.5",
+     "verify": "test",
+     "text": "Payments cannot be more than the balance; status changes to part paid and paid correctly",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B05.6",
+     "verify": "test",
+     "text": "Only a cashier or admin can record payment, discount or void, and each change is logged",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B05.7",
+     "verify": "test",
+     "text": "Bill numbers have no duplicates",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B06",
+   "phase": "Backend",
+   "title": "Notifications and devices",
+   "status": "todo",
+   "dependsOn": [
+    "B05"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B06)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B06.1",
+     "verify": "test",
+     "text": "Each event makes one notification even if the job repeats",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B06.2",
+     "verify": "test",
+     "text": "Events covered: booking, reschedule, cancel, two patients ahead, called, order ready or rejected, lab released, bill issued",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B06.3",
+     "verify": "test",
+     "text": "Push text is generic and holds no health detail or amount",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B06.4",
+     "verify": "test",
+     "text": "Push goes only to devices with an active session; unusable tokens are removed",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B06.5",
+     "verify": "test",
+     "text": "A push service failure never breaks the booking, queue or billing action",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B07",
+   "phase": "Backend",
+   "title": "Family, privacy centre, tracker and feedback",
+   "status": "todo",
+   "dependsOn": [
+    "B06"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B07)",
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "B07.1",
+     "verify": "test",
+     "text": "A family link works only after staff approval and only while it is active",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B07.2",
+     "verify": "test",
+     "text": "A child link ends on the 18th birthday",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B07.3",
+     "verify": "test",
+     "text": "The profile header is checked on every /me request; an unlinked profile gives 403 PROFILE_NOT_LINKED",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B07.4",
+     "verify": "test",
+     "text": "Password, devices, consent and account requests always use the account owner, not the chosen profile",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B07.5",
+     "verify": "test",
+     "text": "The access log shows role, action and time, and not the staff member's email",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B07.6",
+     "verify": "test",
+     "text": "A request to close the account blocks sign-in after approval and keeps clinical records for the hospital",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B07.7",
+     "verify": "test",
+     "text": "Feedback is accepted once and only for the patient's own completed visit",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "B08",
+   "phase": "Backend",
+   "title": "Demo data, API docs and notes for the web team",
+   "status": "todo",
+   "dependsOn": [
+    "B07"
+   ],
+   "gate": "backend",
+   "read": [
+    "docs/mobile/v3/BACKEND_PLAN.md (B08)"
+   ],
+   "acceptance": [
+    {
+     "id": "B08.1",
+     "verify": "test",
+     "text": "The demo seed runs twice without duplicates and refuses to run in production",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B08.2",
+     "verify": "review",
+     "text": "Swagger shows every new endpoint with role, request, reply and error codes",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B08.3",
+     "verify": "review",
+     "text": "WEB_TEAM_HANDOVER.md lists the staff screens the web team must build, with the endpoint and role for each",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "B08.4",
+     "verify": "review",
+     "text": "A Postman collection for the mobile endpoints runs in order on the demo data",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "I01",
+   "phase": "Connect",
+   "title": "Connect sign-in and account",
+   "status": "todo",
+   "dependsOn": [
+    "F17",
+    "B08"
+   ],
+   "gate": "all",
+   "read": [
+    "docs/mobile/v3/API_CONTRACT.md",
+    ".claude/commands/v3.md"
+   ],
+   "acceptance": [
+    {
+     "id": "I01.1",
+     "verify": "test",
+     "text": "Contract tests check real backend replies against the JSON Schemas made by the app",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I01.2",
+     "verify": "test",
+     "text": "The app uses /auth/patient/* for sign-in, me, refresh, logout, claim and password",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I01.3",
+     "verify": "test",
+     "text": "The app signs out cleanly when the refresh token is refused, and does not loop",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I01.4",
+     "verify": "test",
+     "text": "Password reset works from the emailed link to a new password",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I01.5",
+     "verify": "phone",
+     "text": "Create account, sign in, sign out and sign in again work on a real phone with the real backend",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "I02",
+   "phase": "Connect",
+   "title": "Connect hospital, doctors, booking and queue",
+   "status": "todo",
+   "dependsOn": [
+    "I01"
+   ],
+   "gate": "all",
+   "read": [
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "I02.1",
+     "verify": "test",
+     "text": "Backend statuses map to the app's statuses in one place, and an unknown status shows a safe text, not a crash",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I02.2",
+     "verify": "test",
+     "text": "SLOT_TAKEN, DUPLICATE_BOOKING and NOT_CANCELLABLE show the right message",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I02.3",
+     "verify": "phone",
+     "text": "A booking made at reception shows on the phone after a refresh, and a phone booking shows on the web",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I02.4",
+     "verify": "phone",
+     "text": "Calling the next patient on the staff side changes the phone queue within about 10 seconds",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "I03",
+   "phase": "Connect",
+   "title": "Connect records, prescriptions, labs, pharmacy and bills",
+   "status": "todo",
+   "dependsOn": [
+    "I02"
+   ],
+   "gate": "all",
+   "read": [
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "I03.1",
+     "verify": "test",
+     "text": "All five areas pass contract tests against the real backend",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I03.2",
+     "verify": "test",
+     "text": "The full path works in one test: visit, sign, prescription, order, ready, two bills, payment",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I03.3",
+     "verify": "phone",
+     "text": "The same path works on a real phone using staff actions on the backend",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "I04",
+   "phase": "Connect",
+   "title": "Connect notifications, family, privacy and tracker",
+   "status": "todo",
+   "dependsOn": [
+    "I03"
+   ],
+   "gate": "all",
+   "read": [
+    "docs/mobile/v3/API_CONTRACT.md"
+   ],
+   "acceptance": [
+    {
+     "id": "I04.1",
+     "verify": "test",
+     "text": "All areas pass contract tests against the real backend",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I04.2",
+     "verify": "test",
+     "text": "Changing profile never shows the earlier person's data, even when an old reply arrives late",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "I04.3",
+     "verify": "phone",
+     "text": "Push for 'You are being called' arrives on a real phone",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "R01",
+   "phase": "Release",
+   "title": "Security review",
+   "status": "todo",
+   "dependsOn": [
+    "I04"
+   ],
+   "gate": "all",
+   "read": [
+    "docs/mobile/v3/SECURITY.md"
+   ],
+   "acceptance": [
+    {
+     "id": "R01.1",
+     "verify": "review",
+     "text": "Every line of the SECURITY.md checklist is marked pass, fixed or accepted by the owner, with proof",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R01.2",
+     "verify": "test",
+     "text": "One test goes through every /me route with another patient's id and gets no data",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R01.3",
+     "verify": "review",
+     "text": "npm audit for mobile and backend has no open high or critical problem, or the owner accepted it in writing",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R01.4",
+     "verify": "review",
+     "text": "A separate review agent found no open high-risk problem",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "R02",
+   "phase": "Release",
+   "title": "Speed, accessibility and full test",
+   "status": "todo",
+   "dependsOn": [
+    "R01"
+   ],
+   "gate": "all",
+   "read": [
+    "docs/mobile/v3/PHONE_TEST.md"
+   ],
+   "acceptance": [
+    {
+     "id": "R02.1",
+     "verify": "test",
+     "text": "Every new screen has labels, roles and 48 dp targets",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R02.2",
+     "verify": "test",
+     "text": "Every new screen renders in light and dark theme and at font scale 1.3",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R02.3",
+     "verify": "review",
+     "text": "Lists over 20 rows use a virtualised list",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R02.4",
+     "verify": "phone",
+     "text": "PHONE_TEST.md is complete on one Android phone and, if available, one iPhone",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "R03",
+   "phase": "Release",
+   "title": "Installable build",
+   "status": "todo",
+   "dependsOn": [
+    "R02"
+   ],
+   "gate": "mobile",
+   "read": [
+    "docs/mobile/v3/MASTER_PROMPT.md (Release)"
+   ],
+   "acceptance": [
+    {
+     "id": "R03.1",
+     "verify": "test",
+     "text": "A release build refuses mock mode, plain http and an empty hospital directory URL",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R03.2",
+     "verify": "review",
+     "text": "eas.json has development, preview and production profiles and no secret values",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R03.3",
+     "verify": "review",
+     "text": "app.json lists only the permissions that a feature uses, each with a clear reason text",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R03.4",
+     "verify": "phone",
+     "text": "The preview APK installs and the main path works over HTTPS",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  },
+  {
+   "id": "R04",
+   "phase": "Release",
+   "title": "Final report and hand-over",
+   "status": "todo",
+   "dependsOn": [
+    "R03"
+   ],
+   "gate": "all",
+   "read": [
+    "docs/mobile/v3/PROGRESS.md"
+   ],
+   "acceptance": [
+    {
+     "id": "R04.1",
+     "verify": "review",
+     "text": "FINAL_REPORT.md lists what works on real data, what is still open and who must do it",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R04.2",
+     "verify": "review",
+     "text": "The old patient and doctor guides are updated or archived so no document describes the removed doctor app",
+     "passes": false,
+     "evidence": ""
+    },
+    {
+     "id": "R04.3",
+     "verify": "review",
+     "text": "All checks except phone checks are passed, and open phone checks are listed for the owner",
+     "passes": false,
+     "evidence": ""
+    }
+   ]
+  }
+ ]
+}
