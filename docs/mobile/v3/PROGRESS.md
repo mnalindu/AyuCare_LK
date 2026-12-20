@@ -37,7 +37,7 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 - App lock (off by default, offered once, Profile > Security) and screenshot protection for private pages.
 - Review and security audit: 1 HIGH, 3 MUST FIX and the smaller findings fixed with tests (saved session opened without unlock, hospital changed during sign-in, late chat save).
 - For R01: after a reinstall on iPhone the keychain can keep the old session; recent searches stay in plain storage after sign-out. `expo-doctor`: 5 older packages are behind the newest SDK 58 versions, not changed here.
-- Not checked on a phone: S02.8. Encryption in tests runs with Node, not with the phone's own library.
+- Phone check S02.8 confirmed by the owner on 20 December 2026. Encryption in tests runs with Node, not with the phone's own library.
 
 ### S01 Doctor part removed (20 December 2026)
 - Doctor screens, API, types, texts, demo users and assistant topics removed. Any role other than PATIENT is refused with the staff portal message and nothing is stored.

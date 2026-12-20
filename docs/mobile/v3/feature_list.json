@@ -183,8 +183,8 @@
           "id": "S02.8",
           "verify": "phone",
           "text": "Fingerprint or device PIN unlock works on a real phone and the app-switcher preview hides health data",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Owner confirmed in chat that app lock and the hidden app-switcher preview work on the phone, 2026-12-20"
         }
       ],
       "completedAt": "2026-12-20T13:42:38.199Z"
