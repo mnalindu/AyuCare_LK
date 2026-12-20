@@ -37,7 +37,7 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 - Approved text changes: hero message 6, and six doctor-only `auth.*` keys. `frozen-copy.json` updated only for these.
 - `book/date.tsx` used `doctor.schedule.free`; it has its own key `book.freeCount` now, same text.
 - A stored doctor session from an older version is cleared at start, with its assistant chat (it could hold patient names).
-- Open: phone check S01.9 (owner).
+- Phone check S01.9 confirmed by the owner on 20 December 2026.
 
 ### S00 Baseline (20 December 2026)
 - Guard hook tested: an edit to `LandingScreen.tsx` was blocked.

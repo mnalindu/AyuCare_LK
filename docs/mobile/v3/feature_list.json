@@ -110,8 +110,8 @@
           "id": "S01.9",
           "verify": "phone",
           "text": "Landing and sign-in look the same as before apart from the removed doctor switch and button",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Owner confirmed in chat that landing and sign-in are fine on the phone, 2026-12-20"
         }
       ],
       "completedAt": "2026-12-20T13:16:34.970Z"
