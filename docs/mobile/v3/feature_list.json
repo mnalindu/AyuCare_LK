@@ -249,8 +249,8 @@
           "id": "S03.7",
           "verify": "phone",
           "text": "Five tabs fit on a small phone with large text",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Owner confirmed on the phone, 21 December 2026"
         }
       ],
       "completedAt": "2026-12-20T18:13:07.817Z"

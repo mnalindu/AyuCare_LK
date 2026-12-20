@@ -38,7 +38,7 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 - New pages (visits, prescriptions, labs, reminders, tracker, pharmacy, bills) only say "Not ready yet" until their F step. Real adapters are tested against made-up replies, not a server.
 - Review: no MUST FIX, 8 smaller findings fixed with tests (offline, Retry on Home, sharing a PDF twice, idempotency keys, timestamps).
 - For F02: an old test forbids routes that start with `/doctor`, which clashes with the planned `/doctors/[id]`; ask the owner then.
-- Phone check S03.7 is open. The tab bar buttons now take their width from the name, and the active pill is 8 dp narrower.
+- Phone check S03.7 confirmed by the owner on 21 December 2026. The tab bar buttons now take their width from the name, and the active pill is 8 dp narrower.
 
 ### S02 Security base (20 December 2026)
 - Query cache and signed-in chat encrypted with AES-GCM; key only in SecureStore, new for each sign-in; old plain cache deleted. Sign-out and hospital change clear the phone first and cancel running requests.
