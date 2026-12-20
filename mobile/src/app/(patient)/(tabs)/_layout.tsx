@@ -12,6 +12,7 @@ export default function PatientTabs() {
         name="appointments"
         options={{ title: t('tab.appointments'), tabBarIcon: tabIcon('calendar', 'calendar-outline') }}
       />
+      <Tabs.Screen name="health" options={{ title: t('tab.health'), tabBarIcon: tabIcon('heart', 'heart-outline') }} />
       <Tabs.Screen name="queue" options={{ title: t('tab.queue'), tabBarIcon: tabIcon('people', 'people-outline') }} />
       <Tabs.Screen name="profile" options={{ title: t('tab.profile'), tabBarIcon: tabIcon('person-circle', 'person-circle-outline') }} />
     </Tabs>

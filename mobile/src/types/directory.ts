@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { CentsSchema } from './common';
+
 /** A hospital group, e.g. a chain with several branches. */
 export const HospitalChainSchema = z.object({
   id: z.string().min(1),
@@ -46,5 +48,7 @@ export const PublicDoctorSchema = z.object({
   specialty: z.string(),
   /** Weekdays the doctor usually sees patients (0 = Sunday ... 6 = Saturday), when the branch publishes them. */
   availableDays: z.array(z.number().int().min(0).max(6)).optional(),
+  room: z.string().nullable().optional(),
+  feeCents: CentsSchema.nullable().optional(),
 });
 export type PublicDoctor = z.infer<typeof PublicDoctorSchema>;

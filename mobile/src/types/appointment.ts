@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { IsoDateSchema, TimeSchema } from './common';
+import { IsoDateSchema, TimeSchema, TimestampSchema } from './common';
 
 /** Shared with the staff web app. UPPER_SNAKE like Prisma enums. */
 export const AppointmentStatusSchema = z.enum([
@@ -23,7 +23,7 @@ export const ACTIVE_APPOINTMENT_STATUSES: readonly AppointmentStatus[] = [
 
 export const StatusEventSchema = z.object({
   status: AppointmentStatusSchema,
-  at: z.string(),
+  at: TimestampSchema,
 });
 export type StatusEvent = z.infer<typeof StatusEventSchema>;
 
@@ -38,7 +38,7 @@ export const AppointmentSchema = z.object({
   canCancel: z.boolean(),
   canReschedule: z.boolean(),
   history: z.array(StatusEventSchema).optional(),
-  createdAt: z.string(),
+  createdAt: TimestampSchema,
 });
 export type Appointment = z.infer<typeof AppointmentSchema>;
 

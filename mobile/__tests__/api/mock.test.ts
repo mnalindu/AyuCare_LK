@@ -72,7 +72,20 @@ describe('mock patient scoping and booking', () => {
   });
 
   it('offers no doctor functions', () => {
-    expect(Object.keys(mockApi).sort()).toEqual(['auth', 'patient', 'public', 'queue']);
+    expect(Object.keys(mockApi).sort()).toEqual([
+      'auth',
+      'bills',
+      'family',
+      'hospital',
+      'notifications',
+      'patient',
+      'pharmacy',
+      'privacy',
+      'public',
+      'queue',
+      'records',
+      'tracker',
+    ]);
     expect(Object.keys(mockApi.queue)).toEqual(['getMyQueue']);
     expect(getDb().users.filter((u) => u.role === 'DOCTOR')).toEqual([]);
   });

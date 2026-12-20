@@ -18,6 +18,10 @@ export type ApiFetchOptions<S extends z.ZodType | undefined = undefined> = {
   /** Validates the response at the boundary. */
   schema?: S;
   timeoutMs?: number;
+  /** For `Idempotency-Key`: a repeated POST with the same key gives the first result again. */
+  idempotencyKey?: string;
+  /** For `X-Reauth`: proof that the password was entered again. */
+  reauthToken?: string;
   /** Call this branch's system instead of the selected one (public pages before a branch is saved). */
   branch?: Branch | null;
 };
@@ -159,7 +163,7 @@ export async function apiFetch<S extends z.ZodType | undefined = undefined>(
   path: string,
   options: ApiFetchOptions<S> = {},
 ): Promise<Result<S>> {
-  const { method = 'GET', body, auth = true, query, schema, timeoutMs = REQUEST_TIMEOUT_MS, branch } = options;
+  const { method = 'GET', body, auth = true, query, schema, timeoutMs = REQUEST_TIMEOUT_MS, branch, idempotencyKey, reauthToken } = options;
   const url = buildUrl(path, query, resolveBaseUrl(currentEnv(branch)));
   const startedIn = generation;
 
@@ -167,6 +171,8 @@ export async function apiFetch<S extends z.ZodType | undefined = undefined>(
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (auth && token) headers.Authorization = `Bearer ${token}`;
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+    if (reauthToken) headers['X-Reauth'] = reauthToken;
     return rawRequest(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, timeoutMs);
   };
 

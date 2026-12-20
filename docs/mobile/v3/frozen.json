@@ -99,6 +99,9 @@
     ],
     "R03": [
       "mobile/assets/images/**"
+    ],
+    "S03": [
+      "mobile/__tests__/api/mock.test.ts"
     ]
   }
 }

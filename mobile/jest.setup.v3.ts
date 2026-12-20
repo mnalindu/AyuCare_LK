@@ -81,3 +81,36 @@ jest.mock('expo-screen-capture', () => ({
   enableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
   disableAppSwitcherProtectionAsync: jest.fn(async () => undefined),
 }));
+
+jest.mock('expo-print', () => ({
+  printAsync: jest.fn(async () => undefined),
+  printToFileAsync: jest.fn(async () => ({ uri: 'file:///cache/Print/random.pdf', numberOfPages: 1 })),
+}));
+
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn(async () => true),
+  shareAsync: jest.fn(async () => undefined),
+}));
+
+type MockPathPart = string | { uri: string };
+
+/** Only what `printDocument.ts` uses of the SDK 58 File and Directory classes; nothing is written to disk. */
+jest.mock('expo-file-system', () => {
+  class MockEntry {
+    uri: string;
+    exists = true;
+    constructor(...parts: MockPathPart[]) {
+      this.uri = parts.map((p) => (typeof p === 'string' ? p : p.uri).replace(/\/+$/, '')).join('/');
+    }
+  }
+  class MockFile extends MockEntry {}
+  class MockDirectory extends MockEntry {}
+  Object.assign(MockFile.prototype, {
+    delete: jest.fn(),
+    move: jest.fn(async function move(this: MockEntry, to: MockEntry) {
+      this.uri = to.uri;
+    }),
+  });
+  Object.assign(MockDirectory.prototype, { delete: jest.fn(), create: jest.fn() });
+  return { File: MockFile, Directory: MockDirectory, Paths: { cache: new MockDirectory('file:///cache') } };
+});

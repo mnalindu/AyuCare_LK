@@ -21,6 +21,8 @@ export const en = {
   'common.dr': 'Dr {name}',
   'demo.sampleDataMode': 'Sample data mode — not real patients or appointments',
   'offline.banner': 'Offline — showing last saved data',
+  'offline.nothingTitle': 'Nothing saved on this phone',
+  'offline.nothingBody': 'You are offline. This loads by itself when you are online again.',
   'offline.writeDisabled': 'You are offline. Connect to the internet to make changes.',
 
   // Errors
@@ -98,6 +100,7 @@ export const en = {
   // Tabs
   'tab.home': 'Home',
   'tab.appointments': 'Appointments',
+  'tab.health': 'Health',
   'tab.queue': 'Queue',
   'tab.profile': 'Profile',
 
@@ -141,6 +144,48 @@ export const en = {
   'home.queueNumber': 'Your number',
   'home.aheadWord.one': 'patient ahead',
   'home.aheadWord.other': 'patients ahead',
+
+  // Features a hospital can switch on or off
+  'hospital.yours': 'Your hospital',
+  'hospital.tile.pharmacy': 'Pharmacy',
+  'hospital.tile.visits': 'Records',
+  'hospital.tile.labs': 'Lab reports',
+  'hospital.tile.bills': 'Bills',
+  'hospital.tile.reminders': 'Reminders',
+  'hospital.tilesError': 'Could not load everything this hospital offers.',
+  'feature.offTitle': 'Not available in the app',
+  'feature.offBody': 'This hospital does not offer this in the app. Please ask at the hospital.',
+  'feature.soonTitle': 'Not ready yet',
+  'feature.soonBody': 'We are still building this page. Please ask at the hospital for now.',
+
+  // Health
+  'health.allergies': 'Allergies',
+  'health.allergiesNone': 'No allergies recorded',
+  'health.allergiesNoneBody': 'This does not mean that you have none. Tell your doctor about any allergy before treatment.',
+  'health.severity.MILD': 'mild',
+  'health.severity.MODERATE': 'moderate',
+  'health.severity.SEVERE': 'severe',
+  'health.sections': 'Your records',
+  'health.visits': 'Visits',
+  'health.visitsNone': 'No visits yet',
+  'health.prescriptions': 'Prescriptions',
+  'health.prescriptionsNone': 'No prescriptions yet',
+  'health.labs': 'Lab reports',
+  'health.labsNone': 'No lab reports yet',
+  'health.labReady': 'Ready',
+  'health.labInProgress': 'In progress',
+  'health.reminders': 'Medicine reminders',
+  'health.remindersNone': 'No reminders set',
+  'health.tracker': 'Health tracker',
+  'health.trackerNone': 'No readings yet',
+  'health.addedByYou': 'Added by you',
+  'health.reading.BLOOD_PRESSURE': 'Blood pressure',
+  'health.reading.BLOOD_SUGAR': 'Blood sugar',
+  'health.reading.WEIGHT': 'Weight',
+  'health.reading.TEMPERATURE': 'Temperature',
+  'health.reading.PULSE': 'Pulse',
+  'health.rowError': 'Could not load',
+  'health.rowOffline': 'You are offline',
 
   // Patient appointments
   'appointments.title': 'Appointments',

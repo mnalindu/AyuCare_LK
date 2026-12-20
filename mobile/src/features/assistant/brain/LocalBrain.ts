@@ -1,8 +1,9 @@
 import { knowledgeBase, type KnowledgeEntry } from '../knowledge';
 import type { AssistantAudience, AssistantBrain, BrainContext, BrainResult } from '../types';
 
+import { matchOffered } from './features';
 import { detectLiveIntent, runLiveIntent } from './liveIntents';
-import { fallbackResult, matchKnowledge } from './match';
+import { fallbackResult } from './match';
 import { cleanText } from './normalize';
 import { checkSafety, MEDICAL_NOTE, safetyResult } from './safety';
 
@@ -84,7 +85,7 @@ export class LocalBrain implements AssistantBrain {
       if (live) return runLiveIntent(live, { input: text, audience: context.audience, live: context.live });
     }
 
-    const result = matchKnowledge(text, context.audience, this.entries);
+    const result = await matchOffered(text, context, this.entries);
     if (safety?.kind === 'bookingWithSymptom') {
       if (result.intent.type === 'knowledge' && BOOKING_ENTRY_IDS.has(result.intent.id)) {
         return { ...result, text: `${result.text}\n\n${MEDICAL_NOTE}` };

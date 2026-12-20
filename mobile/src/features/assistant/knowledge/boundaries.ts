@@ -28,6 +28,7 @@ export const boundaryEntries: KnowledgeEntry[] = [
   },
   {
     id: 'billing',
+    feature: 'bills',
     audience: 'everyone',
     title: 'Bills and payments',
     keywords: ['bill', 'billing', 'payment', 'pay', 'fee', 'invoice', 'charges', 'price', 'cost'],
@@ -44,6 +45,7 @@ export const boundaryEntries: KnowledgeEntry[] = [
   },
   {
     id: 'pharmacy',
+    feature: 'pharmacy',
     audience: 'everyone',
     title: 'Pharmacy and medicines',
     keywords: ['pharmacy', 'medicine', 'medicines', 'prescription', 'drugs', 'dispensary', 'order'],
@@ -60,6 +62,7 @@ export const boundaryEntries: KnowledgeEntry[] = [
   },
   {
     id: 'lab-reports',
+    feature: 'labs',
     audience: 'everyone',
     title: 'Lab reports',
     keywords: ['lab', 'report', 'reports', 'test', 'results', 'blood', 'scan'],

@@ -44,3 +44,14 @@ export const ApiErrorCodeSchema = z.enum([
   'UNKNOWN',
 ]);
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
+
+/** Timestamp: ISO 8601 with an offset or `Z`. */
+export const TimestampSchema = z.iso.datetime({ offset: true });
+/** Money in whole LKR cents. Never a decimal number. */
+export const CentsSchema = z.number().int().min(0);
+/** The doctor as shown beside a record. */
+export const DoctorRefSchema = z.object({ id: z.string(), fullName: z.string(), specialty: z.string() });
+export type DoctorRef = z.infer<typeof DoctorRefSchema>;
+
+/** Which page of a list. */
+export type PageQuery = { page?: number; limit?: number };

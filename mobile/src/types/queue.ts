@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { TimestampSchema } from './common';
+
 export const QueueStatusSchema = z.enum([
   'NOT_CHECKED_IN',
   'WAITING',
@@ -23,6 +25,6 @@ export const PatientQueueSchema = z.object({
   estimatedWaitMinutes: z.number().nullable(),
   /** 0..1 share of today's queue already seen; optional. */
   progress: z.number().min(0).max(1).nullable().optional(),
-  updatedAt: z.string(),
+  updatedAt: TimestampSchema,
 });
 export type PatientQueue = z.infer<typeof PatientQueueSchema>;

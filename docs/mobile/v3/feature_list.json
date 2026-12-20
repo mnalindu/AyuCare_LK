@@ -193,7 +193,7 @@
       "id": "S03",
       "phase": "Setup",
       "title": "Shared base for new features: contracts, mock data, Health tab, flags",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "S02"
       ],
@@ -207,43 +207,43 @@
           "id": "S03.1",
           "verify": "test",
           "text": "Every new response type has a zod schema, a synthetic fixture that parses, and an exported JSON Schema file",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/contracts.test.ts::the exported JSON Schema files are the same as the zod types"
         },
         {
           "id": "S03.2",
           "verify": "test",
           "text": "Mock data for all new areas is seeded per branch, is deterministic for a fixed date and uses no real names of patients",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/mock-areas.test.ts::is separate and different for each branch"
         },
         {
           "id": "S03.3",
           "verify": "test",
           "text": "A branch feature flag that is off hides the tile, the route and the assistant answer for that feature",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/feature-flags.test.tsx::off: no tile and no row, and the page only says that this hospital does not offer it"
         },
         {
           "id": "S03.4",
           "verify": "test",
           "text": "The Health tab shows its sections and each opens the right screen; the four old tabs keep their names and routes",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/health-tab.test.tsx::has five tabs: the four old ones with the same names and routes, and Health"
         },
         {
           "id": "S03.5",
           "verify": "test",
           "text": "Every new query key starts with ['patient', branchId] so sign-out and branch switch clear it",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/query-keys.test.ts::every key starts with ['patient', branchId, area]"
         },
         {
           "id": "S03.6",
           "verify": "review",
           "text": "New shared components are in mobile/src/components/v3 and use theme tokens only",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "reviewer: components/v3 uses theme tokens only, no fixed colours (ActionTile, IconRow, NotReadyScreen, NothingSaved)"
         },
         {
           "id": "S03.7",
@@ -252,7 +252,8 @@
           "passes": false,
           "evidence": ""
         }
-      ]
+      ],
+      "completedAt": "2026-12-20T18:13:07.817Z"
     },
     {
       "id": "F01",

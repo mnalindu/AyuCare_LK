@@ -25,12 +25,20 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 | S01 | `patient/account.test.tsx` | `signIn` and `signInDemo` have no role argument; assertions unchanged |
 | S01 | `signed-in/restyle.test.tsx` | The reduced-motion count-up test used the doctor summary; it now tests `CountUpText` directly |
 | S01 | `helpers.ts` | `login` and `demoLogin` have no role argument |
+| S03 | `api/mock.test.ts` | Only the list of API groups in "offers no doctor functions": 8 new patient groups added (bills, family, hospital, notifications, pharmacy, privacy, records, tracker). The queue check and the "no DOCTOR users" check are unchanged. Approved by the owner, who added the exception to `frozen.json` |
 
 ## Changed team-owned backend files
 | Step | File | Change |
 |---|---|---|
 
 ## Steps
+
+### S03 Shared base (20 December 2026)
+- Types, JSON Schemas, real and demo adapters for 8 new areas; Health tab; "Your hospital" tiles on Home; feature flags for tiles, rows, pages and Ayu. Demo: Wattala has no lab reports, Narahenpita has no pharmacy.
+- New pages (visits, prescriptions, labs, reminders, tracker, pharmacy, bills) only say "Not ready yet" until their F step. Real adapters are tested against made-up replies, not a server.
+- Review: no MUST FIX, 8 smaller findings fixed with tests (offline, Retry on Home, sharing a PDF twice, idempotency keys, timestamps).
+- For F02: an old test forbids routes that start with `/doctor`, which clashes with the planned `/doctors/[id]`; ask the owner then.
+- Phone check S03.7 is open. The tab bar buttons now take their width from the name, and the active pill is 8 dp narrower.
 
 ### S02 Security base (20 December 2026)
 - Query cache and signed-in chat encrypted with AES-GCM; key only in SecureStore, new for each sign-in; old plain cache deleted. Sign-out and hospital change clear the phone first and cancel running requests.

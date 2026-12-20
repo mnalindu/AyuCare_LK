@@ -2,21 +2,14 @@
  * Mock adapter: implements the same contract as the real API using the in-memory db.
  * Scoping mirrors what the backend must do: every function resolves the caller from the token.
  */
-import { MOCK_FAIL_RATE } from '@/config';
-import { addDays, compareDateTime, dateRange, nowTimeColombo, todayColombo, addMinutesToTime } from '@/lib/datetime';
+import { addDays, compareDateTime, dateRange, addMinutesToTime } from '@/lib/datetime';
 import { roundWaitMinutes } from '@/lib/format';
-import { selectedBranchId } from '@/session/branch';
-import { sanitizeKeyPart, tokenStore } from '@/session/tokenStore';
-import type {
-  Appointment,
-  AppointmentStatus,
-  LoginResult,
-  PatientProfile,
-  QueueStatus,
-} from '@/types';
+import type { Appointment, AppointmentStatus, PatientProfile } from '@/types';
 
 import type { Api, AppointmentScope, AuthApi, PatientApi, PublicApi, QueueApi } from '../contract';
 import { ApiError } from '../errors';
+
+import { badRequest, branchTag, clone, conflict, currentUser, mockConfig, notFound, now, requirePatient, simulate, tokenFor } from './core';
 import {
   DEMO_DOCTOR_ID,
   DEMO_EMAILS,
@@ -27,82 +20,14 @@ import {
   queueNumberLabel,
   type MockAppointment,
   type MockDoctor,
-  type MockQueueEntry,
-  type MockUser,
 } from './db';
-
-export const mockConfig = {
-  latencyMs: [250, 600] as [number, number],
-  failRate: MOCK_FAIL_RATE,
-  /** Patient demo: the demo doctor's queue moves one step every this many ms. 0 disables. */
-  autoAdvanceMs: 20_000,
-  now: (): Date => new Date(),
-};
+import { autoAdvance, orderedQueue, setAppointmentStatus } from './queueRules';
+import { mockBills, mockFamily, mockHospital, mockNotifications, mockPharmacy, mockPrivacy, mockRecords, mockTracker } from './v3';
 
 const CANCEL_CUTOFF_MINUTES = 120;
 const BOOKING_WINDOW_DAYS = 14;
 
-function clone<T>(value: T): T {
-  return JSON.parse(JSON.stringify(value)) as T;
-}
-
-async function simulate(): Promise<void> {
-  const [min, max] = mockConfig.latencyMs;
-  const ms = min + Math.random() * Math.max(0, max - min);
-  if (ms > 0) await new Promise((r) => setTimeout(r, ms));
-  if (mockConfig.failRate > 0 && Math.random() < mockConfig.failRate) {
-    throw new ApiError(503, 'SERVER', 'Simulated server error');
-  }
-}
-
-function conflict(message: string, reason: string): never {
-  throw new ApiError(409, 'CONFLICT', message, reason);
-}
-
-function notFound(): never {
-  throw new ApiError(404, 'NOT_FOUND', 'Not found');
-}
-
-function badRequest(message: string): never {
-  throw new ApiError(400, 'BAD_REQUEST', message);
-}
-
-// ---------- caller resolution (server-side scoping) ----------
-
-/** Branch tag inside mock tokens: a token issued by one branch is rejected by every other branch. */
-function branchTag(): string {
-  return sanitizeKeyPart(selectedBranchId()).replace(/\./g, '_');
-}
-
-function tokenFor(user: MockUser): LoginResult {
-  return {
-    accessToken: `mock-access.${user.id}.${Date.now()}.${branchTag()}`,
-    refreshToken: `mock-refresh.${user.id}.${branchTag()}`,
-    user: { id: user.id, role: user.role, fullName: user.fullName },
-  };
-}
-
-function currentUser(): MockUser {
-  const token = tokenStore.getAccessToken();
-  const parts = token?.startsWith('mock-access.') ? token.split('.') : [];
-  const userId = parts[3] === branchTag() ? parts[1] : undefined;
-  const user = getDb().users.find((u) => u.id === userId);
-  if (!user) throw new ApiError(401, 'UNAUTHORIZED', 'Not signed in');
-  return user;
-}
-
-function requirePatient(): { user: MockUser; patientId: string } {
-  const user = currentUser();
-  if (user.role !== 'PATIENT' || !user.patientId) throw new ApiError(403, 'FORBIDDEN', 'Patients only');
-  return { user, patientId: user.patientId };
-}
-
 // ---------- shared rules ----------
-
-function now(): { date: string; time: string } {
-  const n = mockConfig.now();
-  return { date: todayColombo(n), time: nowTimeColombo(n) };
-}
 
 function isActive(status: AppointmentStatus): boolean {
   return status === 'REQUESTED' || status === 'CONFIRMED' || status === 'CHECKED_IN' || status === 'IN_CONSULTATION';
@@ -150,102 +75,6 @@ function toPatientAppointment(a: MockAppointment): Appointment {
     history: a.history,
     createdAt: a.createdAt,
   });
-}
-
-function setAppointmentStatus(a: MockAppointment, status: AppointmentStatus): void {
-  a.status = status;
-  a.history.push({ status, at: mockConfig.now().toISOString() });
-}
-
-// ---------- queue rules (private: they keep the demo queue moving) ----------
-
-type QueueAction = 'START' | 'COMPLETE' | 'SKIP';
-
-const PRIORITY_RANK = { URGENT: 0, PREGNANT: 1, SENIOR: 1, NORMAL: 1 } as const;
-
-/** Queue order: current first, then WAITING (urgent first, then by number), then the rest. */
-function orderedQueue(doctorId: string): MockQueueEntry[] {
-  const today = now().date;
-  const rank = (s: QueueStatus) =>
-    s === 'IN_CONSULTATION' ? 0 : s === 'CALLED' ? 1 : s === 'WAITING' ? 2 : s === 'NOT_CHECKED_IN' ? 3 : 4;
-  return getDb()
-    .queue.filter((q) => q.doctorId === doctorId && getDb().appointments.find((a) => a.id === q.appointmentId)?.date === today)
-    .sort((a, b) => {
-      const r = rank(a.status) - rank(b.status);
-      if (r !== 0) return r;
-      if (a.status === 'WAITING') {
-        const p = PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
-        if (p !== 0) return p;
-      }
-      return a.number - b.number;
-    });
-}
-
-function queueActions(q: MockQueueEntry): QueueAction[] {
-  if (q.status === 'CALLED') return ['START', 'SKIP'];
-  if (q.status === 'IN_CONSULTATION') return ['COMPLETE'];
-  return [];
-}
-
-function syncAppointmentFromQueue(q: MockQueueEntry): void {
-  const appt = getDb().appointments.find((a) => a.id === q.appointmentId);
-  if (!appt) return;
-  const map: Partial<Record<QueueStatus, AppointmentStatus>> = {
-    WAITING: 'CHECKED_IN',
-    IN_CONSULTATION: 'IN_CONSULTATION',
-    COMPLETED: 'COMPLETED',
-    SKIPPED: 'NO_SHOW',
-  };
-  const next = map[q.status];
-  if (next && appt.status !== next) setAppointmentStatus(appt, next);
-}
-
-function callNextFor(doctor: MockDoctor): void {
-  const entries = orderedQueue(doctor.id);
-  if (entries.some((e) => e.status === 'CALLED' || e.status === 'IN_CONSULTATION')) {
-    conflict('A patient is already called or in consultation.', 'ALREADY_IN_CONSULTATION');
-  }
-  const next = entries.find((e) => e.status === 'WAITING');
-  if (!next) conflict('No patients are waiting.', 'NONE_WAITING');
-  next.status = 'CALLED';
-  next.calledAt = mockConfig.now().toISOString();
-}
-
-function applyQueueAction(entry: MockQueueEntry, action: QueueAction): void {
-  if (!queueActions(entry).includes(action)) {
-    conflict('The queue changed on another device.', 'QUEUE_CHANGED');
-  }
-  const at = mockConfig.now().toISOString();
-  if (action === 'START') {
-    entry.status = 'IN_CONSULTATION';
-    entry.startedAt = at;
-  } else if (action === 'COMPLETE') {
-    entry.status = 'COMPLETED';
-    entry.completedAt = at;
-  } else {
-    entry.status = 'SKIPPED';
-  }
-  syncAppointmentFromQueue(entry);
-}
-
-/** Demo only: moves the demo doctor's queue forward over time so the patient sees it live. */
-function autoAdvance(): void {
-  const db = getDb();
-  if (mockConfig.autoAdvanceMs <= 0) return;
-  const doctor = db.doctors.find((d) => d.id === DEMO_DOCTOR_ID);
-  if (!doctor) return;
-  const t = mockConfig.now().getTime();
-  let steps = Math.floor((t - db.lastAutoAdvance) / mockConfig.autoAdvanceMs);
-  if (steps <= 0) return;
-  db.lastAutoAdvance += steps * mockConfig.autoAdvanceMs;
-  steps = Math.min(steps, 6);
-  for (let i = 0; i < steps; i += 1) {
-    const entries = orderedQueue(doctor.id);
-    const current = entries.find((e) => e.status === 'CALLED' || e.status === 'IN_CONSULTATION');
-    if (current?.status === 'IN_CONSULTATION') applyQueueAction(current, 'COMPLETE');
-    else if (current?.status === 'CALLED') applyQueueAction(current, 'START');
-    else if (entries.some((e) => e.status === 'WAITING')) callNextFor(doctor);
-  }
 }
 
 // ---------- adapters ----------
@@ -535,6 +364,20 @@ const mockPublic: PublicApi = {
   },
 };
 
-export const mockApi: Api = { auth: mockAuth, patient: mockPatient, queue: mockQueue, public: mockPublic };
+export const mockApi: Api = {
+  auth: mockAuth,
+  patient: mockPatient,
+  queue: mockQueue,
+  public: mockPublic,
+  hospital: mockHospital,
+  records: mockRecords,
+  pharmacy: mockPharmacy,
+  bills: mockBills,
+  notifications: mockNotifications,
+  family: mockFamily,
+  privacy: mockPrivacy,
+  tracker: mockTracker,
+};
 
+export { mockConfig } from './core';
 export { DEMO_EMAILS, DEMO_PATIENT_ID, DEMO_DOCTOR_ID };

@@ -19,6 +19,8 @@ import {
   type IconName,
 } from '@/components';
 import { heroImages } from '@/config/media';
+import { useBranchInfo } from '@/features/hospital/hooks';
+import { HospitalTiles } from '@/features/hospital/HospitalTiles';
 import { useCarouselAutoplay } from '@/features/landing/HeroCarousel';
 import { bookingDraft } from '@/features/patient/bookingDraft';
 import { AppointmentCard } from '@/features/patient/components';
@@ -142,6 +144,7 @@ export default function PatientHome() {
   const { user } = useSession();
   const upcoming = useAppointments('upcoming');
   const queue = useMyQueue(30_000);
+  const hospital = useBranchInfo();
   const today = todayColombo();
   const next = upcoming.data?.[0];
 
@@ -149,6 +152,7 @@ export default function PatientHome() {
   const onRefresh = () => {
     upcoming.refetch().catch(() => undefined);
     queue.refetch().catch(() => undefined);
+    hospital.refetch().catch(() => undefined);
   };
 
   return (
@@ -203,6 +207,8 @@ export default function PatientHome() {
         </View>
         <Ionicons name="chevron-forward" size={iconSize.md} color={colors.textMuted} />
       </AnimatedPressable>
+
+      <HospitalTiles />
     </TabScreen>
   );
 }

@@ -17,6 +17,15 @@ One line each: date, decision, reason.
 | 2026-12-20 | A signed-in user's chat with Ayu is unreadable after sign-out | It is encrypted with the cache key, which is deleted at sign-out (SECURITY 3). The unreadable entry itself stays, because the approved test `assistant/store.test.tsx` expects it |
 | 2026-12-20 | `DETECT_SCREEN_CAPTURE` stays in the Android permissions | `expo-screen-capture` registers a listener at start that needs it on Android 14; the two photo permissions are blocked |
 | 2026-12-20 | Removed `@tanstack/query-async-storage-persister` | The encrypted persister in `queryClient.ts` replaces it |
+| 2026-12-20 | Gaps in API_CONTRACT.md filled: unread count, feedback, consent body, request fields and status, readings | The contract named these paths without their exact shape; the backend plan has the same fields |
+| 2026-12-20 | Notification `type` and `target.screen` are plain text in the zod type | A newer server must not break the list in an older app; the app still opens only its fixed list |
+| 2026-12-20 | Pages of features that can be off are wrapped in `FeatureGate`; a test checks every file | The tile alone is not enough: a notification or link could open the page |
+| 2026-12-20 | Demo: Wattala has no lab reports, Narahenpita has no pharmacy | So that hiding a feature can be seen on the phone |
+| 2026-12-20 | New pages say "Not ready yet" until their own step | Tiles and rows need a real page now, and an invented one would mislead |
+| 2026-12-20 | On Android a shared PDF is deleted after one minute, on iPhone at once; both again when the signed-in part opens or closes | Android reports "shared" before the other app has read the file |
+| 2026-12-20 | Old PDFs are cleaned when the signed-in part opens or closes, not at the very start of the app | `src/app/_layout.tsx` is frozen; if Android stops the app within that minute the PDF stays in the private app cache until the next sign-in |
+| 2026-12-20 | Before sign-in Ayu uses only saved hospital details to know what is switched off | The answer must come as fast as before |
+| 2026-12-20 | For F10: `GET /me/bills?status=` takes one status, the "To pay" tab needs two | Settle it in F10, before B05 builds it |
 
 ## Later (not in v3)
 - Online payment, medicine delivery, video consultation, AI service for the assistant

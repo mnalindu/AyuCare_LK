@@ -105,7 +105,7 @@ export function detectLiveIntent(input: string): LiveIntentId | null {
 type Loaded<T> = { ok: true; data: T; offline: boolean } | { ok: false; reason: 'offline' | 'failed' };
 
 /** Same keys and functions as the screens: cached data is reused, offline uses the last saved copy. */
-async function load<T>(ctx: LiveDataContext, queryKey: readonly unknown[], queryFn: () => Promise<T>): Promise<Loaded<T>> {
+export async function loadLive<T>(ctx: LiveDataContext, queryKey: readonly unknown[], queryFn: () => Promise<T>): Promise<Loaded<T>> {
   if (!ctx.online) {
     const cached = ctx.queryClient.getQueryData<T>(queryKey);
     return cached === undefined ? { ok: false, reason: 'offline' } : { ok: true, data: cached, offline: true };
@@ -222,7 +222,7 @@ export async function runLiveIntent(id: LiveIntentId, req: LiveRequest): Promise
     }
 
     case 'live.doctors': {
-      const res = await load<PublicDoctor[]>(ctx, queryKeys.public.doctors(b), () => ctx.api.public.listDoctors(branch));
+      const res = await loadLive<PublicDoctor[]>(ctx, queryKeys.public.doctors(b), () => ctx.api.public.listDoctors(branch));
       if (!res.ok) return failure(id, res.reason);
       const terms = doctorTerms(req.input);
       const matches = terms.length
@@ -242,7 +242,7 @@ export async function runLiveIntent(id: LiveIntentId, req: LiveRequest): Promise
     }
 
     case 'live.nextAppointment': {
-      const res = await load<Appointment[]>(ctx, queryKeys.patient.appointmentList(b, 'upcoming'), () =>
+      const res = await loadLive<Appointment[]>(ctx, queryKeys.patient.appointmentList(b, 'upcoming'), () =>
         ctx.api.patient.listAppointments('upcoming'),
       );
       if (!res.ok) return failure(id, res.reason);
@@ -258,7 +258,7 @@ export async function runLiveIntent(id: LiveIntentId, req: LiveRequest): Promise
       const scopes = ['upcoming', 'past', 'cancelled'] as const;
       const results = await Promise.all(
         scopes.map((scope) =>
-          load<Appointment[]>(ctx, queryKeys.patient.appointmentList(b, scope), () => ctx.api.patient.listAppointments(scope)),
+          loadLive<Appointment[]>(ctx, queryKeys.patient.appointmentList(b, scope), () => ctx.api.patient.listAppointments(scope)),
         ),
       );
       const failed = results.find((r) => !r.ok);
@@ -271,7 +271,7 @@ export async function runLiveIntent(id: LiveIntentId, req: LiveRequest): Promise
 
     case 'live.myQueue':
     case 'live.turnNear': {
-      const res = await load<PatientQueue | null>(ctx, queryKeys.patient.queue(b), () => ctx.api.queue.getMyQueue());
+      const res = await loadLive<PatientQueue | null>(ctx, queryKeys.patient.queue(b), () => ctx.api.queue.getMyQueue());
       if (!res.ok) return failure(id, res.reason);
       const q = res.data;
       if (!q) return card(id, NO_QUEUE_TEXT, res.offline, [ACTIONS.queue]);

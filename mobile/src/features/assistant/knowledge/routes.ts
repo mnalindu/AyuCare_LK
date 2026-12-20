@@ -7,6 +7,7 @@ export const APP_ROUTES = [
   '/',
   '/appointment/[id]',
   '/appointments',
+  '/bills',
   '/book',
   '/book/date',
   '/book/reason',
@@ -17,13 +18,20 @@ export const APP_ROUTES = [
   '/change-password',
   '/credits',
   '/forgot-password',
+  '/health',
   '/home',
+  '/labs',
+  '/pharmacy',
+  '/prescriptions',
   '/privacy',
   '/profile',
   '/queue',
   '/register',
+  '/reminders',
   '/search',
   '/sign-in',
+  '/tracker',
+  '/visits',
 ] as const;
 
 export type AppRoute = (typeof APP_ROUTES)[number];

@@ -69,7 +69,7 @@ export type BrainContext = {
  */
 export type LiveDataContext = {
   queryClient: QueryClient;
-  api: Pick<Api, 'patient' | 'queue' | 'public'>;
+  api: Pick<Api, 'patient' | 'queue' | 'public'> & Partial<Pick<Api, 'hospital'>>;
   user: SessionUser | null;
   branch: Branch | null;
   online: boolean;

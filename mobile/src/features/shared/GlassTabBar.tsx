@@ -102,7 +102,8 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab, insets
 const useStyles = createThemedStyles(({ colors, spacing, radius, touch }) => ({
   bar: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.glassBorder },
   row: { flexDirection: 'row', paddingTop: spacing.xs, paddingHorizontal: spacing.xs },
-  item: { flex: 1, minHeight: touch.minSize + spacing.md, alignItems: 'center', justifyContent: 'center', gap: spacing.xxs },
-  iconWrap: { width: touch.minSize + spacing.sm, height: spacing.xxl, alignItems: 'center', justifyContent: 'center' },
+  // Width follows the name, so five names fit: a long one gets more room than a short one.
+  item: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: touch.minSize + spacing.md, alignItems: 'center', justifyContent: 'center', gap: spacing.xxs },
+  iconWrap: { width: touch.minSize, height: spacing.xxl, alignItems: 'center', justifyContent: 'center' },
   pill: { borderRadius: radius.pill, backgroundColor: colors.primarySoft },
 }));

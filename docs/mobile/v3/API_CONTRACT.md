@@ -75,7 +75,7 @@ DoctorToday = { doctorId, date,
 | POST `/me/appointments/:id/reschedule` | `{ date, time }` |
 | GET `/me/queue` | `PatientQueue` or `null` |
 | GET `/me/appointments/:id/pass` | `VisitPass` |
-| POST `/me/appointments/:id/feedback` | `{ rating: 1..5, comment? }` |
+| POST `/me/appointments/:id/feedback` | `{ rating: 1..5, comment? }`, reply 204 |
 
 `VisitPass = { token, shortCode, expiresAt, appointmentId }`
 
@@ -163,17 +163,17 @@ Bill = { id, number, kind: "CONSULTATION"|"PHARMACY"|"OTHER", issuedAt,
 ## 8. Notifications, family, privacy, tracker
 | Method and path | Notes |
 |---|---|
-| GET `/me/notifications`, GET `/me/notifications/unread-count` | `{ id, type, title, body, target: { screen, id }\|null, createdAt, readAt }` |
+| GET `/me/notifications`, GET `/me/notifications/unread-count` | page of `{ id, type, title, body, target: { screen, id: string\|null }\|null, createdAt, readAt: string\|null }`; the count is `{ count }` |
 | POST `/me/notifications/:id/read`, `/me/notifications/read-all` | 204 |
-| PUT `/me/devices/push`, DELETE `/me/devices/push` | `{ expoPushToken, platform }`, tied to this device session |
-| GET `/me/sessions`, DELETE `/me/sessions/:id`, POST `/me/sessions/revoke-others` | `{ id, deviceName, createdAt, lastUsedAt, current }` |
-| GET `/me/family` | `{ id, patientId: string\|null, fullName: string\|null, relationship, status, expiresAt }[]` |
-| POST `/me/family` | `{ patientNumber, dateOfBirth, relationship }`; same reply whether or not a match exists |
+| PUT `/me/devices/push`, DELETE `/me/devices/push` | `{ expoPushToken, platform }`, tied to this device session, reply 204 |
+| GET `/me/sessions`, DELETE `/me/sessions/:id`, POST `/me/sessions/revoke-others` | `{ id, deviceName: string\|null, createdAt, lastUsedAt, current }` |
+| GET `/me/family` | `{ id, patientId: string\|null, fullName: string\|null, relationship, status, expiresAt: string\|null }[]` |
+| POST `/me/family` | `{ patientNumber, dateOfBirth, relationship }`; same reply whether or not a match exists: one link with status `PENDING`, `fullName` and `patientId` null |
 | DELETE `/me/family/:id` | 204 |
 | GET `/me/access-log` | `{ id, actorRole, action, at }` page |
-| GET `/me/consent`, POST `/me/consent`, DELETE `/me/consent` | `{ requiredVersion, acceptedVersion, acceptedAt }` |
-| GET `/me/requests`, POST `/me/requests` | types `CORRECTION`, `DATA_COPY`, `CLOSE_ACCOUNT`; the last two need header `X-Reauth: <reauthToken>` |
-| GET, POST `/me/readings`; PATCH, DELETE `/me/readings/:id` | `{ id, type, value, value2, unit, takenAt, note }` |
+| GET `/me/consent`, POST `/me/consent`, DELETE `/me/consent` | `{ requiredVersion, acceptedVersion: string\|null, acceptedAt: string\|null }`; POST sends `{ version }`, DELETE gives 204 |
+| GET `/me/requests`, POST `/me/requests` | types `CORRECTION`, `DATA_COPY`, `CLOSE_ACCOUNT`; the last two need header `X-Reauth: <reauthToken>`; `{ id, type, status, message: string\|null, createdAt, decidedAt: string\|null }`, status `PENDING` `COMPLETED` `REJECTED`; GET gives a page |
+| GET, POST `/me/readings`; PATCH, DELETE `/me/readings/:id` | `{ id, type, value, value2: number\|null, unit, takenAt, note: string\|null }`; GET `?type=` gives a page, DELETE gives 204 |
 
 `fullName` and `patientId` of a family link stay `null` until staff approve it. Relationship: `CHILD` `PARENT` `SPOUSE` `OTHER`. Status: `PENDING` `APPROVED` `REJECTED` `REVOKED` `EXPIRED`.
 

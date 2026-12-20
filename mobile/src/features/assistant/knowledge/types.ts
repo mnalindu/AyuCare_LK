@@ -1,3 +1,5 @@
+import type { BranchFeature } from '@/types';
+
 /** Who a help topic is for. `everyone` topics are shown whether signed in or not. */
 export type KnowledgeAudience = 'everyone' | 'patient' | 'signedOut';
 
@@ -7,6 +9,8 @@ export const KNOWLEDGE_AUDIENCES: readonly KnowledgeAudience[] = ['everyone', 'p
 export type KnowledgeEntry = {
   id: string;
   audience: KnowledgeAudience;
+  /** The topic is about something a hospital can switch off; then Ayu does not offer it. */
+  feature?: BranchFeature;
   /** Shown as a topic chip. */
   title: string;
   /** Main words. */
