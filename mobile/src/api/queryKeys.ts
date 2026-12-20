@@ -26,16 +26,4 @@ export const queryKeys = {
     slots: (branchId: string, doctorId: string, date: string) => ['patient', branchId, 'slots', doctorId, date] as const,
     queue: (branchId: string) => ['patient', branchId, 'queue'] as const,
   },
-  doctor: {
-    all: ['doctor'] as const,
-    branch: (branchId: string) => ['doctor', branchId] as const,
-    profile: (branchId: string) => ['doctor', branchId, 'profile'] as const,
-    appointments: (branchId: string) => ['doctor', branchId, 'appointments'] as const,
-    appointmentList: (branchId: string, from: string, to: string, q: string) =>
-      ['doctor', branchId, 'appointments', 'list', from, to, q] as const,
-    appointment: (branchId: string, id: string) => ['doctor', branchId, 'appointments', 'detail', id] as const,
-    patientSummary: (branchId: string, patientId: string) => ['doctor', branchId, 'patient', patientId] as const,
-    queue: (branchId: string) => ['doctor', branchId, 'queue'] as const,
-    schedule: (branchId: string, from: string, to: string) => ['doctor', branchId, 'schedule', from, to] as const,
-  },
 };

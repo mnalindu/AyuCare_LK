@@ -1,4 +1,4 @@
-import { DoctorQueueSchema, PatientQueueSchema } from '@/types';
+import { PatientQueueSchema } from '@/types';
 
 import { apiFetch } from './client';
 import type { QueueApi } from './contract';
@@ -10,14 +10,4 @@ export const realQueueApi: QueueApi = {
     return res ?? null;
   },
 
-  getDoctorQueue: () => apiFetch('/doctor/queue', { schema: DoctorQueueSchema }),
-
-  callNext: () => apiFetch('/doctor/queue/call-next', { method: 'POST', schema: DoctorQueueSchema }),
-
-  updateQueueEntry: (entryId, action) =>
-    apiFetch(`/doctor/queue/${encodeURIComponent(entryId)}/status`, {
-      method: 'PATCH',
-      body: { action },
-      schema: DoctorQueueSchema,
-    }),
 };

@@ -66,7 +66,7 @@ export class RemoteBrain implements AssistantBrain {
   }
 
   async reply(input: string, context: BrainContext): Promise<BrainResult> {
-    const safety = checkSafety(input, context.audience);
+    const safety = checkSafety(input);
     if (safety && safety.kind !== 'bookingWithSymptom') return safetyResult(safety.kind, context.audience);
     if (!this.enabled || context.live?.online === false) return this.fallback.reply(input, context);
 

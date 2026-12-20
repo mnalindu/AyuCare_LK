@@ -17,10 +17,6 @@ export function goToSignIn(): void {
   else router.push({ pathname: '/branch-picker', params: { next: 'sign-in' } });
 }
 
-function profilePath(role: string | undefined): '/profile' | '/doctor/profile' {
-  return role === 'DOCTOR' ? '/doctor/profile' : '/profile';
-}
-
 function MenuItem({ icon, label, detail, onPress, testID }: { icon: IconName; label: string; detail?: string; onPress: () => void; testID: string }) {
   const styles = useStyles();
   const { colors, iconSize } = useTheme();
@@ -100,7 +96,7 @@ export function AccountMenuButton() {
                 {user.fullName}
               </AppText>
             ) : null}
-            <MenuItem icon="person-circle-outline" label={t('account.myAccount')} onPress={() => go(() => router.push(profilePath(user?.role)))} testID="menu-my-account" />
+            <MenuItem icon="person-circle-outline" label={t('account.myAccount')} onPress={() => go(() => router.push('/profile'))} testID="menu-my-account" />
             <MenuItem icon="swap-horizontal" label={t('account.switchHospital')} onPress={() => go(() => router.push('/branch-picker'))} testID="menu-switch-hospital" />
             <MenuItem
               icon="contrast-outline"

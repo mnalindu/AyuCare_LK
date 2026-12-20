@@ -16,12 +16,28 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 ## Changed or removed old tests
 | Step | Test | Why |
 |---|---|---|
+| S01 | `doctor/doctor.test.tsx` (deleted) | Doctor screens are gone. Its `usePollingInterval` test moved to `lib/hooks.test.tsx` |
+| S01 | `api/mock.test.ts` | Removed the 4 doctor queue and appointment tests (the leave-day check now runs through the patient API); "forbids doctor endpoints" became "offers no doctor functions"; `login` and `demoLogin` have no role argument |
+| S01 | `assistant/golden.test.ts` | Removed doctor-only questions and 3 doctor live answers; shared questions (theme, sign out, safety, fallback) now run as patient; the error test uses the patient queue |
+| S01 | `assistant/knowledge.test.ts` | Removed doctor topics; now no answer at all may link to `/doctor` |
+| S01 | `assistant/store.test.tsx` | A DOCTOR role now maps to `signedOut` |
+| S01 | `branch/multi-branch.test.tsx` | Removed doctor query keys; the "token of one branch is rejected by another" test now uses a patient |
+| S01 | `patient/account.test.tsx` | `signIn` and `signInDemo` have no role argument; assertions unchanged |
+| S01 | `signed-in/restyle.test.tsx` | The reduced-motion count-up test used the doctor summary; it now tests `CountUpText` directly |
+| S01 | `helpers.ts` | `login` and `demoLogin` have no role argument |
 
 ## Changed team-owned backend files
 | Step | File | Change |
 |---|---|---|
 
 ## Steps
+
+### S01 Doctor part removed (20 December 2026)
+- Doctor screens, API, types, texts, demo users and assistant topics removed. Any role other than PATIENT is refused with the staff portal message and nothing is stored.
+- Approved text changes: hero message 6, and six doctor-only `auth.*` keys. `frozen-copy.json` updated only for these.
+- `book/date.tsx` used `doctor.schedule.free`; it has its own key `book.freeCount` now, same text.
+- A stored doctor session from an older version is cleared at start, with its assistant chat (it could hold patient names).
+- Open: phone check S01.9 (owner).
 
 ### S00 Baseline (20 December 2026)
 - Guard hook tested: an edit to `LandingScreen.tsx` was blocked.

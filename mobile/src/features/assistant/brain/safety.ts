@@ -1,4 +1,4 @@
-import type { AssistantAudience, BrainResult } from '../types';
+import type { AssistantAction, AssistantAudience, BrainResult } from '../types';
 
 import { cleanText } from './normalize';
 
@@ -118,10 +118,10 @@ export function isEmergency(input: string): boolean {
   return EMERGENCY_PATTERNS.some((p) => p.test(s));
 }
 
-export function checkSafety(input: string, audience: AssistantAudience): SafetyCheck {
+export function checkSafety(input: string): SafetyCheck {
   if (isEmergency(input)) return { kind: 'emergency' };
   const s = prepare(input);
-  if (audience !== 'doctor' && OTHER_PATIENT_PATTERNS.some((p) => p.test(s))) return { kind: 'privacy' };
+  if (OTHER_PATIENT_PATTERNS.some((p) => p.test(s))) return { kind: 'privacy' };
   if (ADVICE_PATTERNS.some((p) => p.test(s))) return { kind: 'medical' };
   if (SYMPTOM_PATTERNS.some((p) => p.test(s))) {
     return BOOKING_CUE.test(s) ? { kind: 'bookingWithSymptom' } : { kind: 'medical' };
@@ -130,15 +130,12 @@ export function checkSafety(input: string, audience: AssistantAudience): SafetyC
 }
 
 /** Booking help for the medical reply: patients open booking, signed-out users sign in or find a doctor first. */
-function bookActions(audience: AssistantAudience): BrainResult['actions'] {
+function bookActions(audience: AssistantAudience): AssistantAction[] {
   if (audience === 'patient') return [{ label: 'Book an appointment', route: '/book' }];
-  if (audience === 'signedOut') {
-    return [
-      { label: 'Find a doctor', route: '/search' },
-      { label: 'Sign in', route: '/sign-in' },
-    ];
-  }
-  return undefined;
+  return [
+    { label: 'Find a doctor', route: '/search' },
+    { label: 'Sign in', route: '/sign-in' },
+  ];
 }
 
 export function safetyResult(kind: SafetyKind, audience: AssistantAudience): BrainResult {
@@ -152,12 +149,11 @@ export function safetyResult(kind: SafetyKind, audience: AssistantAudience): Bra
     };
   }
   if (kind === 'medical') {
-    const actions = bookActions(audience);
     return {
       text: MEDICAL_TEXT,
       kind: 'safety',
       intent: { type: 'safety', id: 'safety.medical', confidence: 1 },
-      ...(actions ? { actions } : {}),
+      actions: bookActions(audience),
     };
   }
   return {

@@ -1,6 +1,5 @@
 import { appEntries } from './app';
 import { boundaryEntries } from './boundaries';
-import { doctorEntries } from './doctor';
 import { gettingStartedEntries } from './gettingStarted';
 import { patientEntries } from './patient';
 import type { KnowledgeEntry } from './types';
@@ -13,7 +12,6 @@ export { APP_ROUTES, isDynamicRoute, type AppRoute } from './routes';
 export const knowledgeByArea = {
   gettingStarted: gettingStartedEntries,
   patient: patientEntries,
-  doctor: doctorEntries,
   app: appEntries,
   boundaries: boundaryEntries,
 } as const;
@@ -22,7 +20,6 @@ export const knowledgeByArea = {
 export const knowledgeBase: readonly KnowledgeEntry[] = [
   ...gettingStartedEntries,
   ...patientEntries,
-  ...doctorEntries,
   ...appEntries,
   ...boundaryEntries,
 ];

@@ -6,7 +6,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { View } from 'react-native';
 
 import { isMockMode } from '@/api';
-import { AppText, AyuCareLogo, Button, Card, Divider, Screen, SegmentedControl, TextField } from '@/components';
+import { AppText, AyuCareLogo, Button, Card, Screen, TextField } from '@/components';
 import { SampleBadge } from '@/features/directory/components';
 import { useBranchLabel } from '@/features/directory/hooks';
 import { signInErrorMessage } from '@/features/shared/authErrors';
@@ -16,7 +16,6 @@ import { BACK_TO_HOME_LABEL, goBackOrHome, useHardwareBackOrHome } from '@/lib/n
 import { useBranch } from '@/session/branch';
 import { useSession } from '@/session/session';
 import { createThemedStyles, radius, spacing, useTheme } from '@/theme';
-import type { MobileRole } from '@/types';
 
 /** "Signing in to Hemas Hospitals — Thalawathugoda" with a Change link (opens the hospital picker). */
 function BranchBanner() {
@@ -49,9 +48,8 @@ export default function SignInScreen() {
   const styles = useStyles();
   const { branch, ready: branchReady } = useBranch();
   const { signIn, signInDemo, notice, clearNotice } = useSession();
-  const [mode, setMode] = useState<MobileRole>('PATIENT');
   const [formError, setFormError] = useState<string | null>(null);
-  const [demoPending, setDemoPending] = useState<MobileRole | null>(null);
+  const [demoPending, setDemoPending] = useState(false);
   useHardwareBackOrHome();
 
   const {
@@ -64,27 +62,27 @@ export default function SignInScreen() {
     setFormError(null);
     clearNotice();
     try {
-      await signIn(mode, values);
+      await signIn(values);
     } catch (error) {
       setFormError(signInErrorMessage(error));
     }
   });
 
-  const onDemo = async (role: MobileRole) => {
+  const onDemo = async () => {
     setFormError(null);
     clearNotice();
-    setDemoPending(role);
+    setDemoPending(true);
     try {
-      await signInDemo(role);
+      await signInDemo();
     } catch (error) {
       setFormError(signInErrorMessage(error));
     } finally {
-      setDemoPending(null);
+      setDemoPending(false);
     }
   };
 
   const message = formError ?? notice;
-  const busy = isSubmitting || demoPending !== null;
+  const busy = isSubmitting || demoPending;
 
   // Every account belongs to one hospital branch: choose it before signing in.
   if (branchReady && !branch) return <Redirect href={{ pathname: '/branch-picker', params: { next: 'sign-in' } }} />;
@@ -115,24 +113,6 @@ export default function SignInScreen() {
       </View>
 
       <Card>
-        <SegmentedControl
-          accessibilityLabel={t('auth.title')}
-          value={mode}
-          onChange={(m) => {
-            setMode(m);
-            setFormError(null);
-          }}
-          options={[
-            { value: 'PATIENT', label: t('auth.mode.patient') },
-            { value: 'DOCTOR', label: t('auth.mode.doctor') },
-          ]}
-        />
-        {mode === 'DOCTOR' ? (
-          <AppText variant="caption" color="textMuted">
-            {t('auth.doctorHint')}
-          </AppText>
-        ) : null}
-
         <Controller
           control={control}
           name="email"
@@ -183,9 +163,7 @@ export default function SignInScreen() {
 
         <View style={styles.links}>
           <Button label={t('auth.forgot')} onPress={() => router.push('/forgot-password')} variant="ghost" block={false} />
-          {mode === 'PATIENT' ? (
-            <Button label={t('auth.createAccount')} onPress={() => router.push('/register')} variant="ghost" block={false} />
-          ) : null}
+          <Button label={t('auth.createAccount')} onPress={() => router.push('/register')} variant="ghost" block={false} />
         </View>
       </Card>
 
@@ -196,22 +174,12 @@ export default function SignInScreen() {
           </AppText>
           <Button
             label={t('auth.demoPatient')}
-            onPress={() => onDemo('PATIENT')}
+            onPress={() => onDemo()}
             variant="secondary"
             icon="person-outline"
-            loading={demoPending === 'PATIENT'}
+            loading={demoPending}
             disabled={busy}
             testID="demo-patient"
-          />
-          <Divider />
-          <Button
-            label={t('auth.demoDoctor')}
-            onPress={() => onDemo('DOCTOR')}
-            variant="secondary"
-            icon="medkit-outline"
-            loading={demoPending === 'DOCTOR'}
-            disabled={busy}
-            testID="demo-doctor"
           />
         </Card>
       ) : null}

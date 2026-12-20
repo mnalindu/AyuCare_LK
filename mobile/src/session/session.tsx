@@ -4,11 +4,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api } from '@/api';
 import { configureAuthHandlers } from '@/api/client';
 import { ApiError } from '@/api/errors';
+import { historyKey, removeHistory } from '@/features/assistant/persistence';
 import { t } from '@/i18n';
 import { clearPersistedCache } from '@/lib/queryClient';
-import { isMobileRole, type Branch, type LoginInput, type LoginResult, type MobileRole, type SessionUser } from '@/types';
+import { isMobileRole, type Branch, type LoginInput, type LoginResult, type SessionUser } from '@/types';
 
-import { loadBranch, selectBranch, selectedBranchId, subscribeBranch } from './branch';
+import { getSelectedBranch, loadBranch, selectBranch, selectedBranchId, subscribeBranch } from './branch';
 import { tokenStore } from './tokenStore';
 
 export type SessionStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -18,8 +19,8 @@ type SessionContextValue = {
   user: SessionUser | null;
   /** Message shown on the sign-in screen after a forced sign-out (wrong role, expired). */
   notice: string | null;
-  signIn: (mode: MobileRole, input: LoginInput) => Promise<void>;
-  signInDemo: (role: MobileRole) => Promise<void>;
+  signIn: (input: LoginInput) => Promise<void>;
+  signInDemo: () => Promise<void>;
   signOut: () => Promise<void>;
   /**
    * Switches hospital branch: signs out of the current branch (server + SecureStore), clears the
@@ -31,7 +32,7 @@ type SessionContextValue = {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-/** Error thrown by signIn when the account's role does not match the chosen mode. */
+/** Error thrown by signIn when the account's role is not a patient. Staff use the web portal. */
 export class WrongRoleError extends Error {
   constructor(message: string) {
     super(message);
@@ -39,10 +40,8 @@ export class WrongRoleError extends Error {
   }
 }
 
-export function roleMismatchMessage(mode: MobileRole, role: string): string | null {
-  if (role === mode) return null;
-  if (!isMobileRole(role)) return t('auth.wrongRole');
-  return mode === 'PATIENT' ? t('auth.wrongRolePatient') : t('auth.wrongRoleDoctor');
+function assertPatient(role: string): void {
+  if (!isMobileRole(role)) throw new WrongRoleError(t('auth.wrongRole'));
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {
@@ -81,7 +80,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setUser(stored.user);
       setStatus('signedIn');
     } else {
-      if (stored.user) await wipeLocal();
+      if (stored.user) {
+        await wipeLocal();
+        // Older versions let doctors sign in; their chat can hold patient names and nobody could open it now.
+        if (!isMobileRole(stored.user.role)) await removeHistory(historyKey(getSelectedBranch()?.id, stored.user.id));
+      }
       if (!mounted.current) return;
       setUser(null);
       setStatus('signedOut');
@@ -128,23 +131,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [forceSignOut]);
 
   const completeSignIn = useCallback(
-    async (mode: MobileRole, result: LoginResult) => {
-      const mismatch = roleMismatchMessage(mode, result.user.role);
-      if (mismatch) {
-        await wipeLocal();
-        // Best effort: tell the server we're done with this token.
-        throw new WrongRoleError(mismatch);
-      }
+    async (result: LoginResult) => {
+      if (!isMobileRole(result.user.role)) await wipeLocal();
+      assertPatient(result.user.role);
       queryClient.clear();
       await tokenStore.save({ accessToken: result.accessToken, refreshToken: result.refreshToken }, result.user);
       // Confirm the role with the server too (ARCHITECTURE §4). Network errors keep the login result.
       try {
         const me = await api.auth.me();
-        const meMismatch = roleMismatchMessage(mode, me.role);
-        if (meMismatch) {
-          await wipeLocal();
-          throw new WrongRoleError(meMismatch);
-        }
+        if (!isMobileRole(me.role)) await wipeLocal();
+        assertPatient(me.role);
         const merged: SessionUser = { ...result.user, role: me.role, fullName: me.fullName || result.user.fullName };
         await tokenStore.save({ accessToken: result.accessToken, refreshToken: result.refreshToken }, merged);
         setUser(merged);
@@ -163,17 +159,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const signIn = useCallback(
-    async (mode: MobileRole, input: LoginInput) => {
-      const result = await api.auth.login(mode, input);
-      await completeSignIn(mode, result);
+    async (input: LoginInput) => {
+      const result = await api.auth.login(input);
+      await completeSignIn(result);
     },
     [completeSignIn],
   );
 
   const signInDemo = useCallback(
-    async (role: MobileRole) => {
-      const result = await api.auth.demoLogin(role);
-      await completeSignIn(role, result);
+    async () => {
+      const result = await api.auth.demoLogin();
+      await completeSignIn(result);
     },
     [completeSignIn],
   );

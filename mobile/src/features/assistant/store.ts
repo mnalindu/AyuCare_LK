@@ -57,10 +57,7 @@ const AssistantContext = createContext<AssistantContextValue | null>(null);
 type HistoryState = { key: string | null; messages: ChatMessage[]; hydrated: boolean };
 
 export function audienceFor(status: string, role: string | null | undefined): AssistantAudience {
-  if (status !== 'signedIn') return 'signedOut';
-  if (role === 'DOCTOR') return 'doctor';
-  if (role === 'PATIENT') return 'patient';
-  return 'signedOut';
+  return status === 'signedIn' && role === 'PATIENT' ? 'patient' : 'signedOut';
 }
 
 export function AssistantProvider({ children }: { children: ReactNode }) {

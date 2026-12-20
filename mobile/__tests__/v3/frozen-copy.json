@@ -2,8 +2,6 @@
   "strings": {
     "auth.title": "Sign in",
     "auth.subtitle": "Use your AyuCare account to continue.",
-    "auth.mode.patient": "Patient",
-    "auth.mode.doctor": "Doctor",
     "auth.email": "Email",
     "auth.password": "Password",
     "auth.showPassword": "Show password",
@@ -11,14 +9,10 @@
     "auth.submit": "Sign in",
     "auth.invalid": "Email or password is incorrect.",
     "auth.wrongRole": "Use the AyuCare staff web portal.",
-    "auth.wrongRolePatient": "This is a doctor account. Switch to \"Doctor\" to sign in.",
-    "auth.wrongRoleDoctor": "This is a patient account. Switch to \"Patient\" to sign in.",
     "auth.createAccount": "Create patient account",
     "auth.forgot": "Forgot password?",
     "auth.demoPatient": "Continue as demo patient",
-    "auth.demoDoctor": "Continue as demo doctor",
     "auth.demoHint": "Demo mode: no password needed. Data is synthetic and resets when the app restarts.",
-    "auth.doctorHint": "Doctors sign in with the same account used for the staff web portal.",
     "auth.signOut": "Sign out",
     "auth.signOutConfirmTitle": "Sign out?",
     "auth.signOutConfirmBody": "You will need your email and password to sign in again.",
@@ -179,8 +173,8 @@
     },
     {
       "eyebrow": "Doctors",
-      "title": "For doctors, too",
-      "subtitle": "Your day, your queue and your schedule at a glance."
+      "title": "See when your doctor is available",
+      "subtitle": "Check the days and free times before you book."
     }
   ]
 }

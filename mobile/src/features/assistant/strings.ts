@@ -57,6 +57,5 @@ export const assistantStrings = {
   starterChips: {
     signedOut: ['Choose hospital', 'How to sign in', 'What is AyuCare'],
     patient: ['Book appointment', 'My next appointment', 'My queue'],
-    doctor: ["Today's summary", 'Call next patient', 'My schedule'],
   },
 } as const;

@@ -19,18 +19,6 @@ export type UpdateProfileInput = {
   address: string;
 };
 
-/** Minimal summary a doctor may see for a patient booked with them. Fields appear only if the API sends them. */
-export const PatientSummarySchema = z.object({
-  id: z.string(),
-  fullName: z.string(),
-  age: z.number().nullable().optional(),
-  gender: z.string().nullable().optional(),
-  phone: z.string().nullable().optional(),
-  allergies: z.string().nullable().optional(),
-  notes: z.string().nullable().optional(),
-});
-export type PatientSummary = z.infer<typeof PatientSummarySchema>;
-
 export type ClaimVerifyInput = {
   patientNumber: string;
   dateOfBirth: string;

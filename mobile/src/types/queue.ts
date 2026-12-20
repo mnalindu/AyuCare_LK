@@ -1,7 +1,5 @@
 import { z } from 'zod';
 
-import { IsoDateSchema } from './common';
-
 export const QueueStatusSchema = z.enum([
   'NOT_CHECKED_IN',
   'WAITING',
@@ -28,30 +26,3 @@ export const PatientQueueSchema = z.object({
   updatedAt: z.string(),
 });
 export type PatientQueue = z.infer<typeof PatientQueueSchema>;
-
-export const QueueActionSchema = z.enum(['START', 'COMPLETE', 'SKIP']);
-export type QueueAction = z.infer<typeof QueueActionSchema>;
-
-export const QueueEntrySchema = z.object({
-  id: z.string(),
-  queueNumber: z.string(),
-  /** First name + initial only, e.g. "Kasun P." */
-  patientDisplayName: z.string(),
-  priority: QueuePrioritySchema,
-  status: QueueStatusSchema,
-  checkedInAt: z.string().nullable(),
-  allowedActions: z.array(QueueActionSchema),
-});
-export type QueueEntry = z.infer<typeof QueueEntrySchema>;
-
-/** The doctor's own queue today (`GET /doctor/queue`). */
-export const DoctorQueueSchema = z.object({
-  date: IsoDateSchema,
-  entries: z.array(QueueEntrySchema),
-  current: QueueEntrySchema.nullable(),
-  canCallNext: z.boolean(),
-  callNextBlockedReason: z.enum(['NONE_WAITING', 'IN_CONSULTATION']).nullable(),
-  avgConsultMinutes: z.number().nullable().optional(),
-  updatedAt: z.string(),
-});
-export type DoctorQueue = z.infer<typeof DoctorQueueSchema>;

@@ -24,12 +24,13 @@ export function setupMock(now: Date = FIXED_NOW): void {
   resetMockDb(now);
 }
 
-export async function signInAs(role: MobileRole): Promise<void> {
-  const res = await mockApi.auth.demoLogin(role);
+/** The app has one role (PATIENT); the argument keeps the test text readable. */
+export async function signInAs(_role: MobileRole): Promise<void> {
+  const res = await mockApi.auth.demoLogin();
   await tokenStore.save({ accessToken: res.accessToken, refreshToken: res.refreshToken }, res.user);
 }
 
 export async function signInWithEmail(email: string): Promise<void> {
-  const res = await mockApi.auth.login('PATIENT', { email, password: 'any-password-1' });
+  const res = await mockApi.auth.login({ email, password: 'any-password-1' });
   await tokenStore.save({ accessToken: res.accessToken, refreshToken: res.refreshToken }, res.user);
 }

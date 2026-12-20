@@ -3,25 +3,19 @@
  * Scoping mirrors what the backend must do: every function resolves the caller from the token.
  */
 import { MOCK_FAIL_RATE } from '@/config';
-import { addDays, compareDateTime, ageOn, dateRange, nowTimeColombo, todayColombo, addMinutesToTime } from '@/lib/datetime';
-import { initials, roundWaitMinutes } from '@/lib/format';
+import { addDays, compareDateTime, dateRange, nowTimeColombo, todayColombo, addMinutesToTime } from '@/lib/datetime';
+import { roundWaitMinutes } from '@/lib/format';
 import { selectedBranchId } from '@/session/branch';
 import { sanitizeKeyPart, tokenStore } from '@/session/tokenStore';
 import type {
   Appointment,
   AppointmentStatus,
-  DoctorAppointment,
-  DoctorAppointmentAction,
-  DoctorQueue,
   LoginResult,
-  MobileRole,
   PatientProfile,
-  QueueAction,
-  QueueEntry,
   QueueStatus,
 } from '@/types';
 
-import type { Api, AppointmentScope, AuthApi, DoctorApi, PatientApi, PublicApi, QueueApi } from '../contract';
+import type { Api, AppointmentScope, AuthApi, PatientApi, PublicApi, QueueApi } from '../contract';
 import { ApiError } from '../errors';
 import {
   DEMO_DOCTOR_ID,
@@ -30,7 +24,6 @@ import {
   doctorSlotTimes,
   getDb,
   nextSeq,
-  queueDisplayName,
   queueNumberLabel,
   type MockAppointment,
   type MockDoctor,
@@ -104,13 +97,6 @@ function requirePatient(): { user: MockUser; patientId: string } {
   return { user, patientId: user.patientId };
 }
 
-function requireDoctor(): MockDoctor {
-  const user = currentUser();
-  const doctor = getDb().doctors.find((d) => d.id === user.doctorId);
-  if (user.role !== 'DOCTOR' || !doctor) throw new ApiError(403, 'FORBIDDEN', 'Doctors only');
-  return doctor;
-}
-
 // ---------- shared rules ----------
 
 function now(): { date: string; time: string } {
@@ -166,34 +152,14 @@ function toPatientAppointment(a: MockAppointment): Appointment {
   });
 }
 
-function doctorActions(a: MockAppointment): DoctorAppointmentAction[] {
-  const actions: DoctorAppointmentAction[] = [];
-  if (a.status === 'CHECKED_IN' || a.status === 'IN_CONSULTATION') actions.push('MARK_COMPLETED');
-  if ((a.status === 'REQUESTED' || a.status === 'CONFIRMED' || a.status === 'CHECKED_IN') && a.date <= now().date) {
-    actions.push('MARK_NO_SHOW');
-  }
-  return actions;
-}
-
-function toDoctorAppointment(a: MockAppointment): DoctorAppointment {
-  const patient = getDb().patients.find((p) => p.id === a.patientId);
-  return clone({
-    id: a.id,
-    date: a.date,
-    time: a.time,
-    reason: a.reason,
-    status: a.status,
-    patient: { id: a.patientId, fullName: patient?.fullName ?? '' },
-    allowedActions: doctorActions(a),
-  });
-}
-
 function setAppointmentStatus(a: MockAppointment, status: AppointmentStatus): void {
   a.status = status;
   a.history.push({ status, at: mockConfig.now().toISOString() });
 }
 
-// ---------- queue rules ----------
+// ---------- queue rules (private: they keep the demo queue moving) ----------
+
+type QueueAction = 'START' | 'COMPLETE' | 'SKIP';
 
 const PRIORITY_RANK = { URGENT: 0, PREGNANT: 1, SENIOR: 1, NORMAL: 1 } as const;
 
@@ -219,39 +185,6 @@ function queueActions(q: MockQueueEntry): QueueAction[] {
   if (q.status === 'CALLED') return ['START', 'SKIP'];
   if (q.status === 'IN_CONSULTATION') return ['COMPLETE'];
   return [];
-}
-
-function toQueueEntry(q: MockQueueEntry, doctor: MockDoctor): QueueEntry {
-  const patient = getDb().patients.find((p) => p.id === q.patientId);
-  return {
-    id: q.id,
-    queueNumber: queueNumberLabel(doctor.doctorLetter, q.number),
-    patientDisplayName: queueDisplayName(patient?.fullName ?? ''),
-    priority: q.priority,
-    status: q.status,
-    checkedInAt: q.checkedInAt,
-    allowedActions: queueActions(q),
-  };
-}
-
-function buildDoctorQueue(doctor: MockDoctor): DoctorQueue {
-  const entries = orderedQueue(doctor.id);
-  const current = entries.find((e) => e.status === 'CALLED' || e.status === 'IN_CONSULTATION') ?? null;
-  const waiting = entries.filter((e) => e.status === 'WAITING').length;
-  const durations = entries
-    .filter((e) => e.startedAt && e.completedAt)
-    .map((e) => (Date.parse(e.completedAt ?? '') - Date.parse(e.startedAt ?? '')) / 60_000)
-    .filter((m) => m > 0);
-  const avg = durations.length ? Math.round(durations.reduce((s, m) => s + m, 0) / durations.length) : null;
-  return clone({
-    date: now().date,
-    entries: entries.map((e) => toQueueEntry(e, doctor)),
-    current: current ? toQueueEntry(current, doctor) : null,
-    canCallNext: !current && waiting > 0,
-    callNextBlockedReason: current ? 'IN_CONSULTATION' : waiting === 0 ? 'NONE_WAITING' : null,
-    avgConsultMinutes: avg,
-    updatedAt: mockConfig.now().toISOString(),
-  });
 }
 
 function syncAppointmentFromQueue(q: MockQueueEntry): void {
@@ -318,7 +251,7 @@ function autoAdvance(): void {
 // ---------- adapters ----------
 
 const mockAuth: AuthApi = {
-  async login(_mode: MobileRole, input) {
+  async login(input) {
     await simulate();
     const user = getDb().users.find((u) => u.email.toLowerCase() === input.email.trim().toLowerCase());
     if (!user || (user.password !== null && user.password !== input.password) || !input.password) {
@@ -327,10 +260,9 @@ const mockAuth: AuthApi = {
     return tokenFor(user);
   },
 
-  async demoLogin(role) {
+  async demoLogin() {
     await simulate();
-    const email = role === 'PATIENT' ? DEMO_EMAILS.patient : DEMO_EMAILS.doctor;
-    const user = getDb().users.find((u) => u.email === email);
+    const user = getDb().users.find((u) => u.email === DEMO_EMAILS.patient);
     if (!user) throw new ApiError(500, 'SERVER', 'Demo user missing');
     return tokenFor(user);
   },
@@ -541,107 +473,6 @@ const mockPatient: PatientApi = {
   },
 };
 
-const mockDoctor: DoctorApi = {
-  async getProfile() {
-    await simulate();
-    const d = requireDoctor();
-    return clone({
-      id: d.id,
-      fullName: d.fullName,
-      specialty: d.specialty,
-      doctorLetter: d.doctorLetter,
-      registrationNumber: null,
-      email: d.email,
-      phone: d.phone,
-      consultationMinutes: d.consultationMinutes,
-    });
-  },
-
-  async listAppointments({ from, to, q }) {
-    await simulate();
-    const d = requireDoctor();
-    const needle = q?.trim().toLowerCase() ?? '';
-    return getDb()
-      .appointments.filter((a) => a.doctorId === d.id && a.date >= from && a.date <= to)
-      .filter((a) => {
-        if (!needle) return true;
-        const p = getDb().patients.find((x) => x.id === a.patientId);
-        return p?.fullName.toLowerCase().includes(needle) ?? false;
-      })
-      .sort(compareDateTime)
-      .map(toDoctorAppointment);
-  },
-
-  async getAppointment(id) {
-    await simulate();
-    const d = requireDoctor();
-    const a = getDb().appointments.find((x) => x.id === id && x.doctorId === d.id);
-    if (!a) notFound();
-    return toDoctorAppointment(a);
-  },
-
-  async getPatientSummary(patientId) {
-    await simulate();
-    const d = requireDoctor();
-    // Only patients booked with this doctor.
-    const booked = getDb().appointments.some((a) => a.patientId === patientId && a.doctorId === d.id);
-    const p = getDb().patients.find((x) => x.id === patientId);
-    if (!booked || !p) notFound();
-    return clone({
-      id: p.id,
-      fullName: p.fullName,
-      age: ageOn(p.dateOfBirth, now().date),
-      gender: p.gender,
-      phone: p.phone,
-      allergies: p.allergies,
-      notes: null,
-    });
-  },
-
-  async updateAppointmentStatus(id, action) {
-    await simulate();
-    const d = requireDoctor();
-    const a = getDb().appointments.find((x) => x.id === id && x.doctorId === d.id);
-    if (!a) notFound();
-    if (!doctorActions(a).includes(action)) conflict('This appointment was changed. Showing the latest.', 'STATUS_CHANGED');
-    const status: AppointmentStatus = action === 'MARK_COMPLETED' ? 'COMPLETED' : 'NO_SHOW';
-    setAppointmentStatus(a, status);
-    const entry = getDb().queue.find((q) => q.appointmentId === a.id);
-    if (entry) {
-      entry.status = status === 'COMPLETED' ? 'COMPLETED' : 'SKIPPED';
-      if (status === 'COMPLETED') entry.completedAt = mockConfig.now().toISOString();
-    }
-    return toDoctorAppointment(a);
-  },
-
-  async getSchedule(from, to) {
-    await simulate();
-    const d = requireDoctor();
-    const days = dateRange(from, to).map((date) => {
-      const onLeave = d.leaveDates.includes(date);
-      const times = doctorSlotTimes(d, date);
-      const slots = times.map((time) => {
-        const appt = getDb().appointments.find(
-          (a) => a.doctorId === d.id && a.date === date && a.time === time && a.status !== 'CANCELLED',
-        );
-        const patient = appt ? getDb().patients.find((p) => p.id === appt.patientId) : undefined;
-        return { time, booked: Boolean(appt), patientInitials: patient ? initials(patient.fullName) : null };
-      });
-      const bookedCount = slots.filter((s) => s.booked).length;
-      return {
-        date,
-        available: times.length > 0,
-        note: onLeave ? 'On leave' : null,
-        blocks: times.length ? d.blocks : [],
-        bookedCount,
-        freeCount: slots.length - bookedCount,
-        slots,
-      };
-    });
-    return clone({ days });
-  },
-};
-
 const mockQueue: QueueApi = {
   async getMyQueue() {
     await simulate();
@@ -694,27 +525,6 @@ const mockQueue: QueueApi = {
       updatedAt: mockConfig.now().toISOString(),
     };
   },
-
-  async getDoctorQueue() {
-    await simulate();
-    return buildDoctorQueue(requireDoctor());
-  },
-
-  async callNext() {
-    await simulate();
-    const d = requireDoctor();
-    callNextFor(d);
-    return buildDoctorQueue(d);
-  },
-
-  async updateQueueEntry(entryId, action) {
-    await simulate();
-    const d = requireDoctor();
-    const entry = getDb().queue.find((q) => q.id === entryId && q.doctorId === d.id);
-    if (!entry) notFound();
-    applyQueueAction(entry, action);
-    return buildDoctorQueue(d);
-  },
 };
 
 // Public data needs no sign-in and comes from the given branch's own database.
@@ -725,6 +535,6 @@ const mockPublic: PublicApi = {
   },
 };
 
-export const mockApi: Api = { auth: mockAuth, patient: mockPatient, doctor: mockDoctor, queue: mockQueue, public: mockPublic };
+export const mockApi: Api = { auth: mockAuth, patient: mockPatient, queue: mockQueue, public: mockPublic };
 
 export { DEMO_EMAILS, DEMO_PATIENT_ID, DEMO_DOCTOR_ID };

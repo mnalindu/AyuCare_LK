@@ -1,7 +1,7 @@
 /** Who a help topic is for. `everyone` topics are shown whether signed in or not. */
-export type KnowledgeAudience = 'everyone' | 'patient' | 'doctor' | 'signedOut';
+export type KnowledgeAudience = 'everyone' | 'patient' | 'signedOut';
 
-export const KNOWLEDGE_AUDIENCES: readonly KnowledgeAudience[] = ['everyone', 'patient', 'doctor', 'signedOut'];
+export const KNOWLEDGE_AUDIENCES: readonly KnowledgeAudience[] = ['everyone', 'patient', 'signedOut'];
 
 /** One curated help topic, written from the real app (screen names, button labels, steps). */
 export type KnowledgeEntry = {

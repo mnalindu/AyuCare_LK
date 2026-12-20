@@ -15,7 +15,6 @@ jest.mock('react-native-reanimated', () => ({
 }));
 
 import { CountUpText } from '@/components';
-import { TodaySummary } from '@/features/doctor/TodaySummary';
 import { dayPart, greeting } from '@/features/patient/greeting';
 import { AboutSection, SettingsSection } from '@/features/shared/ProfileSections';
 import { useTheme } from '@/theme';
@@ -80,13 +79,13 @@ describe('V7 profile', () => {
 describe('V7 count-up', () => {
   it('shows final values at once with reduce motion', async () => {
     await renderWithProviders(
-      <TodaySummary name="Perera" date="2026-12-10" stats={{ appointments: 12, waiting: 4, completed: 7, avgConsult: 9 }} />,
+      <>
+        <CountUpText value={12} testID="plain" />
+        <CountUpText value={9} suffix=" min" testID="with-suffix" />
+      </>,
     );
-    expect(screen.getByTestId('stat-appointments')).toHaveTextContent('12');
-    expect(screen.getByTestId('stat-waiting')).toHaveTextContent('4');
-    expect(screen.getByTestId('stat-completed')).toHaveTextContent('7');
-    expect(screen.getByTestId('stat-avg')).toHaveTextContent('9 min');
-    expect(screen.getByText('Hello, Dr Perera')).toBeTruthy();
+    expect(screen.getByTestId('plain')).toHaveTextContent('12');
+    expect(screen.getByTestId('with-suffix')).toHaveTextContent('9 min');
   });
 
   it('CountUpText in change mode also shows the final value', async () => {

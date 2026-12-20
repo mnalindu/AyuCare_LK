@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const MOBILE_ROLES = ['PATIENT', 'DOCTOR'] as const;
+export const MOBILE_ROLES = ['PATIENT'] as const;
 export type MobileRole = (typeof MOBILE_ROLES)[number];
 
 export function isMobileRole(role: string): role is MobileRole {

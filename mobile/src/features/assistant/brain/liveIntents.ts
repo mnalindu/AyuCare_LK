@@ -1,10 +1,9 @@
 import { queryKeys } from '@/api/queryKeys';
-import { todayStats } from '@/features/doctor/logic';
 import { aheadLabel, waitLabel } from '@/features/patient/queue';
 import { t } from '@/i18n';
 import { formatTime12, relativeDayLabel, todayColombo } from '@/lib/datetime';
 import { stripDoctorTitle } from '@/lib/format';
-import type { Appointment, DoctorAppointment, DoctorQueue, PatientQueue, PublicDoctor } from '@/types';
+import type { Appointment, PatientQueue, PublicDoctor } from '@/types';
 
 import type { AssistantAction, AssistantAudience, BrainResult, LiveDataContext } from '../types';
 
@@ -15,9 +14,6 @@ export type LiveIntentId =
   | 'live.appointmentCounts'
   | 'live.myQueue'
   | 'live.turnNear'
-  | 'live.doctorToday'
-  | 'live.nextPatient'
-  | 'live.queueSize'
   | 'live.branch'
   | 'live.doctors';
 
@@ -35,8 +31,6 @@ const ACTIONS = {
   book: { label: 'Book an appointment', route: '/book' },
   appointments: { label: 'Open Appointments', route: '/appointments' },
   queue: { label: 'Open Live queue', route: '/queue' },
-  doctorToday: { label: 'Open Today', route: '/doctor/today' },
-  doctorQueue: { label: 'Open Queue', route: '/doctor/queue' },
   search: { label: 'Search', route: '/search' },
 } as const satisfies Record<string, AssistantAction>;
 
@@ -46,7 +40,6 @@ const PATIENT_INTENTS: readonly LiveIntentId[] = [
   'live.myQueue',
   'live.turnNear',
 ];
-const DOCTOR_INTENTS: readonly LiveIntentId[] = ['live.doctorToday', 'live.nextPatient', 'live.queueSize'];
 
 // ---------------------------------------------------------------- detection
 
@@ -56,69 +49,40 @@ const DOCTOR_WORD =
   /\b(doctor|specialist|specialists|consultant|consultants|surgeon|surgeons|physician|physicians|dentist|dentists|\w+ologists?|\w+icians?)\b/;
 const LIST_CUE = /\b(list|which|any|available|is there|are there|who are|all|show me|show the|names of)\b/;
 
-/** Which live answer (if any) this question asks for, for this audience. Read-only questions only. */
-export function detectLiveIntent(input: string, audience: AssistantAudience): LiveIntentId | null {
+/** Which live answer (if any) this question asks for. Read-only questions only. */
+export function detectLiveIntent(input: string): LiveIntentId | null {
   const s = normalize(input);
   const howTo = HOW_TO.test(s);
   const changing = CHANGE_WORDS.test(s);
 
-  if (audience !== 'doctor') {
-    if (
-      /\bhow many (patients |people )?(are )?(ahead|before|in front)\b/.test(s) ||
-      /\bqueue eke kiweniyada\b/.test(s) ||
-      /\bwhere am i in (the |my )?queue\b/.test(s) ||
-      (!howTo && !changing && /\bmy (queue|token|queue number|number|position|queue status)\b/.test(s))
-    ) {
-      return 'live.myQueue';
-    }
-    if (
-      /\bis my turn (near|close|soon|next|coming)\b/.test(s) ||
-      /\bwhen (is|will be|will it be) my turn\b/.test(s) ||
-      /\bkochchara\b/.test(s) ||
-      (!/\b(calculated|calculate|accurate|change|changed)\b/.test(s) &&
-        (/\bhow long (will|do|until|till|before|more|is)\b/.test(s) || /\bmy wait(ing)? time\b/.test(s)))
-    ) {
-      return 'live.turnNear';
-    }
-    if (!changing && /\bhow many (appointment|appointments|booking|bookings|visit|visits)\b/.test(s)) {
-      return 'live.appointmentCounts';
-    }
-    if (
-      !howTo &&
-      !changing &&
-      (/\b(next|upcoming) (appointment|visit|booking)\b/.test(s) ||
-        /\bwhen is my (appointment|visit|booking)\b/.test(s) ||
-        /\bdo i have (an |any )?(appointment|appointments|visit|booking)\b/.test(s))
-    ) {
-      return 'live.nextAppointment';
-    }
+  if (
+    /\bhow many (patients |people )?(are )?(ahead|before|in front)\b/.test(s) ||
+    /\bqueue eke kiweniyada\b/.test(s) ||
+    /\bwhere am i in (the |my )?queue\b/.test(s) ||
+    (!howTo && !changing && /\bmy (queue|token|queue number|number|position|queue status)\b/.test(s))
+  ) {
+    return 'live.myQueue';
   }
-
-  if (audience === 'doctor') {
-    if (
-      /\bhow many (patients |people )?(are )?(waiting|in (my |the )?queue)\b/.test(s) ||
-      /\bqueue (size|length)\b/.test(s) ||
-      /\bhow (big|long) is (my |the )?queue\b/.test(s)
-    ) {
-      return 'live.queueSize';
-    }
-    if (
-      !howTo &&
-      !/\b(call|calling|disabled|button)\b/.test(s) &&
-      (/\b(who is|whos) (my )?next\b/.test(s) || /\bnext patient\b/.test(s))
-    ) {
-      return 'live.nextPatient';
-    }
-    if (
-      !/\b(what does|where|tab)\b/.test(s) &&
-      (/\btodays? (summary|stats|statistics|numbers|count|counts)\b/.test(s) ||
-        /\bhow many (appointment|appointments|patient|patients)\b.*\btoday\b/.test(s) ||
-        /\btoday\b.*\bhow many\b/.test(s) ||
-        /\bmy day\b/.test(s) ||
-        /\b(summary|stats) (for|of) today\b/.test(s))
-    ) {
-      return 'live.doctorToday';
-    }
+  if (
+    /\bis my turn (near|close|soon|next|coming)\b/.test(s) ||
+    /\bwhen (is|will be|will it be) my turn\b/.test(s) ||
+    /\bkochchara\b/.test(s) ||
+    (!/\b(calculated|calculate|accurate|change|changed)\b/.test(s) &&
+      (/\bhow long (will|do|until|till|before|more|is)\b/.test(s) || /\bmy wait(ing)? time\b/.test(s)))
+  ) {
+    return 'live.turnNear';
+  }
+  if (!changing && /\bhow many (appointment|appointments|booking|bookings|visit|visits)\b/.test(s)) {
+    return 'live.appointmentCounts';
+  }
+  if (
+    !howTo &&
+    !changing &&
+    (/\b(next|upcoming) (appointment|visit|booking)\b/.test(s) ||
+      /\bwhen is my (appointment|visit|booking)\b/.test(s) ||
+      /\bdo i have (an |any )?(appointment|appointments|visit|booking)\b/.test(s))
+  ) {
+    return 'live.nextAppointment';
   }
 
   if (
@@ -172,15 +136,6 @@ function failure(id: LiveIntentId, reason: 'offline' | 'failed'): BrainResult {
 }
 
 // ---------------------------------------------------------------- formatting
-
-/** Doctor-facing patient name: first name + last initial only ("Kasun P."). */
-export function firstNameInitial(name: string): string {
-  const parts = stripDoctorTitle(name).split(/\s+/).filter(Boolean);
-  const first = parts[0] ?? '';
-  if (parts.length < 2) return first;
-  const initial = (parts[parts.length - 1] ?? '').charAt(0).toUpperCase();
-  return initial ? `${first} ${initial}.` : first;
-}
 
 const drName = (name: string): string => t('common.dr', { name: stripDoctorTitle(name) });
 
@@ -254,7 +209,6 @@ export async function runLiveIntent(id: LiveIntentId, req: LiveRequest): Promise
     return message(id, LIVE_TEXT.noBranch, needsSignIn ? [ACTIONS.chooseHospital, ACTIONS.signIn] : [ACTIONS.chooseHospital]);
   }
   if (needsSignIn) return message(id, LIVE_TEXT.signInPatient, [ACTIONS.signIn]);
-  if (DOCTOR_INTENTS.includes(id) && req.audience !== 'doctor') return message(id, LIVE_TEXT.error);
 
   const b = branch.id;
   const today = todayColombo(ctx.now ? ctx.now() : new Date());
@@ -326,43 +280,6 @@ export async function runLiveIntent(id: LiveIntentId, req: LiveRequest): Promise
         text = `${q.patientsAhead <= 2 ? 'Yes, your turn is near.' : 'Not yet.'} ${text}`;
       }
       return card(id, text, res.offline, [ACTIONS.queue]);
-    }
-
-    case 'live.doctorToday': {
-      const [appts, queue] = await Promise.all([
-        load<DoctorAppointment[]>(ctx, queryKeys.doctor.appointmentList(b, today, today, ''), () =>
-          ctx.api.doctor.listAppointments({ from: today, to: today, q: undefined }),
-        ),
-        load<DoctorQueue>(ctx, queryKeys.doctor.queue(b), () => ctx.api.queue.getDoctorQueue()),
-      ]);
-      if (!appts.ok) return failure(id, appts.reason);
-      const stats = todayStats(appts.data, queue.ok ? queue.data : undefined);
-      const avg = stats.avgConsult !== null ? ` Avg consult: ${stats.avgConsult} min.` : '';
-      const text = `Today you have ${stats.appointments} appointments, ${stats.waiting} waiting and ${stats.completed} completed.${avg}`;
-      return card(id, text, appts.offline || (queue.ok && queue.offline), [ACTIONS.doctorToday, ACTIONS.doctorQueue]);
-    }
-
-    case 'live.nextPatient':
-    case 'live.queueSize': {
-      const res = await load<DoctorQueue>(ctx, queryKeys.doctor.queue(b), () => ctx.api.queue.getDoctorQueue());
-      if (!res.ok) return failure(id, res.reason);
-      const q = res.data;
-      if (id === 'live.queueSize') {
-        const count = (status: string) => q.entries.filter((e) => e.status === status).length;
-        const waiting = count('WAITING');
-        const text = `${waiting === 1 ? '1 patient is' : `${waiting} patients are`} waiting in your queue. Done: ${count('COMPLETED')}, Skipped: ${count('SKIPPED')}.`;
-        return card(id, text, res.offline, [ACTIONS.doctorQueue]);
-      }
-      if (q.current) {
-        return card(id, `Current patient: ${firstNameInitial(q.current.patientDisplayName)} (No. ${q.current.queueNumber}).`, res.offline, [
-          ACTIONS.doctorQueue,
-        ]);
-      }
-      const next = q.entries.find((e) => e.status === 'WAITING');
-      if (!next) return card(id, 'No patients are waiting.', res.offline, [ACTIONS.doctorQueue]);
-      return card(id, `Next patient: ${firstNameInitial(next.patientDisplayName)} (No. ${next.queueNumber}).`, res.offline, [
-        ACTIONS.doctorQueue,
-      ]);
     }
 
     default:

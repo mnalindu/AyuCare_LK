@@ -1,15 +1,12 @@
 import { z } from 'zod';
 
-import type { MobileRole } from '@/types';
-
 import { apiFetch } from './client';
 import type { AuthApi } from './contract';
 import { ApiError } from './errors';
 
 /**
  * Real backend adapter for auth.
- * Today the backend has `POST /auth/login` for staff (no refresh token, user has no fullName).
- * Patients use `POST /auth/mobile/login` once BACKEND_REQUIREMENTS §2 exists.
+ * Patients only (staff use the web portal). Patients use `POST /auth/mobile/login` once BACKEND_REQUIREMENTS §2 exists.
  */
 const LoginResponseSchema = z.object({
   accessToken: z.string(),
@@ -36,9 +33,8 @@ function displayName(user: { fullName?: string; email?: string }): string {
 }
 
 export const realAuthApi: AuthApi = {
-  async login(mode: MobileRole, input) {
-    const path = mode === 'PATIENT' ? '/auth/mobile/login' : '/auth/login';
-    const res = await apiFetch(path, { method: 'POST', body: input, auth: false, schema: LoginResponseSchema });
+  async login(input) {
+    const res = await apiFetch('/auth/mobile/login', { method: 'POST', body: input, auth: false, schema: LoginResponseSchema });
     return {
       accessToken: res.accessToken,
       refreshToken: res.refreshToken ?? null,

@@ -12,19 +12,16 @@ import {
   nowTimeColombo,
   todayColombo,
 } from '@/lib/datetime';
-import { firstName, lastName } from '@/lib/format';
+import { firstName } from '@/lib/format';
 import { NO_BRANCH_ID, selectedBranchId } from '@/session/branch';
 import type { AppointmentStatus, QueuePriority, QueueStatus, StatusEvent } from '@/types';
 
 export type MockDoctor = {
   id: string;
-  userId: string;
   fullName: string;
   specialty: string;
   doctorLetter: string;
   consultationMinutes: number;
-  email: string;
-  phone: string;
   /** 0 = Sunday … 6 = Saturday */
   workDays: number[];
   blocks: { start: string; end: string }[];
@@ -77,7 +74,6 @@ export type MockUser = {
   /** Only for accounts created by the claim flow (in memory). Demo accounts accept any password. */
   password: string | null;
   patientId?: string;
-  doctorId?: string;
 };
 
 export type MockDb = {
@@ -95,7 +91,6 @@ export const DEMO_PATIENT_ID = 'pat-1';
 export const DEMO_DOCTOR_ID = 'doc-1';
 export const DEMO_EMAILS = {
   patient: 'nimali.demo@example.com',
-  doctor: 'anjali.demo@example.com',
   staff: 'reception.demo@example.com',
 } as const;
 
@@ -209,74 +204,56 @@ function buildDoctors(today: string, rosterRng: (() => number) | null): MockDoct
   const base: Omit<MockDoctor, 'leaveDates'>[] = [
     {
       id: 'doc-1',
-      userId: 'u-doc-1',
       fullName: 'Anjali Perera',
       specialty: 'General Medicine',
       doctorLetter: 'A',
       consultationMinutes: 15,
-      email: DEMO_EMAILS.doctor,
-      phone: '070 000 0901',
       // Demo doctor works every day so the queue demo always has data.
       workDays: [0, 1, 2, 3, 4, 5, 6],
       blocks: [MORNING, AFTERNOON],
     },
     {
       id: 'doc-2',
-      userId: 'u-doc-2',
       fullName: 'Ruwan Jayasinghe',
       specialty: 'Cardiology',
       doctorLetter: 'B',
       consultationMinutes: 20,
-      email: 'doctor.b@example.com',
-      phone: '070 000 0902',
       workDays: [1, 3, 5],
       blocks: [MORNING],
     },
     {
       id: 'doc-3',
-      userId: 'u-doc-3',
       fullName: 'Fathima Rizwan',
       specialty: 'Paediatrics',
       doctorLetter: 'C',
       consultationMinutes: 15,
-      email: 'doctor.c@example.com',
-      phone: '070 000 0903',
       workDays: [1, 2, 3, 4, 5, 6],
       blocks: [MORNING, AFTERNOON],
     },
     {
       id: 'doc-4',
-      userId: 'u-doc-4',
       fullName: 'Suresh Kumar',
       specialty: 'Dermatology',
       doctorLetter: 'D',
       consultationMinutes: 20,
-      email: 'doctor.d@example.com',
-      phone: '070 000 0904',
       workDays: [2, 4, 6],
       blocks: [AFTERNOON],
     },
     {
       id: 'doc-5',
-      userId: 'u-doc-5',
       fullName: 'Dilani Fernando',
       specialty: 'Obstetrics and Gynaecology',
       doctorLetter: 'E',
       consultationMinutes: 20,
-      email: 'doctor.e@example.com',
-      phone: '070 000 0905',
       workDays: [1, 2, 4, 5],
       blocks: [MORNING],
     },
     {
       id: 'doc-6',
-      userId: 'u-doc-6',
       fullName: 'Chaminda Wijesekara',
       specialty: 'ENT',
       doctorLetter: 'F',
       consultationMinutes: 15,
-      email: 'doctor.f@example.com',
-      phone: '070 000 0906',
       workDays: [1, 3, 5, 6],
       blocks: [MORNING, AFTERNOON],
     },
@@ -428,9 +405,9 @@ export function createMockDb(now: Date = new Date(), seed = DEFAULT_SEED, perBra
   }
 
   // Demo doctor's day: a realistic queue in progress.
-  const demoDoctor = doctors[0];
-  if (demoDoctor) {
-    const times = doctorSlotTimes(demoDoctor, today);
+  const queueDoctor = doctors[0];
+  if (queueDoctor) {
+    const times = doctorSlotTimes(queueDoctor, today);
     const plan: { patientIdx: number; q: QueueStatus; priority: QueuePriority }[] = [
       { patientIdx: 1, q: 'COMPLETED', priority: 'NORMAL' },
       { patientIdx: 2, q: 'COMPLETED', priority: 'SENIOR' },
@@ -451,7 +428,7 @@ export function createMockDb(now: Date = new Date(), seed = DEFAULT_SEED, perBra
         p.q === 'COMPLETED' ? 'COMPLETED' : p.q === 'WAITING' ? 'CHECKED_IN' : 'CONFIRMED';
       const appt = add({
         patientId: patient.id,
-        doctorId: demoDoctor.id,
+        doctorId: queueDoctor.id,
         date: today,
         time,
         reason: p.patientIdx === 0 ? 'Persistent cough' : (REASONS[i % REASONS.length] ?? null),
@@ -460,7 +437,7 @@ export function createMockDb(now: Date = new Date(), seed = DEFAULT_SEED, perBra
       queue.push({
         id: nextId('q'),
         appointmentId: appt.id,
-        doctorId: demoDoctor.id,
+        doctorId: queueDoctor.id,
         patientId: patient.id,
         number: i + 1,
         priority: p.priority,
@@ -533,14 +510,6 @@ export function createMockDb(now: Date = new Date(), seed = DEFAULT_SEED, perBra
       password: null,
       patientId: DEMO_PATIENT_ID,
     },
-    ...doctors.map((d) => ({
-      id: d.userId,
-      role: 'DOCTOR',
-      fullName: d.fullName,
-      email: d.email,
-      password: null,
-      doctorId: d.id,
-    })),
     { id: 'u-staff-1', role: 'RECEPTIONIST', fullName: 'Reception Demo', email: DEMO_EMAILS.staff, password: null },
   ];
 
@@ -577,13 +546,6 @@ export function nextSeq(prefix: string): string {
   const d = getDb();
   d.seq += 1;
   return `${prefix}-${d.seq}`;
-}
-
-/** "Kasun P." — first name and last initial, as shown in queue lists. */
-export function queueDisplayName(fullName: string): string {
-  const last = lastName(fullName);
-  const first = firstName(fullName);
-  return first === last ? first : `${first} ${last[0] ?? ''}.`;
 }
 
 export function queueNumberLabel(letter: string, n: number): string {

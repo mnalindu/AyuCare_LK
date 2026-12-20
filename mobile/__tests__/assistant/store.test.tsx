@@ -159,7 +159,7 @@ describe('A1 assistant store', () => {
 
   it('maps session state to an audience', () => {
     expect(audienceFor('signedIn', 'PATIENT')).toBe('patient');
-    expect(audienceFor('signedIn', 'DOCTOR')).toBe('doctor');
+    expect(audienceFor('signedIn', 'DOCTOR')).toBe('signedOut');
     expect(audienceFor('signedOut', 'PATIENT')).toBe('signedOut');
     expect(audienceFor('loading', null)).toBe('signedOut');
   });

@@ -98,15 +98,13 @@ describe('assistant knowledge base', () => {
 
   it('marks role-specific areas with the right audience', () => {
     for (const entry of knowledgeByArea.patient) expect(entry.audience).toBe('patient');
-    for (const entry of knowledgeByArea.doctor) expect(entry.audience).toBe('doctor');
     for (const entry of knowledgeByArea.boundaries) expect(entry.audience).toBe('everyone');
   });
 
-  it('patient and doctor answers only link to their own screens', () => {
+  it('no answer links to a doctor screen', () => {
     for (const entry of knowledgeBase) {
       for (const action of entry.actions ?? []) {
-        if (entry.audience === 'patient') expect(action.route.startsWith('/doctor')).toBe(false);
-        if (entry.audience === 'doctor') expect(action.route.startsWith('/doctor')).toBe(true);
+        expect(action.route.startsWith('/doctor')).toBe(false);
       }
     }
   });
@@ -134,13 +132,6 @@ describe('assistant knowledge base', () => {
       'edit-profile',
       'change-password',
       'sign-out',
-      'doctor-today',
-      'doctor-appointments',
-      'doctor-call-next',
-      'doctor-consultation-actions',
-      'doctor-queue-conflict',
-      'doctor-schedule',
-      'doctor-profile',
       'theme',
       'search',
       'offline',

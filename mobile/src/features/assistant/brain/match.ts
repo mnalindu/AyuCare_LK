@@ -111,7 +111,6 @@ export function rankEntries(
 export const FALLBACK_TOPICS: Readonly<Record<AssistantAudience, readonly string[]>> = {
   signedOut: ['choose-hospital', 'sign-in', 'create-account', 'what-is-ayucare'],
   patient: ['book-appointment', 'view-appointments', 'queue-number', 'switch-hospital'],
-  doctor: ['doctor-today', 'doctor-call-next', 'doctor-schedule', 'doctor-profile'],
 };
 
 function titleOf(id: string, entries: readonly KnowledgeEntry[]): string | null {

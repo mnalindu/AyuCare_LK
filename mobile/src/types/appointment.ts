@@ -42,21 +42,6 @@ export const AppointmentSchema = z.object({
 });
 export type Appointment = z.infer<typeof AppointmentSchema>;
 
-export const DoctorAppointmentActionSchema = z.enum(['MARK_COMPLETED', 'MARK_NO_SHOW']);
-export type DoctorAppointmentAction = z.infer<typeof DoctorAppointmentActionSchema>;
-
-/** Appointment as the doctor sees it (`/doctor/appointments`). */
-export const DoctorAppointmentSchema = z.object({
-  id: z.string(),
-  date: IsoDateSchema,
-  time: TimeSchema,
-  reason: z.string().nullable(),
-  status: AppointmentStatusSchema,
-  patient: z.object({ id: z.string(), fullName: z.string() }),
-  allowedActions: z.array(DoctorAppointmentActionSchema),
-});
-export type DoctorAppointment = z.infer<typeof DoctorAppointmentSchema>;
-
 export type BookAppointmentInput = {
   doctorId: string;
   date: string;

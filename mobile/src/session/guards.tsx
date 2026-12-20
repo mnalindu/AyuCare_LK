@@ -28,10 +28,8 @@ export function RequireRole({ role, children }: { role: MobileRole; children: Re
 }
 
 /** Path to the home screen for a role. */
-export function homeFor(role: string | undefined): '/home' | '/doctor/today' | '/sign-in' {
-  if (role === 'PATIENT') return '/home';
-  if (role === 'DOCTOR') return '/doctor/today';
-  return '/sign-in';
+export function homeFor(role: string | undefined): '/home' | '/sign-in' {
+  return role === 'PATIENT' ? '/home' : '/sign-in';
 }
 
 const useStyles = createThemedStyles(({ colors }) => ({

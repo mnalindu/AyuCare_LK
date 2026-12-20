@@ -90,7 +90,7 @@ describe('V5 sessions and query keys per branch', () => {
     expect((await tokenStore.load()).tokens?.accessToken).toBe('tok-w');
   });
 
-  it('every patient and doctor query key includes the branch id', () => {
+  it('every patient query key includes the branch id', () => {
     const b = 'branch-x';
     const keys = [
       queryKeys.public.doctors(b),
@@ -102,13 +102,6 @@ describe('V5 sessions and query keys per branch', () => {
       queryKeys.patient.availability(b, 'd', '2026-12-10', '2026-12-11'),
       queryKeys.patient.slots(b, 'd', '2026-12-10'),
       queryKeys.patient.queue(b),
-      queryKeys.doctor.profile(b),
-      queryKeys.doctor.appointments(b),
-      queryKeys.doctor.appointmentList(b, 'f', 't', ''),
-      queryKeys.doctor.appointment(b, 'a1'),
-      queryKeys.doctor.patientSummary(b, 'p1'),
-      queryKeys.doctor.queue(b),
-      queryKeys.doctor.schedule(b, 'f', 't'),
     ];
     for (const key of keys) expect(key[1]).toBe(b);
   });
@@ -144,7 +137,7 @@ describe('V5 branch switch', () => {
     await renderWithProviders(<SwitchProbe onReady={(x) => (s = x)} />, client);
     await waitFor(() => expect(screen.getByText('signedOut')).toBeTruthy());
     await act(async () => {
-      await s?.signInDemo('PATIENT');
+      await s?.signInDemo();
     });
     expect(screen.getByText('signedIn')).toBeTruthy();
     client.setQueryData(queryKeys.patient.profile(WATTALA.id), { secret: true });
@@ -216,12 +209,12 @@ describe('V5 per-branch mock data', () => {
 
   it('demo sign-in works per branch and a token from one branch is rejected by another', async () => {
     await selectBranch(WATTALA);
-    await signInAs('DOCTOR');
-    const profile = await mockApi.doctor.getProfile();
-    expect(profile.fullName).toBe(getDb('hemas-wattala').doctors[0]?.fullName);
+    await signInAs('PATIENT');
+    const profile = await mockApi.patient.getProfile();
+    expect(profile.fullName).toBe(getDb('hemas-wattala').patients[0]?.fullName);
     const token = tokenStore.getAccessToken() ?? '';
     await selectBranch(NARAHENPITA);
-    await tokenStore.save({ accessToken: token, refreshToken: null }, { id: 'u-doc-1', role: 'DOCTOR', fullName: 'x' });
-    await expect(mockApi.doctor.getProfile()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
+    await tokenStore.save({ accessToken: token, refreshToken: null }, { id: 'u-pat-1', role: 'PATIENT', fullName: 'x' });
+    await expect(mockApi.patient.getProfile()).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
   });
 });

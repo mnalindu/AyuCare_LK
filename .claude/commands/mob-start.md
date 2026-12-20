@@ -9,5 +9,5 @@ Mobile app preflight. Do not change any files.
 3. If `mobile/` exists, run the gate inside it (`npx tsc --noEmit`, `npx expo lint`, `npm test`) and report pass/fail with the first error only.
 4. Say which command to run next:
    - no `mobile/` → create branch `feat/mobile-foundation` and run `/mob-foundation`
-   - foundation merged → `/mob-patient all` on `feature/mobile-patient-app` or `/mob-doctor all` on `feature/mobile-doctor-app`
+   - foundation merged → `/mob-patient all` on `feature/mobile-patient-app`
 5. Output at most 10 lines.

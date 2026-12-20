@@ -4,7 +4,7 @@ import type { Api } from '@/api/contract';
 import type { Branch, SessionUser } from '@/types';
 
 /** Who the assistant is talking to. Decides which help topics and live answers apply. */
-export type AssistantAudience = 'signedOut' | 'patient' | 'doctor';
+export type AssistantAudience = 'signedOut' | 'patient';
 
 /** A button under an assistant message that opens an existing screen (never changes data itself). */
 export type AssistantAction = {
@@ -69,7 +69,7 @@ export type BrainContext = {
  */
 export type LiveDataContext = {
   queryClient: QueryClient;
-  api: Pick<Api, 'patient' | 'doctor' | 'queue' | 'public'>;
+  api: Pick<Api, 'patient' | 'queue' | 'public'>;
   user: SessionUser | null;
   branch: Branch | null;
   online: boolean;

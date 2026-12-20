@@ -141,13 +141,6 @@ export function formatTimestamp(iso: string): string {
   return `${formatDate(todayColombo(instant), 'medium')}, ${formatTime12(nowTimeColombo(instant))}`;
 }
 
-/** Whole minutes elapsed since an ISO timestamp (never negative). */
-export function minutesSince(iso: string, now: Date = new Date()): number {
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return 0;
-  return Math.max(0, Math.floor((now.getTime() - t) / MS_PER_MINUTE));
-}
-
 /** Age in whole years on `today`. */
 export function ageOn(dateOfBirth: string, today: string = todayColombo()): number {
   const [by, bm, bd] = dateOfBirth.split('-').map(Number);

@@ -83,7 +83,7 @@ describe('P1 session', () => {
     await renderWithProviders(<SessionProbe onReady={(x) => (s = x)} />);
     await waitFor(() => expect(screen.getByText('signedOut')).toBeTruthy());
     await act(async () => {
-      await expect(s?.signIn('DOCTOR', { email: 'reception.demo@example.com', password: 'x' })).rejects.toThrow(
+      await expect(s?.signIn({ email: 'reception.demo@example.com', password: 'x' })).rejects.toThrow(
         'Use the AyuCare staff web portal.',
       );
     });
@@ -96,7 +96,7 @@ describe('P1 session', () => {
     await renderWithProviders(<SessionProbe onReady={(x) => (s = x)} />, client);
     await waitFor(() => expect(screen.getByText('signedOut')).toBeTruthy());
     await act(async () => {
-      await s?.signInDemo('PATIENT');
+      await s?.signInDemo();
     });
     expect(screen.getByText('signedIn')).toBeTruthy();
     client.setQueryData(['patient', 'profile'], { secret: true });
@@ -112,7 +112,7 @@ describe('P1 session', () => {
   it('restores the session after an app restart', async () => {
     await renderWithProviders(<SessionProbe onReady={() => undefined} />);
     await waitFor(() => expect(screen.getByText('signedOut')).toBeTruthy());
-    const res = await mockApi.auth.demoLogin('PATIENT');
+    const res = await mockApi.auth.demoLogin();
     await tokenStore.save({ accessToken: res.accessToken, refreshToken: res.refreshToken }, res.user);
     screen.unmount();
     await renderWithProviders(<SessionProbe onReady={() => undefined} />);

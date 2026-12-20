@@ -2,7 +2,7 @@ import { mockApi } from '@/api/mock';
 import { DEMO_EMAILS, getDb } from '@/api/mock/db';
 import { tokenStore } from '@/session/tokenStore';
 
-import { FIXED_NOW, setupMock, signInAs } from '../helpers';
+import { setupMock, signInAs } from '../helpers';
 
 beforeEach(async () => {
   setupMock();
@@ -11,12 +11,12 @@ beforeEach(async () => {
 
 describe('mock auth', () => {
   it('signs in demo users and rejects unknown emails', async () => {
-    const res = await mockApi.auth.demoLogin('PATIENT');
+    const res = await mockApi.auth.demoLogin();
     expect(res.user.role).toBe('PATIENT');
-    await expect(mockApi.auth.login('PATIENT', { email: 'nobody@example.com', password: 'x' })).rejects.toMatchObject({
+    await expect(mockApi.auth.login({ email: 'nobody@example.com', password: 'x' })).rejects.toMatchObject({
       code: 'UNAUTHORIZED',
     });
-    const staff = await mockApi.auth.login('DOCTOR', { email: DEMO_EMAILS.staff, password: 'x' });
+    const staff = await mockApi.auth.login({ email: DEMO_EMAILS.staff, password: 'x' });
     expect(staff.user.role).toBe('RECEPTIONIST');
   });
 
@@ -33,10 +33,10 @@ describe('mock auth', () => {
       email: 'claimed@example.com',
       password: 'longpassword1',
     });
-    await expect(mockApi.auth.login('PATIENT', { email: 'claimed@example.com', password: 'wrong' })).rejects.toMatchObject({
+    await expect(mockApi.auth.login({ email: 'claimed@example.com', password: 'wrong' })).rejects.toMatchObject({
       code: 'UNAUTHORIZED',
     });
-    const ok = await mockApi.auth.login('PATIENT', { email: 'claimed@example.com', password: 'longpassword1' });
+    const ok = await mockApi.auth.login({ email: 'claimed@example.com', password: 'longpassword1' });
     expect(ok.user.fullName).toBe(p.fullName);
   });
 
@@ -71,8 +71,10 @@ describe('mock patient scoping and booking', () => {
     await expect(mockApi.patient.getAppointment(other.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('forbids doctor endpoints for patients', async () => {
-    await expect(mockApi.queue.getDoctorQueue()).rejects.toMatchObject({ code: 'FORBIDDEN' });
+  it('offers no doctor functions', () => {
+    expect(Object.keys(mockApi).sort()).toEqual(['auth', 'patient', 'public', 'queue']);
+    expect(Object.keys(mockApi.queue)).toEqual(['getMyQueue']);
+    expect(getDb().users.filter((u) => u.role === 'DOCTOR')).toEqual([]);
   });
 
   it('books a free slot, then returns 409 when it is taken', async () => {
@@ -101,6 +103,12 @@ describe('mock patient scoping and booking', () => {
     }
   });
 
+  it('offers no times on a day the doctor is on leave', async () => {
+    const days = await mockApi.patient.getDoctorAvailability('doc-1', '2026-12-14', '2026-12-16');
+    expect(days.map((d) => d.freeCount > 0)).toEqual([true, false, true]);
+    expect(await mockApi.patient.getSlots('doc-1', '2026-12-15')).toEqual([]);
+  });
+
   it('cancels and reschedules only while allowed', async () => {
     const upcoming = await mockApi.patient.listAppointments('upcoming');
     const changeable = upcoming.find((a) => a.canCancel);
@@ -118,59 +126,5 @@ describe('mock patient scoping and booking', () => {
     expect(q?.patientsAhead).toBe(2);
     expect(q?.estimatedWaitMinutes).toBe(30);
     expect(JSON.stringify(q)).not.toMatch(/Kasun|Tharindu|Dilshan|Sachini|Mohamed/);
-  });
-});
-
-describe('mock doctor queue', () => {
-  beforeEach(async () => {
-    await signInAs('DOCTOR');
-  });
-
-  it('calls next, starts, completes and enforces 409 on double call', async () => {
-    let q = await mockApi.queue.getDoctorQueue();
-    expect(q.canCallNext).toBe(true);
-    q = await mockApi.queue.callNext();
-    expect(q.current?.status).toBe('CALLED');
-    expect(q.current?.allowedActions).toEqual(['START', 'SKIP']);
-    await expect(mockApi.queue.callNext()).rejects.toMatchObject({ status: 409 });
-    const id = q.current?.id ?? '';
-    q = await mockApi.queue.updateQueueEntry(id, 'START');
-    expect(q.current?.status).toBe('IN_CONSULTATION');
-    await expect(mockApi.queue.updateQueueEntry(id, 'START')).rejects.toMatchObject({ status: 409 });
-    q = await mockApi.queue.updateQueueEntry(id, 'COMPLETE');
-    expect(q.current).toBeNull();
-    const appt = getDb().appointments.find((a) => getDb().queue.find((e) => e.id === id)?.appointmentId === a.id);
-    expect(appt?.status).toBe('COMPLETED');
-  });
-
-  it('only lists the doctor’s own appointments and exposes allowedActions', async () => {
-    const today = '2026-12-10';
-    const list = await mockApi.doctor.listAppointments({ from: today, to: today });
-    expect(list.length).toBe(10);
-    for (const a of list) expect(getDb().appointments.find((x) => x.id === a.id)?.doctorId).toBe('doc-1');
-    const checkedIn = list.find((a) => a.status === 'CHECKED_IN');
-    expect(checkedIn?.allowedActions).toEqual(['MARK_COMPLETED', 'MARK_NO_SHOW']);
-    const completed = list.find((a) => a.status === 'COMPLETED');
-    expect(completed?.allowedActions).toEqual([]);
-  });
-
-  it('refuses summaries for patients not booked with this doctor', async () => {
-    const unbooked = getDb().patients.find(
-      (p) => !getDb().appointments.some((a) => a.patientId === p.id && a.doctorId === 'doc-1'),
-    );
-    if (unbooked) {
-      await expect(mockApi.doctor.getPatientSummary(unbooked.id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    }
-    const booked = await mockApi.doctor.getPatientSummary('pat-1');
-    expect(booked.fullName).toBe('Nimali Senanayake');
-  });
-
-  it('returns a schedule with leave days marked', async () => {
-    const s = await mockApi.doctor.getSchedule('2026-12-10', '2026-12-16');
-    expect(s.days).toHaveLength(7);
-    const leave = s.days.find((d) => d.date === '2026-12-15');
-    expect(leave?.available).toBe(false);
-    expect(leave?.note).toBe('On leave');
-    expect(FIXED_NOW).toBeDefined();
   });
 });

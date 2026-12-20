@@ -41,7 +41,7 @@
       "id": "S01",
       "phase": "Setup",
       "title": "Remove the doctor part from the app",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "S00"
       ],
@@ -54,57 +54,57 @@
           "id": "S01.1",
           "verify": "test",
           "text": "Sign-in shows no Patient/Doctor switch and no demo doctor button, and a patient can still sign in",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/patients-only.test.tsx::shows no Patient/Doctor switch and no demo doctor button"
         },
         {
           "id": "S01.2",
           "verify": "test",
           "text": "A doctor or other staff account is refused with 'Use the AyuCare staff web portal.' and nothing is stored",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/patients-only.test.tsx::account with the staff portal message and stores nothing"
         },
         {
           "id": "S01.3",
           "verify": "test",
           "text": "A stored doctor session from an older app version is cleared at start and the landing page opens",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/patients-only.test.tsx::is cleared at start and the landing page opens"
         },
         {
           "id": "S01.4",
           "verify": "test",
           "text": "No route under /doctor exists and APP_ROUTES matches the route files",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/patients-only.test.tsx::has no route under /doctor"
         },
         {
           "id": "S01.5",
           "verify": "test",
           "text": "The assistant has only signedOut and patient audiences and never offers a doctor screen",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/patients-only.test.tsx::has only the signedOut and patient audiences"
         },
         {
           "id": "S01.6",
           "verify": "test",
           "text": "Live queue in demo mode still moves forward by itself after the doctor functions are removed",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/patients-only.test.tsx::still moves forward by itself until the patient is called and seen"
         },
         {
           "id": "S01.7",
           "verify": "review",
           "text": "Patients can still find doctors, open a doctor profile and book; no shared component was deleted",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Booking, search and DoctorProfileSheet.tsx code kept, their tests pass; no file under mobile/src/components changed; confirmed by the reviewer"
         },
         {
           "id": "S01.8",
           "verify": "review",
           "text": "Every deleted or edited test is listed in PROGRESS.md with the reason; no patient test was weakened",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "PROGRESS.md, table Changed or removed old tests, lists all 9 files with reasons; the reviewer found no weakened patient assertion"
         },
         {
           "id": "S01.9",
@@ -113,7 +113,8 @@
           "passes": false,
           "evidence": ""
         }
-      ]
+      ],
+      "completedAt": "2026-12-20T13:16:34.970Z"
     },
     {
       "id": "S02",

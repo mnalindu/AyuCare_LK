@@ -51,7 +51,7 @@ export default function ChooseDate() {
           isDisabled={(date) => (free.get(date) ?? 0) === 0}
           caption={(date) => {
             const n = free.get(date) ?? 0;
-            return n > 0 ? t('doctor.schedule.free', { count: n }) : '—';
+            return n > 0 ? t('book.freeCount', { count: n }) : '—';
           }}
         />
       )}

@@ -32,7 +32,6 @@ export function detectSmallTalk(input: string, assistantName: string): SmallTalk
 const STARTER_TOPICS: Readonly<Record<AssistantAudience, readonly string[]>> = {
   signedOut: ['Choose hospital', 'How do I sign in?', 'What is AyuCare?'],
   patient: ['Book appointment', 'My next appointment', 'My queue'],
-  doctor: ["Today's summary", 'Call next patient', 'My schedule'],
 };
 
 function smallTalkResult(id: SmallTalkId, ctx: BrainContext): BrainResult {
@@ -74,14 +73,14 @@ export class LocalBrain implements AssistantBrain {
     const text = input.trim();
     if (!text) return fallbackResult(context.audience, 0, this.entries);
 
-    const safety = checkSafety(text, context.audience);
+    const safety = checkSafety(text);
     if (safety && safety.kind !== 'bookingWithSymptom') return safetyResult(safety.kind, context.audience);
 
     if (!safety) {
       const small = detectSmallTalk(text, context.assistantName);
       if (small) return smallTalkResult(small, context);
 
-      const live = detectLiveIntent(text, context.audience);
+      const live = detectLiveIntent(text);
       if (live) return runLiveIntent(live, { input: text, audience: context.audience, live: context.live });
     }
 

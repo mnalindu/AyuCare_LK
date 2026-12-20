@@ -18,7 +18,7 @@ export const gettingStartedEntries: KnowledgeEntry[] = [
     answer:
       'AyuCare connects you to the hospital branch you choose. Your appointments and queue status come straight from that hospital.\n' +
       'Patients can book, reschedule and cancel appointments and follow the live queue on the day.\n' +
-      'Doctors can see today, their appointments, their queue and their schedule.',
+      'The app is for patients. Doctors and other staff use the AyuCare staff web portal.',
     actions: [{ label: 'Choose hospital', route: '/branch-picker' }],
     related: ['choose-hospital', 'sign-in', 'create-account'],
   },
@@ -109,9 +109,8 @@ export const gettingStartedEntries: KnowledgeEntry[] = [
     ],
     answer:
       '1. Choose your hospital first (the sign-in screen shows "Signing in to" your branch; tap "Change" to pick another).\n' +
-      '2. Choose "Patient" or "Doctor" at the top.\n' +
-      '3. Enter your Email and Password, then tap "Sign in".\n' +
-      'Doctors use the same account as the staff web portal. If it says "Email or password is incorrect.", check both, or tap "Forgot password?".',
+      '2. Enter your Email and Password, then tap "Sign in".\n' +
+      'This app is for patients. Doctors and other staff use the AyuCare staff web portal. If it says "Email or password is incorrect.", check both, or tap "Forgot password?".',
     actions: [
       { label: 'Sign in', route: '/sign-in' },
       { label: 'Choose hospital', route: '/branch-picker' },
