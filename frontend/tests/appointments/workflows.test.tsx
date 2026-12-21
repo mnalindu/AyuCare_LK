@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
 import { ToastProvider } from '@/components/ui/toast';
 import { SprintAccessProvider } from '@/components/layout/sprint-access';
@@ -17,7 +17,8 @@ const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 function mount(element: React.ReactNode, role = StaffRole.RECEPTIONIST) { return render(<ToastProvider><SprintAccessProvider role={role}>{element}</SprintAccessProvider></ToastProvider>); }
 function nextDay() { let date = addDays(clinicToday(), 1); while (new Date(`${date}T12:00:00Z`).getUTCDay() === 0) date = addDays(date, 1); return date; }
-beforeEach(() => { localStorage.clear(); push.mockClear(); });
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-15T00:30:00Z')); localStorage.clear(); push.mockClear(); });
+afterEach(() => vi.useRealTimers());
 
 describe('Appointment frontend workflows', () => {
   it('validates missing booking fields', async () => {

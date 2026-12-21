@@ -1,11 +1,11 @@
 # AyuCare LK
 
 **Integrated Clinic & Dispensary Management System**  
-**Sprint 01 — Project Foundation & Patient Management**
+**Sprint 01 foundation and Sprint 02 local full-stack verification**
 
 AyuCare LK is a proposed web-based healthcare management platform for primary-care clinics and attached dispensaries in Sri Lanka. The platform aims to connect patient registration, appointments, clinical consultations, electronic prescriptions, pharmacy inventory, dispensing, billing, and reporting through secure, role-based workflows.
 
-> **Project status:** Under development. This README documents the **Sprint 01 target and setup conventions**. A listed feature or endpoint is not necessarily implemented; verify against the current code and API documentation before marking work complete.
+> **Project status:** Sprint 02 passed local synthetic system verification, but AyuCare LK remains under development and is not a production clinical deployment. See the [Sprint 02 final report](./docs/sprint-02-final-report.md) for implemented scope, actual tests and deployment blockers. Older sections below retain Sprint 01 planning context.
 
 ## Sprint 01 goal
 
@@ -24,14 +24,14 @@ Establish a functioning full-stack foundation and demonstrate this workflow usin
 
 ### Beyond Sprint 01
 
-Subsequent phases are planned to cover appointments and queues, consultations, prescriptions, medicine inventory, dispensing, POS/billing, and reporting. Four selected innovations are also part of the wider project roadmap:
+Sprint 02 implemented appointments and queues, consultations, and electronic prescriptions. Medicine inventory, dispensing, POS/billing, reporting and the following wider innovations remain future work:
 
 1. **Intelligent Queue & Waiting-Time Prediction** — estimated consultation waiting times.
 2. **Secure QR Patient Journey Pass** — secure, authorized visit tracking across service points.
 3. **Multilingual Medication Instructions** — clinically reviewed Sinhala, Tamil, and English instructions.
 4. **Offline-Resilient Clinic Operations** — safe synchronization of selected low-risk operations during connectivity interruptions.
 
-These are **not Sprint 01 implementation commitments**.
+These innovations are **not Sprint 01 or Sprint 02 implementation commitments**; the Sprint 02 queue prediction is an explainable heuristic, not an ML service.
 
 ## Technology stack
 
@@ -95,6 +95,35 @@ All members contribute to integration, documentation, testing, and review. Actua
 
 ## Getting started (local development)
 
+### Full-stack Docker (Sprint 02 Phase 11)
+
+The root `docker-compose.yml` runs PostgreSQL, a one-shot Prisma migration job, the NestJS backend, and the Next.js frontend. The frontend is available at `http://localhost:3000` and the API health endpoint at `http://localhost:3002/api/v1/health` by default; both ports bind to loopback only. PostgreSQL is not published to the host. Browser requests use the same-origin Next.js `/api/*` routes; only the Next.js container uses `BACKEND_API_URL=http://backend:3001/api/v1` internally. Never set this URL to `localhost` inside a container.
+
+Copy `.env.docker.example` to the Git-ignored `.env.docker`, replace both placeholder secrets with independent strong random values, and keep `POSTGRES_DB` and `POSTGRES_USER` consistent with an existing Docker volume. Use URL-safe characters for `POSTGRES_PASSWORD`, since Compose constructs the Prisma connection URL from it. For loopback HTTP, set `SESSION_COOKIE_SECURE=false`; for an HTTPS deployment, set it to `true` and set `FRONTEND_ORIGINS` to the exact public frontend origin. Do not commit or print `.env.docker` or output of `docker compose config` without `--quiet`.
+
+```powershell
+Copy-Item .env.docker.example .env.docker
+# Edit .env.docker locally before continuing.
+docker compose --env-file .env.docker config --quiet
+docker compose --env-file .env.docker build
+docker compose --env-file .env.docker up -d --no-build
+docker compose --env-file .env.docker ps
+```
+
+The database keeps the existing `ayucare-sprint02_postgres_data` named volume. `migrate` waits for a healthy database and executes `prisma migrate deploy`; the backend waits for successful migrations, and the frontend waits for a healthy backend. Review migration SQL and back up important data before upgrades. Never use `docker compose down -v` on a database you want to retain. `docker compose restart db backend frontend` preserves the volume. No staff accounts are created automatically; seed only synthetic development accounts using the documented backend tooling.
+
+To repeat the synthetic appointment-to-queue-to-consultation smoke check against the running stack, use `Get-Content -Raw scripts/verify-docker-fullstack.cjs | docker exec -i ayucare-sprint02-backend-1 node` in PowerShell. It creates synthetic `.test` staff/patient records in the Docker database. Do not use it against a production database. See [Sprint 02 progress](./docs/sprint-02-progress.md) for actual Phase 11 verification results.
+
+### Full-stack CI/CD (Sprint 02 Phase 12)
+
+The existing [CI workflow](./.github/workflows/web-ci.yml) now runs frontend and backend checks in one job on pull requests to `main` and pushes to `main` or `v*` tags. It installs from both lockfiles, caches npm downloads, runs frontend lint/typecheck/tests and backend format/lint/typecheck/tests against an isolated PostgreSQL service, builds both applications, then builds both Docker images. CI uses test-only credentials and read-only repository permissions; no deployment secrets are provided to pull requests. The required status-check name is now **Full-stack checks**.
+
+The existing [CD workflow](./.github/workflows/web-cd.yml) remains publish-only: after a successful same-repository CI **push** run, it verifies the tested commit is on `main` and publishes matching `backend` and `frontend` GHCR images tagged `sha-<full commit>`, plus a matching `vX.Y.Z` tag if present. It does not deploy automatically. [Staging Compose](./deploy/staging/compose.yml) and its [runbook](./deploy/staging/README.md) are templates for a separately approved host; no host, GitHub Environment, registry access, HTTPS reverse proxy, or deployment secrets are configured here. Before deployment, configure those requirements, protect **Full-stack checks** on `main`, review migrations and take a database backup, then verify both image SHAs and health checks. Local verification results and outstanding requirements are recorded in [Sprint 02 progress](./docs/sprint-02-progress.md).
+
+### Final Sprint 02 verification (Phase 13)
+
+The local synthetic appointment-to-queue-to-consultation workflow passed through the Next.js BFF, including conflict rejection, rescheduling/cancellation, queue prediction, waiting-room privacy, medical history and prescription finalization. Frontend Vitest passed **140/140** tests and backend Jest passed **53/53** against an isolated PostgreSQL test database; both production builds passed. Docker services remained healthy and a completed synthetic appointment persisted after restart. Reproduce the synthetic workflow with `Get-Content -Raw scripts/verify-sprint02-final.cjs | docker exec -i ayucare-sprint02-backend-1 node` in PowerShell, but **never against a production database**. See the [final report](./docs/sprint-02-final-report.md) for the evidence and untested/deployment requirements. Browser UI automation and remote GitHub Actions/GHCR/staging execution were not performed.
+
 ### Prerequisites
 
 - Node.js and npm compatible with the repository's `package.json` requirements.
@@ -119,7 +148,7 @@ Create a **development-only** database named `ayucare_db` in pgAdmin or PostgreS
 
 ### 3. Backend environment
 
-The backend is currently in `AyuCareLK-Member03/backend/`. Copy its `.env.example` to `.env` and set your local database credentials and a unique JWT secret:
+The backend is in `backend/`. Copy its `.env.example` to `.env` and set your local database credentials and a unique JWT secret:
 
 ```dotenv
 NODE_ENV=development
@@ -133,17 +162,17 @@ In PowerShell, run `Copy-Item .env.example .env` from the backend folder, then e
 
 ### 4. Install backend dependencies and prepare the database
 
-Run these commands from `AyuCareLK-Member03/backend/`:
+Run these commands from `backend/`:
 
 ```powershell
-cd AyuCareLK-Member03/backend
+cd backend
 npm ci
 npm run db:validate
 npm run db:status
 npm run db:generate
 ```
 
-If `db:status` reports pending migrations, review the existing database and migration SQL before applying them with `npx prisma migrate deploy`. Do not reset an existing database. To log in, configure a synthetic development staff account as described in the [backend README](./AyuCareLK-Member03/backend/README.md) and run `npm run db:seed:dev`.
+If `db:status` reports pending migrations, review the existing database and migration SQL before applying them with `npx prisma migrate deploy`. Do not reset an existing database. To log in, configure a synthetic development staff account as described in the [backend README](./backend/README.md) and run `npm run db:seed:dev`.
 
 Then start the backend:
 
@@ -239,15 +268,3 @@ Sprint 01 is planned as **Project Foundation & Patient Management**, with a prop
 ## Data protection and project disclaimer
 
 AyuCare LK is a software engineering project and is **not yet a production-ready clinical system**. Patient records, prescribing, dispensing, payments, offline synchronization, and multilingual medical instructions require further validation, security assessment, clinical oversight where applicable, and compliance review before real-world deployment.
-
-
-## Sprint 02 frontend delivery
-
-Appointment management and queue management are implemented on separate local feature branches and combined on `integration/sprint02-frontend`. New scheduling data is explicitly synthetic and browser-local; existing authentication and patient APIs remain real.
-
-- [Complete implementation report, commits and validation](docs/SPRINT02_IMPLEMENTATION_REPORT.md)
-- [Frontend architecture, routes and runbook](docs/SPRINT02_ARCHITECTURE.md)
-- [Proposed appointment API](docs/SPRINT02_APPOINTMENT_API.md)
-- [Proposed queue API](docs/SPRINT02_QUEUE_API.md)
-
-No push or main merge was performed. Real sign-in requires the existing backend and a provisioned staff account. Application visual review remains a manual QA step; see the report for the tool/backend limitations.

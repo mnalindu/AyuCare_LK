@@ -1,5 +1,5 @@
 import React from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '@/components/ui/toast';
 import { SprintAccessProvider } from '@/components/layout/sprint-access';
@@ -12,7 +12,8 @@ import { callNextPatient, getQueue, getQueueEntry, getWaitingRoomDisplay, queueS
 import { clinicToday, addDays } from '@/lib/demo/dates';
 vi.mock('next/navigation', () => ({ usePathname: () => '/queue/waiting-room', useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 function mount(element: React.ReactNode, role = StaffRole.RECEPTIONIST) { return render(<ToastProvider><SprintAccessProvider role={role}>{element}</SprintAccessProvider></ToastProvider>); }
-beforeEach(() => localStorage.clear());
+beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-15T00:30:00Z')); localStorage.clear(); });
+afterEach(() => vi.useRealTimers());
 describe('Queue frontend workflows', () => {
   it('finds eligible appointments and checks in once with a demo queue number', async () => {
     mount(<PatientCheckInForm />);

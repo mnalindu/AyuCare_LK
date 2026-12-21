@@ -6,3 +6,5 @@ coverage/
 .env.*
 !.env.example
 src/generated/prisma/
+.local-backups/
+.local-login/

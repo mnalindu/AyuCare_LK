@@ -1,2 +1,2 @@
-import { QueueDashboard } from '@/features/queue/components/queue-dashboard';
-export default function QueuePage() { return <QueueDashboard />; }
+import { LiveQueueDashboard } from '@/features/integration/queue';
+export default function QueuePage() { return <LiveQueueDashboard />; }

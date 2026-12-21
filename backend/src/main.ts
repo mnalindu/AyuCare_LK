@@ -10,6 +10,7 @@ import type { AppEnv } from './config/env';
 
 export async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
+  app.enableShutdownHooks();
   const config = app.get(ConfigService<AppEnv, true>);
   app.setGlobalPrefix('api/v1');
   app.use(helmet());
