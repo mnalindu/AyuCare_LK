@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 concurrency:
   group: fullstack-cd-${{ github.event.workflow_run.head_sha }}
