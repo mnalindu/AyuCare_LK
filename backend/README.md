@@ -1,16 +1,10 @@
 # AyuCare LK backend (Sprint 01)
 
-## Sprint 02 Appointment backend
+## Sprint 02 Phase 01 database foundation
 
-Appointment and Doctor Schedule endpoints are implemented under `/api/v1/appointments` and `/api/v1/doctor-schedules`; see `../docs/sprint-02-api-contracts.md` for roles, validation and minimal Postman examples. Keep `DATABASE_URL` in untracked `.env`. Review and back up a populated database before `npx prisma migrate deploy`; never reset it. The targeted PostgreSQL HTTP tests require a separate `ayucare_sprint02_test` database and `SPRINT02_TEST_DATABASE_URL` pointing to it. Do not point that test variable at your development or production database.
+The additive `20261210130000_sprint02_foundation` migration adds doctor schedules, appointments, queue entries/predictions, clinical encounters/timings and prescriptions/items. It does not change the Sprint 01 staff and patient tables. The schema includes composite foreign keys so queue entries, encounters and prescriptions cannot cite a different patient or doctor from their parent appointment/encounter. Appointment and schedule interval checks, queue-position uniqueness, and basic timing/item checks live in migration SQL. API/business modules are not implemented in this phase; proposed contracts are in `../docs/sprint-02-api-contracts.md`.
 
-## Sprint 02 Queue backend
-
-Queue/check-in/call-next/consultation timing and privacy-safe waiting-room APIs are implemented in `src/queue/`. See `../docs/sprint-02-api-contracts.md` for exact endpoints, transitions, prediction formula and Postman examples. `QUEUE_FALLBACK_MINUTES` is optional (default 15, valid 5–120) and controls predictions when fewer than three recent doctor consultations exist. Queue HTTP tests use the same isolated test database as appointment tests. The public waiting-room response contains queue numbers, statuses and estimates only.
-
-## Sprint 02 Clinical backend
-
-Assigned-doctor encounter/history and draft/issued prescription APIs are implemented in `src/clinical/`. See `../docs/sprint-02-api-contracts.md` for roles, validation, doctor-entered medicine representation and Postman examples. Queue-linked encounter completion updates timing, queue and appointment atomically. Clinical tests use synthetic data in the isolated `ayucare_sprint02_test` database. No pharmacy dispensing, billing or automatic medical decision support is implemented.
+On a new development database, review migration status and SQL before `npx prisma migrate deploy`; never reset a populated database. Keep a verified local backup outside Git. After applying, use `npm run db:seed:sprint02` for idempotent synthetic records and `npm run db:verify:sprint02` for a database-backed graph and FK rollback check. The seed requires `NODE_ENV=development` and creates a dedicated `.test` doctor with an unreported random password; it does not modify existing staff accounts. The local backup folder `.local-backups/` is Git-ignored. Do not commit backups or `.env`.
 
 NestJS API foundation with PostgreSQL and Prisma 7.10.1. Staff authentication uses the Prisma-backed user store. The local database has staff and patient tables, and the Patient API supports registration, listing, retrieval, and demographic updates.
 
