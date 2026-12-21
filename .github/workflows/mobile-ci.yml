@@ -138,3 +138,5 @@ jobs:
             sleep 40
             adb shell pidof lk.ayucare.mobile
             ! adb logcat -d -b crash | grep -q 'lk.ayucare.mobile'
+
+# Single Mobile CI workflow
