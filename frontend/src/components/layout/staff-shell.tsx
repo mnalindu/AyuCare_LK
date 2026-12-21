@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Sidebar } from './sidebar';
 import { Topbar } from './topbar';
 import { MobileNav } from './mobile-nav';
@@ -13,6 +14,9 @@ export interface StaffShellProps {
 
 export function StaffShell({ user, children }: StaffShellProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
+  // The protected display surface contains no staff contact/profile chrome.
+  if (pathname === '/queue/waiting-room') return <main className="min-h-screen bg-bg-canvas p-4 sm:p-8">{children}</main>;
 
   return (
     <div className="min-h-screen bg-bg-canvas flex flex-col">

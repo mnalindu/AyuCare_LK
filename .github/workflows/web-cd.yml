@@ -1,8 +1,8 @@
-name: Backend CD
+name: Full-stack CD
 
 on:
   workflow_run:
-    workflows: [Backend CI]
+    workflows: [Full-stack CI]
     types: [completed]
 
 permissions:
@@ -10,18 +10,21 @@ permissions:
   packages: write
 
 concurrency:
-  group: backend-cd-${{ github.event.workflow_run.head_sha }}
+  group: fullstack-cd-${{ github.event.workflow_run.head_sha }}
   cancel-in-progress: false
 
 jobs:
   publish:
-    name: Publish backend image
+    name: Publish backend and frontend images
     if: >-
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
     steps:
       - name: Check out exactly the CI-tested commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -40,14 +43,22 @@ jobs:
           test "$(git rev-parse HEAD)" = "$TESTED_SHA"
           git show-ref --verify --quiet refs/remotes/origin/main
           git merge-base --is-ancestor "$TESTED_SHA" origin/main
-          image="ghcr.io/${GITHUB_REPOSITORY,,}/backend"
+          backend_image="ghcr.io/${GITHUB_REPOSITORY,,}/backend"
+          frontend_image="ghcr.io/${GITHUB_REPOSITORY,,}/frontend"
           {
-            echo "image=$image"
-            echo 'tags<<EOF'
-            echo "$image:sha-$TESTED_SHA"
+            echo 'backend_tags<<EOF'
+            echo "$backend_image:sha-$TESTED_SHA"
             for tag in $(git tag --points-at HEAD); do
               if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-                echo "$image:$tag"
+                echo "$backend_image:$tag"
+              fi
+            done
+            echo EOF
+            echo 'frontend_tags<<EOF'
+            echo "$frontend_image:sha-$TESTED_SHA"
+            for tag in $(git tag --points-at HEAD); do
+              if [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "$frontend_image:$tag"
               fi
             done
             echo EOF
@@ -66,6 +77,15 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
-          tags: ${{ steps.image.outputs.tags }}
+          tags: ${{ steps.image.outputs.backend_tags }}
           cache-from: type=gha,scope=backend
           cache-to: type=gha,mode=max,scope=backend
+      - name: Build and publish frontend image
+        uses: docker/build-push-action@f9f3042f7e2789586610d6e8b85c8f03e5195baf # v7.2.0
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: ${{ steps.image.outputs.frontend_tags }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend

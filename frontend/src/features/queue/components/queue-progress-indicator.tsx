@@ -1,0 +1,2 @@
+import React from 'react';
+export function QueueProgressIndicator({ value }: { value: number }) { return <div className="space-y-2"><div className="flex justify-between text-xs text-text-muted"><span>Consultations completed</span><span>{value}%</span></div><progress aria-label="Consultations completed" max={100} value={value} className="h-2 w-full overflow-hidden rounded-full accent-teal-700" /></div>; }

@@ -50,6 +50,30 @@ services:
     restart: unless-stopped
     networks: [staging_backend]
 
+  frontend:
+    image: ${FRONTEND_IMAGE:?Use a reviewed SHA/versioned GHCR frontend image}
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      BACKEND_API_URL: http://backend:3001/api/v1
+      SESSION_COOKIE_NAME: ayucare_session
+      SESSION_COOKIE_SECURE: 'true'
+    ports:
+      - "127.0.0.1:${STAGING_FRONTEND_HOST_PORT:-3004}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    init: true
+    restart: unless-stopped
+    networks: [staging_backend]
+
 networks:
   staging_backend:
 

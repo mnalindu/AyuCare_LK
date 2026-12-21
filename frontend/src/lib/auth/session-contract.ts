@@ -9,12 +9,17 @@ import type { StaffUser } from '@/types/auth';
 export const SESSION_COOKIE_NAME = process.env.SESSION_COOKIE_NAME || 'ayucare_session';
 export const USER_COOKIE_NAME = 'ayucare_user_info';
 
+// HTTPS is the production default; local loopback HTTP deployments opt out explicitly.
+const secureCookie = process.env.SESSION_COOKIE_SECURE === 'false'
+  ? false
+  : process.env.NODE_ENV === 'production' || process.env.SESSION_COOKIE_SECURE === 'true';
+
 /**
  * Options for setting the HttpOnly session cookie.
  */
 export const SESSION_COOKIE_OPTIONS = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === 'production' || process.env.SESSION_COOKIE_SECURE === 'true',
+  secure: secureCookie,
   sameSite: 'lax' as const,
   path: '/',
   maxAge: 900, // 15 minutes matching backend JWT lifetime
@@ -25,7 +30,7 @@ export const SESSION_COOKIE_OPTIONS = {
  */
 export const USER_COOKIE_OPTIONS = {
   httpOnly: false,
-  secure: process.env.NODE_ENV === 'production' || process.env.SESSION_COOKIE_SECURE === 'true',
+  secure: secureCookie,
   sameSite: 'lax' as const,
   path: '/',
   maxAge: 900,

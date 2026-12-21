@@ -81,9 +81,9 @@ export function LoginForm({ expiredNotice = false, onSwitchToSignUp }: LoginForm
     <div className="w-full space-y-5">
       {/* Heading */}
       <div>
-        <h2 className="font-headline text-2xl font-bold text-text-strong tracking-tight">
+        <h1 className="font-headline text-2xl font-bold text-text-strong tracking-tight">
           Sign in to AyuCare
-        </h2>
+        </h1>
         <p className="text-xs text-text-muted mt-1 leading-relaxed">
           Welcome back. Enter your assigned staff credentials to continue.
         </p>

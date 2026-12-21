@@ -17,3 +17,7 @@ Deficiency audit: a reproduced failing regression showed filters retained page t
 Run from `frontend`: `npm.cmd run dev`; frontend at http://localhost:3000. Follow backend/README.md for PostgreSQL, environment, existing staff seeding and backend startup on port 3001. Never commit credentials or local environment files. This checkout has no configured backend .env or installed backend dependencies, so authenticated browser walkthroughs require local backend setup.
 
 Limitations: browser-local synthetic state, not multi-user real-time synchronization; fixed fictional options and recurring schedule template; no backend scheduling endpoints, production idempotency or concurrent transactional booking. Existing real patient pages remain independent. Queue navigation appears only when its module is integrated. Visual browser review and final integration results are documented in the final report.
+
+## Final shared maintenance and integration
+
+Final member branch tip: `466ba1a75d5b3339e74baa2806bc106d7dc713ff`. Maintained common foundation: `ffce6c1eeccb889ef5f5f3d54c2b3dd24d929c41`; the original fork remains 8772cbd. Shared schedule, session recovery and modal-focus fixes were merged into this branch. Final targeted member/auth/accessibility checks: 22 tests passed. The final combined branch passed 135 tests, explicit lint/typecheck and its production build. See [the final implementation report](SPRINT02_IMPLEMENTATION_REPORT.md) for exact validation points, source hashes, limitations and all commits.
