@@ -1346,7 +1346,7 @@
       "id": "B00",
       "phase": "Backend",
       "title": "Bring in the Sprint 02 backend and make the mobile module",
-      "status": "todo",
+      "status": "active",
       "dependsOn": [
         "S03"
       ],
@@ -1360,8 +1360,8 @@
           "id": "B00.1",
           "verify": "review",
           "text": "origin/devops/web-cd is merged into the v3 branch with a merge commit, and the tag baseline/v3-backend marks it",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Review: merge commit 339804a (git merge --no-ff origin/devops/web-cd), tag baseline/v3-backend on it; only conflict AGENTS.md, resolved as the owner chose"
         },
         {
           "id": "B00.2",
