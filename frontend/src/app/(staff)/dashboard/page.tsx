@@ -1,3 +1,6 @@
+import { StaffRole } from '@/types/auth';
+import { SprintGuard } from '@/components/layout/sprint-guard';
+import { ReceptionDashboard } from '@/features/appointments/components/reception-dashboard';
 import React from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -36,6 +39,8 @@ export default async function DashboardPage() {
   if (!user) {
     redirect('/login?reason=session_expired');
   }
+
+  if (user.role === StaffRole.RECEPTIONIST) return <SprintGuard managementOnly><ReceptionDashboard /></SprintGuard>;
 
   // Attempt to fetch real patient count from backend (Zero fabricated metrics!)
   let totalPatients: number | null = null;

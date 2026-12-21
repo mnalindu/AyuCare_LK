@@ -54,7 +54,7 @@ export function Topbar({ user, onOpenMobileMenu }: TopbarProps) {
         </div>
 
         <Badge variant="teal" className="hidden md:inline-flex text-[11px]">
-          Sprint 01
+          Staff portal
         </Badge>
       </div>
 

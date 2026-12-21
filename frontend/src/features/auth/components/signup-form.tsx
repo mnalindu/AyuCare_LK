@@ -79,21 +79,21 @@ export function SignUpForm({ onSwitchToLogin }: SignUpFormProps) {
           Request Staff Access
         </h2>
         <p className="text-xs text-text-muted mt-1 leading-relaxed">
-          Staff onboarding is managed through clinic administration and verified via SLMC clinical credentials.
+          Staff onboarding is managed by your clinic administrator. This form is a local preview; no request is sent.
         </p>
       </div>
 
       {submitted ? (
         <div className="space-y-4">
-          <Alert variant="success" title="Access Request Received">
+          <Alert variant="success" title="Administrator Setup Required">
             <div className="space-y-2 text-xs">
               <p>
-                Your registration request has been routed to the <strong>Colombo Central OP Clinic Administrator</strong> for review and provisioning.
+                No request has been sent or saved. Contact your <strong>Colombo Central OP Clinic Administrator</strong> to arrange access.
               </p>
               <div className="p-2.5 rounded-lg bg-white/60 border border-success/30 flex items-start gap-2">
                 <Info className="h-4 w-4 text-success shrink-0 mt-0.5" />
                 <span>
-                  Once verified against the SLMC clinical register, login credentials will be activated for your designated email.
+                  Only your administrator can provision a staff account. This preview cannot create accounts.
                 </span>
               </div>
             </div>
