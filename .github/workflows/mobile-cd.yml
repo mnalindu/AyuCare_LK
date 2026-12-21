@@ -1,0 +1,61 @@
+# Continuous Delivery of the tested mock-data Android demo.
+name: Mobile CD
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  draft-release:
+    name: Create draft Android demo release
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'mnalindu/AyuCare_LK' &&
+      (github.ref == 'refs/heads/feat/mobile-v3' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: .
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download the APK tested in this workflow run
+        uses: actions/download-artifact@v4
+        with:
+          name: ayucare-demo-apk
+          path: apk
+
+      - name: Prepare release files and SHA-256 checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s apk/app-release.apk
+          mv apk/app-release.apk apk/ayucare-demo.apk
+          cd apk
+          sha256sum ayucare-demo.apk > ayucare-demo.apk.sha256
+
+      - name: Create draft prerelease for maintainer review
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="mobile-demo-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" \
+            apk/ayucare-demo.apk \
+            apk/ayucare-demo.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --draft \
+            --prerelease \
+            --title "AyuCare Android Demo ${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}" \
+            --notes "Mock-data demo only. This APK passed the Mobile CI checks and emulator startup test for commit $GITHUB_SHA. Not a production clinical release. Review before publishing."
+
+      - name: Summarize draft release
+        shell: bash
+        run: |
+          printf '### Mobile CD completed\nDraft demo release: mobile-demo-%s-%s\nAPK and SHA-256 checksum attached. Maintainer review required before publishing.\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_STEP_SUMMARY"

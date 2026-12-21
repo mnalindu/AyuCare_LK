@@ -7,8 +7,9 @@ on:
     paths:
       - 'mobile/**'
       - '.github/workflows/mobile-ci.yml'
+      - '.github/workflows/mobile-cd.yml'
   # Every pull request starts the workflow, so the required checks always report. The work itself runs
-  # only when the pull request changes mobile/ (job "changes"); otherwise the jobs are skipped, which counts as passed.
+  # only when the pull request changes mobile/ or its workflows (job "changes"); otherwise the jobs are skipped, which counts as passed.
   pull_request:
 
 permissions:
@@ -43,7 +44,7 @@ jobs:
         run: |
           if [ "$EVENT" != "pull_request" ]; then
             echo "mobile=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE" "$HEAD" | grep -qE '^(mobile/|\.github/workflows/mobile-ci\.yml$)'; then
+          elif git diff --name-only "$BASE" "$HEAD" | grep -qE '^(mobile/|\.github/workflows/mobile-(ci|cd)\.yml$)'; then
             echo "mobile=true" >> "$GITHUB_OUTPUT"
           else
             echo "mobile=false" >> "$GITHUB_OUTPUT"
@@ -138,5 +139,18 @@ jobs:
             sleep 40
             adb shell pidof lk.ayucare.mobile
             ! adb logcat -d -b crash | grep -q 'lk.ayucare.mobile'
+
+  # Delivery is allowed only after the same APK passes emulator startup testing.
+  mobile-delivery:
+    name: Mobile CD
+    needs: android-start
+    if: >-
+      github.event_name == 'push' &&
+      github.repository == 'mnalindu/AyuCare_LK' &&
+      (github.ref == 'refs/heads/feat/mobile-v3' || github.ref == 'refs/heads/main')
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/mobile-cd.yml
 
 # Single Mobile CI workflow
