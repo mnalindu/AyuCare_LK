@@ -171,6 +171,31 @@ npm run dev
 
 Open `http://localhost:3000`. For checks, run `npm run typecheck`, `npm run lint`, `npm test`, and `npm run build` separately in each application folder. A successful build does not verify database-backed login and patient flows; test those after configuring the local database.
 
+## Sprint 02 backend Docker (optional)
+
+The backend and a **separate** PostgreSQL development database can run with [docker-compose.yml](./docker-compose.yml). Frontend remains local and is not containerized. The Docker database uses a named volume, is reachable inside Compose as `db:5432`, and does **not** publish PostgreSQL port 5432 to the host. The API binds to `127.0.0.1:3002` by default, leaving the existing local backend and PostgreSQL configuration unchanged.
+
+From the repository root, copy [.env.docker.example](./.env.docker.example) to an ignored `.env.docker`, replace both placeholder secrets with unique URL-safe random values, and run:
+
+```powershell
+docker compose --env-file .env.docker config --quiet
+docker compose --env-file .env.docker build
+docker compose --env-file .env.docker up -d
+docker compose --env-file .env.docker ps
+docker compose --env-file .env.docker logs migrate --tail 50
+Invoke-RestMethod http://127.0.0.1:3002/api/v1/health
+```
+
+Compose waits for database health, runs `prisma migrate deploy` once via a migration service, then starts the backend. It does not seed a staff login in production mode. For local API workflow checks, create **synthetic** staff/patient records deliberately in this Docker database and use the Postman collection under [docs/postman/](./docs/postman/). To stop containers without deleting data, use `docker compose --env-file .env.docker stop`. Restart with `up -d` and verify data again. **Never run `docker compose down -v`**; the named database volume persists across ordinary stops/restarts. Non-Docker `backend/.env` and `npm run dev` continue to work independently.
+
+## Sprint 02 backend CI
+
+The backend-only GitHub Actions workflow is [web-ci.yml](./.github/workflows/web-ci.yml). It runs formatting, lint, typecheck, migrations, complete backend tests, production build and Docker image build against a disposable CI PostgreSQL service. It does not use the laptop database or repository secrets. See [Sprint 02 CI notes](./docs/sprint-02-ci.md) for manual `main` branch-protection settings, the required **Backend checks** status and local verification limits. Frontend CI is not included.
+
+## Sprint 02 backend delivery and report
+
+The publish-only [Backend CD workflow](./.github/workflows/web-cd.yml) is prepared to publish GHCR SHA/release-tag images after successful trusted-branch CI. It does **not** deploy automatically: approved staging infrastructure and secrets are not configured. A dedicated [staging Compose template](./deploy/staging/compose.yml) and [manual deployment/rollback guide](./deploy/staging/README.md) are ready for a future approved environment. See the [Sprint 02 backend report](./docs/sprint-02-backend-report.md) for implemented endpoints, actual local verification, CI/CD status, limitations and frontend handoff. No GHCR publication or staging deployment has been verified yet.
+
 ## Sprint 01 API contract (target)
 
 | Method | Endpoint | Purpose | Access |

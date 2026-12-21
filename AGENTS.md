@@ -69,3 +69,14 @@ Branch `feat/mobile-v3`. Small commits: `feat(F05): show visit list`. Stage file
 - the work needs a legal, medical or price decision
 
 Otherwise choose the simplest safe option, write it in `docs/mobile/v3/DECISIONS.md` in one line, and continue.
+
+## Team backend rules (Sprint 02, from origin/devops/web-cd)
+These came with the backend merge in B00 and apply to work in `backend/`. Where they and the rules above both speak, the stricter one wins; the owner's request in chat allows the commits and the merge.
+
+- Preserve Sprint 01; follow existing NestJS/PostgreSQL/Prisma architecture and versions.
+- Inspect only task-relevant files; avoid unnecessary refactoring, installs and upgrades.
+- Do not modify frontend source in backend phases. Reuse auth, RBAC and Prisma.
+- Use synthetic data and targeted tests. Never expose credentials, JWT secrets or patient information.
+- Never reset databases, change applied migrations, or apply a migration with data loss.
+- No Git commits, pushes, merges or branch changes unless explicitly requested.
+- Update `docs/sprint-02-progress.md` after each phase and report only actual checks.
