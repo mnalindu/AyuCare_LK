@@ -22,6 +22,7 @@ import {
 import { bookingDraft } from '@/features/patient/bookingDraft';
 import { doctorTitle, StatusTimeline } from '@/features/patient/components';
 import { useAppointment, useCancelAppointment } from '@/features/patient/hooks';
+import { VisitExtras } from '@/features/patient/VisitExtras';
 import { REASON_MAX } from '@/features/shared/validation';
 import { t } from '@/i18n';
 import { formatDate, formatTime12, todayColombo } from '@/lib/datetime';
@@ -55,6 +56,14 @@ export default function AppointmentDetail() {
         },
       },
     );
+  };
+
+  const onBookAgain = () => {
+    if (!a) return;
+    // Same doctor; date, time and reason start empty.
+    bookingDraft.startBooking();
+    bookingDraft.setDoctor(a.doctor);
+    router.push('/book/date');
   };
 
   const onReschedule = () => {
@@ -96,6 +105,12 @@ export default function AppointmentDetail() {
             <KeyValueRow label={t('book.time')} value={formatTime12(a.time)} />
             <KeyValueRow label={t('appointments.reason')} value={a.reason ?? t('appointments.noReason')} />
           </Card>
+
+          <VisitExtras appointment={a} />
+
+          {a.status === 'COMPLETED' || a.status === 'CANCELLED' || a.status === 'NO_SHOW' ? (
+            <Button label={t('appointments.bookAgain')} variant="secondary" icon="repeat-outline" onPress={onBookAgain} />
+          ) : null}
 
           {a.history?.length ? (
             <Card>

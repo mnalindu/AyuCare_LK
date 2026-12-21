@@ -384,7 +384,7 @@
       "id": "F03",
       "phase": "Features",
       "title": "Booking extras: rebook, calendar, reminders",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "F02"
       ],
@@ -398,36 +398,36 @@
           "id": "F03.1",
           "verify": "test",
           "text": "Book again from a past visit starts booking with the same doctor and no old date or time",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/booking-extras.test.tsx::starts booking with the same doctor and no old date or time"
         },
         {
           "id": "F03.2",
           "verify": "test",
           "text": "The existing booking steps and their tests are unchanged and green",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/patient/booking.test.tsx::books and goes to the success screen"
         },
         {
           "id": "F03.3",
           "verify": "test",
           "text": "A confirmed booking sets reminders 24 hours and 2 hours before; cancel removes them and reschedule moves them",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/booking-extras.test.tsx::reschedule moves them"
         },
         {
           "id": "F03.4",
           "verify": "test",
           "text": "No reminder is set for a time that has already passed",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/booking-extras.test.tsx::sets no reminder for a time that has already passed"
         },
         {
           "id": "F03.5",
           "verify": "test",
           "text": "Add to calendar is optional, asks permission only when tapped, and puts no reason or health detail in the event",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/booking-extras.test.tsx::opens the phone calendar with the time and no reason or health detail"
         },
         {
           "id": "F03.6",
@@ -436,7 +436,8 @@
           "passes": false,
           "evidence": ""
         }
-      ]
+      ],
+      "completedAt": "2026-12-21T03:36:23.473Z"
     },
     {
       "id": "F04",

@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useEffect } from 'react';
 
+import { VisitReminderSync } from '@/features/patient/VisitReminderSync';
 import { useStackScreenOptions } from '@/features/shared/navigation';
 import { t } from '@/i18n';
 import { cleanOldDocuments } from '@/lib/printDocument';
@@ -15,6 +16,7 @@ export default function PatientLayout() {
   const screenOptions = useStackScreenOptions();
   return (
     <RequireRole role="PATIENT">
+      <VisitReminderSync />
       <Stack screenOptions={screenOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="appointment/[id]" options={{ title: t('appointments.detailTitle') }} />

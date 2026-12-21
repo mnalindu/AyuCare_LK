@@ -33,6 +33,12 @@ One line each: date, decision, reason.
 | 2026-12-21 | The "Today" card shows numbers only when their date is today | A saved copy from yesterday must never look like the live queue |
 | 2026-12-21 | Demo doctors show a fee: the same sample fee the demo bills use | So the fee row can be seen; real fees come only from the server |
 | 2026-12-21 | Link to the doctor page from past visits comes with F05 | The visit pages are built there |
+| 2026-12-21 | Visit reminders only for status CONFIRMED (a new booking is REQUESTED), 24 h and 2 h before; times that passed are skipped | Check F03.3 says "confirmed"; the server decides the status |
+| 2026-12-21 | The app never asks for notification permission by itself; "Remind me" asks. With permission, reminders follow every appointment the app receives, and a visit missing from the upcoming list loses them | Ask only when the patient wants it; nothing left for a visit the hospital cancelled |
+| 2026-12-21 | Notification text says only the time, never doctor, reason or name; each one carries its branch and a hash of its group so a lost id can still be removed | SECURITY.md rule 4 |
+| 2026-12-21 | Add to calendar opens the phone's own new-event screen (expo-calendar legacy API): title "Hospital visit" and start time; end = start because the app does not know the length | Nothing invented; permission only on iPhones before iOS 17, and only on tap |
+| 2026-12-21 | Android READ_CALENDAR and WRITE_CALENDAR are blocked; expo-notifications has remote push off until F11 | The new-event screen needs no permission on Android; push comes in F11 |
+| 2026-12-21 | Exact alarm permission is not asked; Android may show a reminder a little late | A reminder minutes late is fine; one less permission |
 
 ## Later (not in v3)
 - Online payment, medicine delivery, video consultation, AI service for the assistant

@@ -7,6 +7,7 @@ import { AppText, Button, Card, KeyValueRow, Screen, SkeletonCard, StatusBadge }
 import { bookingDraft } from '@/features/patient/bookingDraft';
 import { doctorTitle } from '@/features/patient/components';
 import { useAppointment } from '@/features/patient/hooks';
+import { VisitExtras } from '@/features/patient/VisitExtras';
 import { t } from '@/i18n';
 import { formatDate, formatTime12 } from '@/lib/datetime';
 import { createThemedStyles, spacing, useTheme } from '@/theme';
@@ -54,6 +55,7 @@ export default function BookingSuccess() {
       ) : (
         <SkeletonCard />
       )}
+      {a ? <VisitExtras appointment={a} /> : null}
     </Screen>
   );
 }

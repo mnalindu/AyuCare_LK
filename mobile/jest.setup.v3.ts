@@ -114,3 +114,52 @@ jest.mock('expo-file-system', () => {
   Object.assign(MockDirectory.prototype, { delete: jest.fn(), create: jest.fn() });
   return { File: MockFile, Directory: MockDirectory, Paths: { cache: new MockDirectory('file:///cache') } };
 });
+
+type MockScheduled = { identifier: string; content: { title?: string; body?: string; data?: Record<string, unknown> }; trigger: { type: string; date: Date | number; channelId?: string } };
+
+/**
+ * expo-notifications, local notifications only (SDK 58 names). The scheduled list lives in the mock;
+ * tests read it with `__scheduled()` and set the permission with `__setPermission()`.
+ */
+jest.mock('expo-notifications', () => {
+  let scheduled: MockScheduled[] = [];
+  let status: 'granted' | 'denied' | 'undetermined' = 'granted';
+  let seq = 0;
+  const permission = () => ({ status, granted: status === 'granted', canAskAgain: status === 'undetermined', expires: 'never' });
+  return {
+    SchedulableTriggerInputTypes: { DATE: 'date', TIME_INTERVAL: 'timeInterval' },
+    AndroidImportance: { DEFAULT: 5, HIGH: 6, MAX: 7 },
+    setNotificationHandler: jest.fn(),
+    setNotificationChannelAsync: jest.fn(async () => null),
+    getPermissionsAsync: jest.fn(async () => permission()),
+    requestPermissionsAsync: jest.fn(async () => {
+      if (status === 'undetermined') status = 'granted';
+      return permission();
+    }),
+    scheduleNotificationAsync: jest.fn(async (request: Omit<MockScheduled, 'identifier'>) => {
+      seq += 1;
+      const identifier = `notification-${seq}`;
+      scheduled.push({ identifier, content: request.content, trigger: request.trigger });
+      return identifier;
+    }),
+    cancelScheduledNotificationAsync: jest.fn(async (id: string) => {
+      scheduled = scheduled.filter((n) => n.identifier !== id);
+    }),
+    getAllScheduledNotificationsAsync: jest.fn(async () => [...scheduled]),
+    __scheduled: () => [...scheduled],
+    __setPermission: (next: 'granted' | 'denied' | 'undetermined') => {
+      status = next;
+    },
+    __reset: () => {
+      scheduled = [];
+      status = 'granted';
+    },
+  };
+});
+
+/** expo-calendar (legacy API): the system "new event" screen and the calendar permission. */
+jest.mock('expo-calendar/legacy', () => ({
+  createEventInCalendarAsync: jest.fn(async () => ({ action: 'saved', id: 'event-1' })),
+  getCalendarPermissionsAsync: jest.fn(async () => ({ status: 'undetermined', granted: false, canAskAgain: true, expires: 'never' })),
+  requestCalendarPermissionsAsync: jest.fn(async () => ({ status: 'granted', granted: true, canAskAgain: true, expires: 'never' })),
+}));

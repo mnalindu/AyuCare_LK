@@ -35,6 +35,11 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 
 ## Steps
 
+### F03 Booking extras (21 December 2026)
+- "Book again" on a past visit (same doctor, empty date, time and reason). "Add to calendar" and "Remind me" on the success screen and on an upcoming visit.
+- One service for local notifications, `src/lib/localNotifications.ts`, ready for F08. Packages added: `expo-notifications`, `expo-calendar` (both on the allowed list).
+- Review: 1 MUST FIX (a visit the hospital cancelled kept its reminders) and the SHOULD FIX items fixed with tests. Not checked: a reminder on a real phone (F03.6). The calendar needs a development build if Expo Go does not have it.
+
 ### F02 Doctor page (21 December 2026)
 - `/doctors/[id]`: name, specialty, working days, room, fee, free places of the next 7 days, "Today" card (asked every 15 s only while in front), Book, and a favourite star. Opened from the hospital page and from a booking.
 - Review: 1 MUST FIX (saved numbers from yesterday could show as today's) and 5 smaller findings fixed with tests (offline, two quick presses, a press saved after sign-out, the star read out on iPhone).
