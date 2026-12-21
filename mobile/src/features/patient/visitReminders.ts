@@ -32,8 +32,16 @@ export async function syncVisitReminders(branchId: string, profileId: string, a:
     group(a.id),
     `${a.status}|${a.date}|${a.time}`,
     [
-      { at: new Date(start - VISIT_REMINDER_MINUTES[0] * 60_000), title: t('reminder.visit.title'), body: t('reminder.visit.day', { time }) },
-      { at: new Date(start - VISIT_REMINDER_MINUTES[1] * 60_000), title: t('reminder.visit.title'), body: t('reminder.visit.soon', { time }) },
+      {
+        at: new Date(start - VISIT_REMINDER_MINUTES[0] * 60_000),
+        title: t('reminder.visit.title'),
+        body: t('reminder.visit.day', { time }),
+      },
+      {
+        at: new Date(start - VISIT_REMINDER_MINUTES[1] * 60_000),
+        title: t('reminder.visit.title'),
+        body: t('reminder.visit.soon', { time }),
+      },
     ],
     now,
   );

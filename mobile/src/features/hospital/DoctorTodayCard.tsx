@@ -18,7 +18,9 @@ export function todayText(d: DoctorToday, today: string): string {
     case 'ENDED':
       return t('doctor.today.ended');
     case 'NOT_STARTED':
-      return d.startsAt ? `${t('doctor.today.notStarted')} ${t('doctor.today.startsAt', { time: formatTime12(d.startsAt) })}` : t('doctor.today.notStarted');
+      return d.startsAt
+        ? `${t('doctor.today.notStarted')} ${t('doctor.today.startsAt', { time: formatTime12(d.startsAt) })}`
+        : t('doctor.today.notStarted');
     default:
       return [
         d.nowServing ? t('doctor.today.serving', { number: d.nowServing }) : null,

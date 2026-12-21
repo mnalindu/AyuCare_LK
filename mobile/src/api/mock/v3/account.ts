@@ -8,7 +8,13 @@ import { CONSENT_VERSION, demoConsent } from './db';
 import { createOnce, forPatient, mine, newestFirst, nowIso, oneOf, paged, randomCode, removeOwned } from './shared';
 
 export const mockNotifications: NotificationsApi = {
-  list: (page) => forPatient((db, me) => paged(newestFirst(mine(db.notifications, me), (n) => n.createdAt), page)),
+  list: (page) =>
+    forPatient((db, me) =>
+      paged(
+        newestFirst(mine(db.notifications, me), (n) => n.createdAt),
+        page,
+      ),
+    ),
   unreadCount: () => forPatient((db, me) => ({ count: mine(db.notifications, me).filter((n) => n.readAt === null).length })),
   markRead: (id) =>
     forPatient((db, me) => {
@@ -63,8 +69,20 @@ export const mockPrivacy: PrivacyApi = {
     forPatient((db, me) => {
       db.sessions = db.sessions.filter((s) => s.patientId !== me || s.data.current);
     }),
-  listAccessLog: (page) => forPatient((db, me) => paged(newestFirst(mine(db.accessLog, me), (l) => l.at), page)),
-  listRequests: (page) => forPatient((db, me) => paged(newestFirst(mine(db.requests, me), (r) => r.createdAt), page)),
+  listAccessLog: (page) =>
+    forPatient((db, me) =>
+      paged(
+        newestFirst(mine(db.accessLog, me), (l) => l.at),
+        page,
+      ),
+    ),
+  listRequests: (page) =>
+    forPatient((db, me) =>
+      paged(
+        newestFirst(mine(db.requests, me), (r) => r.createdAt),
+        page,
+      ),
+    ),
   createRequest: (input, idempotencyKey, reauthToken) =>
     forPatient((db, me) => {
       if (input.type !== 'CORRECTION') {
@@ -103,7 +121,10 @@ export const mockTracker: TrackerApi = {
   listReadings: (type, page) =>
     forPatient((db, me) => {
       const readings = mine(db.readings, me).filter((r) => type === null || r.type === type);
-      return paged(newestFirst(readings, (r) => r.takenAt), page);
+      return paged(
+        newestFirst(readings, (r) => r.takenAt),
+        page,
+      );
     }),
   addReading: (input, idempotencyKey) =>
     forPatient((db, me) => {

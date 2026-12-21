@@ -107,7 +107,10 @@ export const contracts: Record<string, Contract> = {
       updatedAt: at,
     },
   },
-  VisitPass: { schema: types.VisitPassSchema, fixture: { token: 'sample-token', shortCode: 'K7M2QX', expiresAt: at, appointmentId: 'apt-1' } },
+  VisitPass: {
+    schema: types.VisitPassSchema,
+    fixture: { token: 'sample-token', shortCode: 'K7M2QX', expiresAt: at, appointmentId: 'apt-1' },
+  },
   // Section 5: records
   VisitSummary: { schema: types.VisitSummarySchema, fixture: visitSummary },
   VisitDetail: {
@@ -209,7 +212,10 @@ export const contracts: Record<string, Contract> = {
   BillSummary: { schema: types.BillSummarySchema, fixture: billSummary },
   Bill: {
     schema: types.BillSchema,
-    fixture: { ...billSummary, lines: [{ id: 'line-1', description: 'Sample medicine', quantity: 10, unitPriceCents: 15000, totalCents: 150000 }] },
+    fixture: {
+      ...billSummary,
+      lines: [{ id: 'line-1', description: 'Sample medicine', quantity: 10, unitPriceCents: 15000, totalCents: 150000 }],
+    },
   },
   // Section 8: notifications, family, privacy, tracker
   PatientNotification: {
@@ -225,7 +231,10 @@ export const contracts: Record<string, Contract> = {
     },
   },
   UnreadCount: { schema: types.UnreadCountSchema, fixture: { count: 2 } },
-  DeviceSession: { schema: types.DeviceSessionSchema, fixture: { id: 'ses-1', deviceName: null, createdAt: at, lastUsedAt: at, current: true } },
+  DeviceSession: {
+    schema: types.DeviceSessionSchema,
+    fixture: { id: 'ses-1', deviceName: null, createdAt: at, lastUsedAt: at, current: true },
+  },
   FamilyLink: {
     schema: types.FamilyLinkSchema,
     fixture: { id: 'fam-1', patientId: null, fullName: null, relationship: 'CHILD', status: 'PENDING', expiresAt: null },

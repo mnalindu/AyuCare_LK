@@ -68,14 +68,13 @@ export function AppLockGate({ children, paused = false }: AppLockGateProps) {
   }, [active, locked]);
 
   // Until the setting and the session are known, nothing is shown.
-  if ((!ready && status !== 'signedOut') || (appLock && status === 'loading')) return <View style={[styles.fill, { backgroundColor: colors.background }]} />;
+  if ((!ready && status !== 'signedOut') || (appLock && status === 'loading'))
+    return <View style={[styles.fill, { backgroundColor: colors.background }]} />;
   if (locked) return <LockScreen paused={paused} onUnlocked={() => setUnlocked(true)} />;
   return (
     <>
       {children}
-      {away && active ? (
-        <View testID="app-lock-cover" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} />
-      ) : null}
+      {away && active ? <View testID="app-lock-cover" style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} /> : null}
     </>
   );
 }

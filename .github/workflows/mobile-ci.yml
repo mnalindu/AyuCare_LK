@@ -1,0 +1,140 @@
+# Mobile CI for the AyuCare patient app (mobile/). Explained in docs/mobile/v3/MOBILE_CI.md.
+name: Mobile CI
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'mobile/**'
+      - '.github/workflows/mobile-ci.yml'
+  # Every pull request starts the workflow, so the required checks always report. The work itself runs
+  # only when the pull request changes mobile/ (job "changes"); otherwise the jobs are skipped, which counts as passed.
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older run.
+concurrency:
+  group: mobile-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: mobile
+
+jobs:
+  changes:
+    name: Does this change mobile/?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mobile: ${{ steps.diff.outputs.mobile }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" "$HEAD" | grep -qE '^(mobile/|\.github/workflows/mobile-ci\.yml$)'; then
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "mobile=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  checks:
+    name: Format, lint, typecheck and tests
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Install packages (exact versions from the lock file)
+        run: npm ci
+      - name: Format check
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test -- --ci
+
+  android-apk:
+    name: Demo Android APK
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # A labelled demo build with sample data; it talks to no hospital server.
+      EXPO_PUBLIC_USE_MOCK: 'true'
+      EXPO_PUBLIC_DEMO_BUILD: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install packages
+        run: npm ci
+      - name: Make the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the APK
+        working-directory: mobile/android
+        run: ./gradlew assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ayucare-demo-apk
+          path: mobile/android/app/build/outputs/apk/release/app-release.apk
+          retention-days: 14
+          if-no-files-found: error
+
+  android-start:
+    name: APK starts on an emulator
+    needs: android-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ayucare-demo-apk
+          path: apk
+      - name: Allow the emulator to use KVM
+        working-directory: .
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install, open and check that it still runs
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          working-directory: .
+          script: |
+            adb install -r apk/app-release.apk
+            adb logcat -c
+            adb shell monkey -p lk.ayucare.mobile -c android.intent.category.LAUNCHER 1
+            sleep 40
+            adb shell pidof lk.ayucare.mobile
+            ! adb logcat -d -b crash | grep -q 'lk.ayucare.mobile'

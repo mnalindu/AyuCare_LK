@@ -33,7 +33,8 @@ describe('call and email links', () => {
 
   it('gives no link when there is nothing to call or write to', () => {
     for (const value of [null, '', '  ', 'ask at the desk', '12']) expect(callUrl(value)).toBeNull();
-    for (const value of [null, '', 'reception', 'a@b', 'a b@example.com', 'a@example.com?bcc=x@example.com']) expect(mailUrl(value)).toBeNull();
+    for (const value of [null, '', 'reception', 'a@b', 'a b@example.com', 'a@example.com?bcc=x@example.com'])
+      expect(mailUrl(value)).toBeNull();
   });
 
   it('makes an email link', () => {

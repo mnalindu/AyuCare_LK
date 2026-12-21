@@ -35,6 +35,11 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 
 ## Steps
 
+### C01 Mobile CI (21 December 2026)
+- `.github/workflows/mobile-ci.yml`: format check, lint, typecheck, tests; then a demo Android APK as a build artifact and a start check on an emulator. Explained in `MOBILE_CI.md`.
+- Prettier added (owner approved). About 40 files made in v3 were reformatted; no approved file and no baseline test changed. Old files are in `mobile/.prettierignore`.
+- Demo APK flag `EXPO_PUBLIC_DEMO_BUILD` (owner approved). Not checked: a run on GitHub (nothing pushed) and the APK on a phone (C01.7).
+
 ### F03 Booking extras (21 December 2026)
 - "Book again" on a past visit (same doctor, empty date, time and reason). "Add to calendar" and "Remind me" on the success screen and on an upcoming visit.
 - One service for local notifications, `src/lib/localNotifications.ts`, ready for F08. Packages added: `expo-notifications`, `expo-calendar` (both on the allowed list).

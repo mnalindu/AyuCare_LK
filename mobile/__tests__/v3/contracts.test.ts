@@ -20,9 +20,21 @@ const fileOf = (name: string): string => path.join(SCHEMA_DIR, `${name}.json`);
 
 /** Parts of other types, inputs and app-only data: they are not an answer of their own. */
 const NOT_AN_ANSWER = new Set([
-  'SessionUserSchema', 'StatusEventSchema', 'HospitalChainSchema', 'BranchContactSchema', 'BranchSchema', 'DirectorySchema',
-  'BranchFeaturesSchema', 'DoctorRefSchema', 'VitalSignSchema', 'PrescriptionItemSchema', 'LabResultSchema',
-  'PharmacyOrderItemSchema', 'BillLineSchema', 'PaymentSchema', 'ReadingInputSchema',
+  'SessionUserSchema',
+  'StatusEventSchema',
+  'HospitalChainSchema',
+  'BranchContactSchema',
+  'BranchSchema',
+  'DirectorySchema',
+  'BranchFeaturesSchema',
+  'DoctorRefSchema',
+  'VitalSignSchema',
+  'PrescriptionItemSchema',
+  'LabResultSchema',
+  'PharmacyOrderItemSchema',
+  'BillLineSchema',
+  'PaymentSchema',
+  'ReadingInputSchema',
 ]);
 
 describe('contract types (API_CONTRACT.md sections 3 to 8)', () => {
@@ -46,7 +58,10 @@ describe('contract types (API_CONTRACT.md sections 3 to 8)', () => {
 
   it('src/types/index.ts exports every type file', () => {
     const index = fs.readFileSync(path.join(TYPES_DIR, 'index.ts'), 'utf8');
-    const files = fs.readdirSync(TYPES_DIR).map((f) => f.replace(/\.ts$/, '')).filter((f) => f !== 'index');
+    const files = fs
+      .readdirSync(TYPES_DIR)
+      .map((f) => f.replace(/\.ts$/, ''))
+      .filter((f) => f !== 'index');
     expect(files.filter((file) => !index.includes(`'./${file}'`))).toEqual([]);
   });
 
@@ -79,7 +94,16 @@ describe('contract types (API_CONTRACT.md sections 3 to 8)', () => {
   it('a notification for a page this version does not know is still readable', () => {
     const n = contract('PatientNotification');
     expect(n.schema.safeParse({ ...(n.fixture as object), target: { screen: 'something-new', id: 'x' } }).success).toBe(true);
-    expect(types.NOTIFICATION_SCREENS).toEqual(['appointment', 'queue', 'prescription', 'pharmacyOrder', 'lab', 'bill', 'family', 'requests']);
+    expect(types.NOTIFICATION_SCREENS).toEqual([
+      'appointment',
+      'queue',
+      'prescription',
+      'pharmacyOrder',
+      'lab',
+      'bill',
+      'family',
+      'requests',
+    ]);
   });
 });
 

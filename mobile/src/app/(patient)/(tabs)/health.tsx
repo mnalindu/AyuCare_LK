@@ -59,7 +59,11 @@ export default function HealthScreen() {
           <NothingSaved />
         </Card>
       ) : null}
-      {summary.data ? <AllergyCard allergies={summary.data.allergies} /> : summary.isError || isWaitingOffline(summary) ? null : <SkeletonCard lines={1} withBadge={false} />}
+      {summary.data ? (
+        <AllergyCard allergies={summary.data.allergies} />
+      ) : summary.isError || isWaitingOffline(summary) ? null : (
+        <SkeletonCard lines={1} withBadge={false} />
+      )}
 
       <SectionHeader title={t('health.sections')} />
       <Card style={styles.list}>

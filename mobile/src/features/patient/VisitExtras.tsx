@@ -66,9 +66,23 @@ export function VisitExtras({ appointment: a }: { appointment: Appointment }) {
 
   return (
     <View style={styles.box}>
-      <Button label={t('calendar.add')} variant="outline" icon="calendar-outline" onPress={onCalendar} loading={opening} disabled={opening} />
+      <Button
+        label={t('calendar.add')}
+        variant="outline"
+        icon="calendar-outline"
+        onPress={onCalendar}
+        loading={opening}
+        disabled={opening}
+      />
       {permission === 'undetermined' ? (
-        <Button label={t('reminder.visit.remindMe')} variant="outline" icon="notifications-outline" onPress={onRemind} loading={asking} disabled={asking} />
+        <Button
+          label={t('reminder.visit.remindMe')}
+          variant="outline"
+          icon="notifications-outline"
+          onPress={onRemind}
+          loading={asking}
+          disabled={asking}
+        />
       ) : permission === 'granted' && (a.status === 'REQUESTED' || waiting) ? (
         <AppText variant="caption" color="textMuted" accessibilityLiveRegion="polite">
           {a.status === 'REQUESTED' ? t('reminder.visit.afterConfirm') : waiting === 2 ? t('reminder.visit.on') : t('reminder.visit.onOne')}

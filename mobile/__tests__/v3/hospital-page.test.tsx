@@ -87,7 +87,15 @@ describe('details of the hospital', () => {
     await renderWithProviders(<HospitalScreen />);
     expect(await screen.findByText('Sample service A')).toBeTruthy();
     expect(screen.getByText(info.name)).toBeTruthy();
-    for (const text of ['Sample City', 'Sample service B', 'Sample department', 'Second floor', 'Second sample department', 'No 1, Sample Road']) expect(screen.getByText(text)).toBeTruthy();
+    for (const text of [
+      'Sample City',
+      'Sample service B',
+      'Sample department',
+      'Second floor',
+      'Second sample department',
+      'No 1, Sample Road',
+    ])
+      expect(screen.getByText(text)).toBeTruthy();
     expect(screen.getByText(/011 000 0001/)).toBeTruthy();
     expect(screen.getByText(/011 000 0009/)).toBeTruthy();
     expect(screen.getByText('desk@example.com')).toBeTruthy();
@@ -120,7 +128,12 @@ describe('details of the hospital', () => {
 
   it('long texts are not cut', async () => {
     const long = 'A long sample text '.repeat(12).trim();
-    give({ ...NOTHING, services: [`S ${long}`], departments: [{ name: 'D', description: `D ${long}` }], contact: { ...info.contact, address: `A ${long}` } });
+    give({
+      ...NOTHING,
+      services: [`S ${long}`],
+      departments: [{ name: 'D', description: `D ${long}` }],
+      contact: { ...info.contact, address: `A ${long}` },
+    });
     await renderWithProviders(<HospitalScreen />);
     expect((await screen.findByText(`S ${long}`)).props.numberOfLines).toBeUndefined();
     for (const start of ['D', 'A']) expect(screen.getByText(`${start} ${long}`).props.numberOfLines).toBeUndefined();
@@ -224,7 +237,11 @@ describe('links', () => {
   it('shows the first six doctors of this branch, and each opens the page of that doctor', async () => {
     const asked = jest.spyOn(mockApi.public, 'listDoctors');
     const base = await mockApi.public.listDoctors(THALAWATHUGODA);
-    const many = Array.from({ length: 8 }, (_, i) => ({ id: `d${i}`, fullName: `Sample Doctor ${i}`, specialty: base[0]?.specialty ?? '' }));
+    const many = Array.from({ length: 8 }, (_, i) => ({
+      id: `d${i}`,
+      fullName: `Sample Doctor ${i}`,
+      specialty: base[0]?.specialty ?? '',
+    }));
     asked.mockResolvedValue(many);
     await renderWithProviders(<HospitalScreen />);
     await screen.findByTestId('hospital-doctor-d0');

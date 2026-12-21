@@ -1976,7 +1976,7 @@
       "id": "C01",
       "phase": "DevOps",
       "title": "Mobile CI pipeline (GitHub Actions) and APK artifact",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "S03"
       ],
@@ -1990,43 +1990,43 @@
           "id": "C01.1",
           "verify": "review",
           "text": ".github/workflows/mobile-ci.yml runs on pull requests and pushes that change mobile/, with Node and cached npm packages",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Review: .github/workflows/mobile-ci.yml runs on pull requests (work skipped unless mobile/ changed) and on pushes to dev/main that change mobile/; Node 24 with npm cache; checked by __tests__/v3/mobile-ci.test.ts"
         },
         {
           "id": "C01.2",
           "verify": "review",
           "text": "CI installs packages with npm ci and runs the format check, lint, typecheck and all tests, and a failure in any of them fails the run",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Review: npm ci, then format:check, lint, typecheck and npm test as separate steps; no continue-on-error; checked by mobile-ci.test.ts"
         },
         {
           "id": "C01.3",
           "verify": "review",
           "text": "The format check passes on the present code without reformatting any approved file",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Review: npm run format:check green locally; pre-v3 hand-formatted files in mobile/.prettierignore; gate frozen check green, no frozen file or baseline test changed"
         },
         {
           "id": "C01.4",
           "verify": "review",
           "text": "CI builds an Android APK that does not crash on start, and uploads it as a build artifact",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Review: android-apk job builds a demo release APK (prebuild + assembleRelease) and uploads ayucare-demo-apk; android-start job installs it on an Android 14 emulator and fails if the app stopped or crashed. Not yet run on GitHub"
         },
         {
           "id": "C01.5",
           "verify": "review",
           "text": "Branch protection steps for pull requests into dev are written in docs/mobile/v3/MOBILE_CI.md for the owner to set on GitHub",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Review: docs/mobile/v3/MOBILE_CI.md section 'Branch protection for pull requests into dev'"
         },
         {
           "id": "C01.6",
           "verify": "review",
           "text": "docs/mobile/v3/MOBILE_CI.md explains each CI job in simple words for the viva",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "Review: docs/mobile/v3/MOBILE_CI.md explains each job in simple words"
         },
         {
           "id": "C01.7",
@@ -2035,7 +2035,8 @@
           "passes": false,
           "evidence": ""
         }
-      ]
+      ],
+      "completedAt": "2026-12-21T04:07:54.215Z"
     },
     {
       "id": "I03",

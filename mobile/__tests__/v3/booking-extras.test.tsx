@@ -32,7 +32,11 @@ import type { Appointment, AppointmentStatus, Branch } from '@/types';
 import { setupMock, signInAs } from '../helpers';
 import { makeQueryClient, renderWithProviders } from '../render';
 
-type Scheduled = { identifier: string; content: { title?: string; body?: string; data?: Record<string, unknown> }; trigger: { date: Date | number } };
+type Scheduled = {
+  identifier: string;
+  content: { title?: string; body?: string; data?: Record<string, unknown> };
+  trigger: { date: Date | number };
+};
 const fake = Notifications as unknown as {
   __scheduled: () => Scheduled[];
   __setPermission: (s: 'granted' | 'denied' | 'undetermined') => void;
@@ -44,8 +48,9 @@ const HOUR = 60 * 60 * 1000;
 
 /** A demo appointment of the signed-in patient with the given status and time. */
 function appointment(status: AppointmentStatus, at?: { date: string; time: string }) {
-  const a = getDb().appointments.find((x) => x.patientId === getDb().users[0]?.patientId && x.status === status)
-    ?? getDb().appointments.find((x) => x.patientId === getDb().users[0]?.patientId && x.status === 'CONFIRMED');
+  const a =
+    getDb().appointments.find((x) => x.patientId === getDb().users[0]?.patientId && x.status === status) ??
+    getDb().appointments.find((x) => x.patientId === getDb().users[0]?.patientId && x.status === 'CONFIRMED');
   if (!a) throw new Error('No demo appointment');
   a.status = status;
   if (at) Object.assign(a, at);
@@ -53,7 +58,11 @@ function appointment(status: AppointmentStatus, at?: { date: string; time: strin
   return a;
 }
 
-const reminderTimes = () => fake.__scheduled().map((n) => new Date(n.trigger.date).getTime()).sort((x, y) => x - y);
+const reminderTimes = () =>
+  fake
+    .__scheduled()
+    .map((n) => new Date(n.trigger.date).getTime())
+    .sort((x, y) => x - y);
 
 function Synced({ children }: { children: React.ReactNode }) {
   return (
@@ -163,7 +172,9 @@ describe('visit reminders', () => {
       doctor?.workDays.includes(new Date(`${d}T00:00:00+05:30`).getDay()),
     );
     if (!day || !doctor) throw new Error('No working day');
-    const time = doctorSlotTimes(doctor, day).find((x) => !getDb().appointments.some((o) => o.doctorId === doctor.id && o.date === day && o.time === x));
+    const time = doctorSlotTimes(doctor, day).find(
+      (x) => !getDb().appointments.some((o) => o.doctorId === doctor.id && o.date === day && o.time === x),
+    );
     if (!time) throw new Error('No free time');
     await act(async () => {
       await move?.(day, time);

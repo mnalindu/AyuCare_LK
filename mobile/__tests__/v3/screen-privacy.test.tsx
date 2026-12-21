@@ -30,7 +30,10 @@ jest.mock('expo-router', () => {
     useSegments: () => useSyncExternalStore(subscribe, () => mockSegments),
   };
 });
-jest.mock('react-native-safe-area-context', () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default);
+jest.mock(
+  'react-native-safe-area-context',
+  () => jest.requireActual<{ default: object }>('react-native-safe-area-context/jest/mock').default,
+);
 jest.mock('@/theme/fonts', () => ({ useAppFonts: () => true }));
 jest.mock('expo-splash-screen', () => ({ preventAutoHideAsync: jest.fn(async () => true), hideAsync: jest.fn(async () => true) }));
 

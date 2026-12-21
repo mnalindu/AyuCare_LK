@@ -11,7 +11,10 @@ const ONE_NUMBER = /^(\+\d{1,3}[\s-]*)?(\(\d{1,4}\))?[\d\s.-]+$/;
  */
 export function callUrl(phone: string | null): string | null {
   const [first = ''] = (phone ?? '').split(/[/,;\n]|\s-\s|\bext\b/i);
-  const text = first.trim().replace(/^00/, '+').replace(/^(\+\d{1,3}\s*)\(0\)/, '$1');
+  const text = first
+    .trim()
+    .replace(/^00/, '+')
+    .replace(/^(\+\d{1,3}\s*)\(0\)/, '$1');
   if (!ONE_NUMBER.test(text)) return null;
   const digits = text.replace(/\D/g, '');
   const international = text.startsWith('+');

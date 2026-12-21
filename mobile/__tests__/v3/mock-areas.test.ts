@@ -155,7 +155,10 @@ describe('seeded data of the new areas', () => {
   it('is separate and different for each branch', async () => {
     await use(THALAWATHUGODA);
     const a = await readAll(THALAWATHUGODA);
-    await mockApi.tracker.addReading({ type: 'PULSE', value: 71, value2: null, unit: 'bpm', takenAt: FIXED_NOW.toISOString(), note: null }, 'key-a');
+    await mockApi.tracker.addReading(
+      { type: 'PULSE', value: 71, value2: null, unit: 'bpm', takenAt: FIXED_NOW.toISOString(), note: null },
+      'key-a',
+    );
     await use(WATTALA);
     const b = await readAll(WATTALA);
     await use(NARAHENPITA);
@@ -266,7 +269,14 @@ describe('only the own data', () => {
     const bill = (await mockApi.bills.listBills(null)).items[0];
     const other = getDb().patients[1];
     if (!bill || !other) throw new Error('seed is missing');
-    getDb().users.push({ id: 'u-other', role: 'PATIENT', fullName: other.fullName, email: 'other@example.com', password: null, patientId: other.id });
+    getDb().users.push({
+      id: 'u-other',
+      role: 'PATIENT',
+      fullName: other.fullName,
+      email: 'other@example.com',
+      password: null,
+      patientId: other.id,
+    });
     const login = await mockApi.auth.login({ email: 'other@example.com', password: 'any-password-1' });
     await tokenStore.save(login, login.user);
     await expect(mockApi.bills.getBill(bill.id)).rejects.toMatchObject({ status: 404 });
@@ -279,8 +289,14 @@ describe('only the own data', () => {
     await use(THALAWATHUGODA);
     const person = getDb().patients[2];
     if (!person) throw new Error('seed is missing');
-    const real = await mockApi.family.requestLink({ patientNumber: person.patientNumber, dateOfBirth: person.dateOfBirth, relationship: 'CHILD' }, 'key-1');
-    const none = await mockApi.family.requestLink({ patientNumber: 'PT-999999', dateOfBirth: '2001-01-01', relationship: 'CHILD' }, 'key-2');
+    const real = await mockApi.family.requestLink(
+      { patientNumber: person.patientNumber, dateOfBirth: person.dateOfBirth, relationship: 'CHILD' },
+      'key-1',
+    );
+    const none = await mockApi.family.requestLink(
+      { patientNumber: 'PT-999999', dateOfBirth: '2001-01-01', relationship: 'CHILD' },
+      'key-2',
+    );
     expect({ ...real, id: '' }).toEqual({ ...none, id: '' });
     expect(real).toEqual(expect.objectContaining({ patientId: null, fullName: null, status: 'PENDING' }));
   });
@@ -342,7 +358,9 @@ describe('events of the demo day', () => {
     expect(order).toEqual(expect.objectContaining({ status: 'SUBMITTED', totalCents: null, billId: null, canCancel: true }));
     // The same key gives the same order; another key for the same prescription is refused.
     expect((await mockApi.pharmacy.createOrder({ prescriptionId: rx.id, kind: 'NEW' }, 'key-1')).id).toBe(order.id);
-    await expect(mockApi.pharmacy.createOrder({ prescriptionId: rx.id, kind: 'NEW' }, 'key-2')).rejects.toMatchObject({ reason: 'ORDER_EXISTS' });
+    await expect(mockApi.pharmacy.createOrder({ prescriptionId: rx.id, kind: 'NEW' }, 'key-2')).rejects.toMatchObject({
+      reason: 'ORDER_EXISTS',
+    });
 
     clockAt(mockConfig.orderStepMs);
     expect((await mockApi.pharmacy.getOrder(order.id)).status).toBe('ACCEPTED');
@@ -352,7 +370,9 @@ describe('events of the demo day', () => {
     expect(ready.history.map((h) => h.status)).toEqual(['SUBMITTED', 'ACCEPTED', 'READY']);
     expect(ready.canCancel).toBe(false);
     const bill = await mockApi.bills.getBill(ready.billId ?? '');
-    expect(bill).toEqual(expect.objectContaining({ kind: 'PHARMACY', status: 'UNPAID', pharmacyOrderId: order.id, totalCents: ready.totalCents }));
+    expect(bill).toEqual(
+      expect.objectContaining({ kind: 'PHARMACY', status: 'UNPAID', pharmacyOrderId: order.id, totalCents: ready.totalCents }),
+    );
     expect(ready.totalCents).toBe(ready.items.reduce((sum, i) => sum + (i.lineTotalCents ?? 0), 0));
     await expect(mockApi.pharmacy.cancelOrder(order.id)).rejects.toMatchObject({ reason: 'ORDER_NOT_CANCELLABLE' });
     clockAt(mockConfig.orderStepMs * 50);
@@ -434,7 +454,9 @@ describe('what a branch does not offer', () => {
     const off = getDb(THALAWATHUGODA.id).doctors.find((d) => !d.workDays.includes(4));
     const today = await mockApi.hospital.getDoctorToday(THALAWATHUGODA, off?.id ?? '');
     parses('DoctorToday', today);
-    expect(today).toEqual(expect.objectContaining({ session: 'NOT_WORKING', startsAt: null, endsAt: null, nowServing: null, waitingCount: 0 }));
+    expect(today).toEqual(
+      expect.objectContaining({ session: 'NOT_WORKING', startsAt: null, endsAt: null, nowServing: null, waitingCount: 0 }),
+    );
     expect(addDays(today.date, 0)).toBe('2026-12-10');
   });
 });

@@ -36,7 +36,14 @@ const branch = (id: string) => sampleDirectory.branches.find((b) => b.id === id)
 const THALAWATHUGODA = branch('hemas-thalawathugoda');
 const WATTALA = branch('hemas-wattala');
 
-const DOCTOR: PublicDoctor = { id: 'doc-1', fullName: 'Sample Doctor', specialty: 'Sample Medicine', availableDays: [1, 3], room: 'Room 4', feeCents: 250_000 };
+const DOCTOR: PublicDoctor = {
+  id: 'doc-1',
+  fullName: 'Sample Doctor',
+  specialty: 'Sample Medicine',
+  availableDays: [1, 3],
+  room: 'Room 4',
+  feeCents: 250_000,
+};
 const TODAY: DoctorToday = {
   doctorId: 'doc-1',
   date: '2026-12-10',
@@ -153,8 +160,16 @@ describe('today', () => {
   });
 
   it.each<[string, Partial<DoctorToday>, RegExp]>([
-    ['not working', { session: 'NOT_WORKING', startsAt: null, endsAt: null, nowServing: null, waitingCount: 0, estimatedWaitMinutes: null }, /^Not working today$/],
-    ['not started', { session: 'NOT_STARTED', nowServing: null, waitingCount: 0, estimatedWaitMinutes: null }, /^Session not started\. Starts at 04:00 PM\.$/],
+    [
+      'not working',
+      { session: 'NOT_WORKING', startsAt: null, endsAt: null, nowServing: null, waitingCount: 0, estimatedWaitMinutes: null },
+      /^Not working today$/,
+    ],
+    [
+      'not started',
+      { session: 'NOT_STARTED', nowServing: null, waitingCount: 0, estimatedWaitMinutes: null },
+      /^Session not started\. Starts at 04:00 PM\.$/,
+    ],
     ['ended', { session: 'ENDED', nowServing: null, waitingCount: 0, estimatedWaitMinutes: null }, /^Today's session has ended$/],
   ])('%s: says so instead of a wait of zero', async (_name, over, expected) => {
     doctors([DOCTOR]);
@@ -268,7 +283,13 @@ describe('book and links', () => {
     bookingDraft.setDoctor({ id: 'old', fullName: 'Old', specialty: 'Old' });
     await renderWithProviders(<DoctorScreen />);
     await fireEvent.press(await screen.findByRole('button', { name: 'Book an appointment' }));
-    expect(bookingDraft.get()).toEqual(expect.objectContaining({ mode: 'book', doctor: { id: 'doc-1', fullName: 'Sample Doctor', specialty: 'Sample Medicine' }, date: null }));
+    expect(bookingDraft.get()).toEqual(
+      expect.objectContaining({
+        mode: 'book',
+        doctor: { id: 'doc-1', fullName: 'Sample Doctor', specialty: 'Sample Medicine' },
+        date: null,
+      }),
+    );
     expect(router.push).toHaveBeenLastCalledWith('/book/date');
   });
 

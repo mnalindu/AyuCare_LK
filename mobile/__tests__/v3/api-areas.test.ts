@@ -86,7 +86,9 @@ describe('real adapters of the new areas follow API_CONTRACT.md', () => {
   });
 
   it('an answer that does not fit the contract is refused', async () => {
-    await expect(call(() => api.bills.getBill('b1'), { ...(fixture('Bill') as object), totalCents: 10.5 })).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+    await expect(call(() => api.bills.getBill('b1'), { ...(fixture('Bill') as object), totalCents: 10.5 })).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
   });
 
   const reading = { type: 'PULSE', value: 70, value2: null, unit: 'bpm', takenAt: '2026-12-10T07:00:00+05:30', note: null } as const;
@@ -105,7 +107,14 @@ describe('real adapters of the new areas follow API_CONTRACT.md', () => {
     ['end others', () => api.privacy.endOtherSessions(), 'POST', '/me/sessions/revoke-others', undefined, null],
     ['give consent', () => api.privacy.giveConsent('v1'), 'POST', '/me/consent', { version: 'v1' }, fixture('Consent')],
     ['withdraw consent', () => api.privacy.withdrawConsent(), 'DELETE', '/me/consent', undefined, null],
-    ['password again', () => api.privacy.reauth('pw-value-1'), 'POST', '/auth/patient/reauth', { password: 'pw-value-1' }, fixture('ReauthResult')],
+    [
+      'password again',
+      () => api.privacy.reauth('pw-value-1'),
+      'POST',
+      '/auth/patient/reauth',
+      { password: 'pw-value-1' },
+      fixture('ReauthResult'),
+    ],
     ['add reading', () => api.tracker.addReading(reading, 'key-1'), 'POST', '/me/readings', reading, fixture('HealthReading')],
     ['change reading', () => api.tracker.updateReading('r1', reading), 'PATCH', '/me/readings/r1', reading, fixture('HealthReading')],
     ['delete reading', () => api.tracker.deleteReading('r1'), 'DELETE', '/me/readings/r1', undefined, null],

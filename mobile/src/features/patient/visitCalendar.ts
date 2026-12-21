@@ -18,5 +18,10 @@ export async function addVisitToCalendar(a: Pick<Appointment, 'date' | 'time'>):
     if (!permission.granted) throw new Error('Calendar permission not given');
   }
   const start = visitStart(a);
-  await Calendar.createEventInCalendarAsync({ title: t('calendar.visitTitle'), startDate: start, endDate: start, timeZone: COLOMBO_TIME_ZONE });
+  await Calendar.createEventInCalendarAsync({
+    title: t('calendar.visitTitle'),
+    startDate: start,
+    endDate: start,
+    timeZone: COLOMBO_TIME_ZONE,
+  });
 }

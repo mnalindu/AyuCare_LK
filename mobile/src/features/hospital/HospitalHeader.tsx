@@ -62,9 +62,17 @@ export function HospitalHeader({ branch, info, onBook }: { branch: Branch; info:
       ) : null}
       {call || directions ? (
         <View style={styles.buttons}>
-          {call ? <Button label={t('hospital.call')} icon="call-outline" variant="secondary" style={button} onPress={() => open(call)} /> : null}
+          {call ? (
+            <Button label={t('hospital.call')} icon="call-outline" variant="secondary" style={button} onPress={() => open(call)} />
+          ) : null}
           {directions ? (
-            <Button label={t('hospital.directions')} icon="navigate-outline" variant="secondary" style={button} onPress={() => open(directions)} />
+            <Button
+              label={t('hospital.directions')}
+              icon="navigate-outline"
+              variant="secondary"
+              style={button}
+              onPress={() => open(directions)}
+            />
           ) : null}
         </View>
       ) : null}

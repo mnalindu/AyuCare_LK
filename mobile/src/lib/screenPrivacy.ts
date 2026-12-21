@@ -8,7 +8,16 @@ import { Platform } from 'react-native';
  * of these is protected without any work in the page itself.
  */
 const PRIVATE_ROUTES: ReadonlySet<string> = new Set([
-  'health', 'visits', 'prescriptions', 'labs', 'reminders', 'tracker', 'pharmacy', 'bills', 'pass', 'appointment',
+  'health',
+  'visits',
+  'prescriptions',
+  'labs',
+  'reminders',
+  'tracker',
+  'pharmacy',
+  'bills',
+  'pass',
+  'appointment',
 ]);
 /** Booking pages that ask for or show the reason for the visit. */
 const PRIVATE_BOOKING_PAGES: ReadonlySet<string> = new Set(['reason', 'review']);

@@ -33,7 +33,10 @@ import { featuresOf } from './features';
 
 /** A row and the patient it belongs to. */
 export type Owned<T> = { patientId: string; data: T };
-type VisitRow = Owned<Omit<VisitDetail, 'billId' | 'prescriptionIds' | 'labReportIds'>> & { appointmentId: string | null; billId: string | null };
+type VisitRow = Owned<Omit<VisitDetail, 'billId' | 'prescriptionIds' | 'labReportIds'>> & {
+  appointmentId: string | null;
+  billId: string | null;
+};
 type PrescriptionRow = Owned<Omit<Prescription, 'pharmacyOrderId'>>;
 type LabRow = Owned<LabReport> & { visitId: string | null };
 /** What is stored of an order; the rest is worked out for each answer. */
@@ -481,7 +484,13 @@ function build(base: MockDb, branchId: string): MockV3Db {
 
   db.sessions.push(
     own({ id: nextId('ses'), deviceName: 'This phone', createdAt: at(day(-2), '18:00'), lastUsedAt: at(day(-1), '20:30'), current: true }),
-    own({ id: nextId('ses'), deviceName: 'Sample tablet', createdAt: at(day(-60), '20:00'), lastUsedAt: at(day(-12), '21:15'), current: false }),
+    own({
+      id: nextId('ses'),
+      deviceName: 'Sample tablet',
+      createdAt: at(day(-60), '20:00'),
+      lastUsedAt: at(day(-12), '21:15'),
+      current: false,
+    }),
   );
   const log: [offset: number, time: string, role: string, action: string][] = [
     [-1, '15:20', 'RECEPTIONIST', 'VIEW_PROFILE'],
@@ -507,7 +516,8 @@ function build(base: MockDb, branchId: string): MockV3Db {
   for (const offset of [-1, -4, -8, -15, -22]) {
     reading(offset, '07:10', { type: 'BLOOD_PRESSURE', value: between(112, 136), value2: between(70, 86), unit: 'mmHg' });
   }
-  for (const offset of [-2, -9, -16]) reading(offset, '06:45', { type: 'BLOOD_SUGAR', value: between(88, 120), value2: null, unit: 'mg/dL' });
+  for (const offset of [-2, -9, -16])
+    reading(offset, '06:45', { type: 'BLOOD_SUGAR', value: between(88, 120), value2: null, unit: 'mg/dL' });
   for (const offset of [-3, -17]) reading(offset, '07:00', { type: 'WEIGHT', value: between(580, 640) / 10, value2: null, unit: 'kg' });
   reading(-5, '07:15', { type: 'PULSE', value: between(64, 82), value2: null, unit: 'bpm' });
   reading(-21, '19:30', { type: 'TEMPERATURE', value: between(366, 375) / 10, value2: null, unit: '°C' });

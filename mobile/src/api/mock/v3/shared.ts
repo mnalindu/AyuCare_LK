@@ -19,7 +19,8 @@ export async function forPatient<T>(work: (db: MockV3Db, patientId: string) => T
 }
 
 /** Only the rows of this patient. */
-export const mine = <T>(rows: readonly Owned<T>[], patientId: string): T[] => rows.filter((r) => r.patientId === patientId).map((r) => r.data);
+export const mine = <T>(rows: readonly Owned<T>[], patientId: string): T[] =>
+  rows.filter((r) => r.patientId === patientId).map((r) => r.data);
 
 /** The id of another patient is "not found", the same as an id that does not exist. */
 export function oneOf<T extends { id: string }>(rows: readonly Owned<T>[], patientId: string, id: string): T {
@@ -27,7 +28,14 @@ export function oneOf<T extends { id: string }>(rows: readonly Owned<T>[], patie
 }
 
 /** The same key from the same account gives the first item again and makes no second one. */
-export function createOnce<T extends { id: string }>(db: MockV3Db, rows: Owned<T>[], patientId: string, kind: string, key: string, make: () => T): T {
+export function createOnce<T extends { id: string }>(
+  db: MockV3Db,
+  rows: Owned<T>[],
+  patientId: string,
+  kind: string,
+  key: string,
+  make: () => T,
+): T {
   const full = `${patientId}:${kind}:${key}`;
   const earlier = db.createdBy.get(full);
   if (earlier) return oneOf(rows, patientId, earlier);
@@ -48,7 +56,13 @@ export const newestFirst = <T>(items: readonly T[], at: (item: T) => string): T[
 
 export function paged<T>(items: readonly T[], query?: PageQuery): Paginated<T> {
   const { page, limit } = pageQuery(query);
-  return { items: items.slice((page - 1) * limit, page * limit), page, limit, total: items.length, totalPages: Math.ceil(items.length / limit) };
+  return {
+    items: items.slice((page - 1) * limit, page * limit),
+    page,
+    limit,
+    total: items.length,
+    totalPages: Math.ceil(items.length / limit),
+  };
 }
 
 /** No 0/O, 1/I/L: the code is read aloud at the desk. */

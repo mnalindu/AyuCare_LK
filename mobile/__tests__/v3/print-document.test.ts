@@ -3,7 +3,14 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
-import { buildDocumentHtml, cleanOldDocuments, printDocument, shareDocument, SHARED_FILE_KEEP_MS, type PrintableDocument } from '@/lib/printDocument';
+import {
+  buildDocumentHtml,
+  cleanOldDocuments,
+  printDocument,
+  shareDocument,
+  SHARED_FILE_KEEP_MS,
+  type PrintableDocument,
+} from '@/lib/printDocument';
 
 const doc: PrintableDocument = {
   title: 'Receipt',
@@ -67,7 +74,10 @@ describe('print and share', () => {
   it('share makes a PDF, shares it and deletes it', async () => {
     await expect(shareDocument(doc)).resolves.toBe(true);
     expect(sharedUri()).toMatch(/\/B-0001\.pdf$/);
-    expect(Sharing.shareAsync).toHaveBeenCalledWith(sharedUri(), expect.objectContaining({ mimeType: 'application/pdf', UTI: 'com.adobe.pdf' }));
+    expect(Sharing.shareAsync).toHaveBeenCalledWith(
+      sharedUri(),
+      expect.objectContaining({ mimeType: 'application/pdf', UTI: 'com.adobe.pdf' }),
+    );
     expect(deleted()).toContain(sharedUri());
   });
 

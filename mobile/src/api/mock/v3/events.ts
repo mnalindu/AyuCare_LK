@@ -53,7 +53,9 @@ function finishVisits(db: MockV3Db, patientId: string): void {
     const billId = addBill(db, patientId, {
       kind: 'CONSULTATION',
       issuedAt: a.history[a.history.length - 1]?.at ?? mockConfig.now().toISOString(),
-      lines: [{ id: db.nextId('line'), description: `Consultation, ${doctor.specialty}`, quantity: 1, unitPriceCents: fee, totalCents: fee }],
+      lines: [
+        { id: db.nextId('line'), description: `Consultation, ${doctor.specialty}`, quantity: 1, unitPriceCents: fee, totalCents: fee },
+      ],
       appointmentId: a.id,
     });
     db.visits.push({
@@ -105,7 +107,15 @@ function moveOrder(db: MockV3Db, patientId: string, order: StoredOrder): void {
     const lines = order.items.flatMap((i) =>
       i.unitPriceCents === null || i.lineTotalCents === null
         ? []
-        : [{ id: db.nextId('line'), description: i.medicineName, quantity: i.quantity ?? 1, unitPriceCents: i.unitPriceCents, totalCents: i.lineTotalCents }],
+        : [
+            {
+              id: db.nextId('line'),
+              description: i.medicineName,
+              quantity: i.quantity ?? 1,
+              unitPriceCents: i.unitPriceCents,
+              totalCents: i.lineTotalCents,
+            },
+          ],
     );
     addBill(db, patientId, { kind: 'PHARMACY', issuedAt: order.updatedAt, lines, pharmacyOrderId: order.id });
   }

@@ -129,7 +129,10 @@ describe('sign-in is for patients only', () => {
 
 describe('a doctor session from an older app version', () => {
   it('is cleared at start and the landing page opens', async () => {
-    await tokenStore.save({ accessToken: 'old-access', refreshToken: 'old-refresh' }, { id: 'u-doc-1', role: 'DOCTOR', fullName: 'Old Doctor' });
+    await tokenStore.save(
+      { accessToken: 'old-access', refreshToken: 'old-refresh' },
+      { id: 'u-doc-1', role: 'DOCTOR', fullName: 'Old Doctor' },
+    );
     await AsyncStorage.setItem(CACHE_KEY, '{"old":"doctor data"}');
     const oldChat = historyKey(WATTALA.id, 'u-doc-1');
     await AsyncStorage.setItem(oldChat, '[{"text":"Next patient: Test P."}]');

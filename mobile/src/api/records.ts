@@ -1,4 +1,12 @@
-import { HealthSummarySchema, LabReportSchema, LabTrendSchema, paginatedSchema, PrescriptionSchema, VisitDetailSchema, VisitSummarySchema } from '@/types';
+import {
+  HealthSummarySchema,
+  LabReportSchema,
+  LabTrendSchema,
+  paginatedSchema,
+  PrescriptionSchema,
+  VisitDetailSchema,
+  VisitSummarySchema,
+} from '@/types';
 
 import { apiFetch } from './client';
 import type { RecordsApi } from './contract';

@@ -1,7 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
-import { AppText, Avatar, Button, Card, EmptyState, ErrorState, KeyValueRow, ListRow, Screen, SectionHeader, SkeletonCard } from '@/components';
+import {
+  AppText,
+  Avatar,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  KeyValueRow,
+  ListRow,
+  Screen,
+  SectionHeader,
+  SkeletonCard,
+} from '@/components';
 import { FavouriteButton } from '@/components/v3/FavouriteButton';
 import { isWaitingOffline, NothingSaved } from '@/components/v3/NothingSaved';
 import { DoctorTodayCard } from '@/features/hospital/DoctorTodayCard';
@@ -74,12 +86,7 @@ export default function DoctorScreen() {
   const free = week.data ?? [];
 
   return (
-    <Screen
-      edges={['left', 'right']}
-      refreshing={list.isRefetching}
-      onRefresh={onRefresh}
-      testID="doctor-screen"
-    >
+    <Screen edges={['left', 'right']} refreshing={list.isRefetching} onRefresh={onRefresh} testID="doctor-screen">
       <Card>
         <View style={styles.identity}>
           <Avatar name={doctor.fullName} size={56} />
@@ -91,7 +98,13 @@ export default function DoctorScreen() {
               {doctor.specialty}
             </AppText>
           </View>
-          <FavouriteButton label={t('doctor.favourite')} on={favourite} disabled={!favourites.ready} onPress={() => favourites.toggle(doctor.id)} testID="doctor-favourite" />
+          <FavouriteButton
+            label={t('doctor.favourite')}
+            on={favourite}
+            disabled={!favourites.ready}
+            onPress={() => favourites.toggle(doctor.id)}
+            testID="doctor-favourite"
+          />
         </View>
         {days.length ? <KeyValueRow label={t('doctor.days')} value={days.map((d) => t(`weekday.${d}` as StringKey)).join(', ')} /> : null}
         {doctor.room ? <KeyValueRow label={t('doctor.room')} value={doctor.room} /> : null}

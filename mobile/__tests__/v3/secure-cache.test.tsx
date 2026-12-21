@@ -51,7 +51,11 @@ async function fillClient(client: QueryClient) {
 }
 
 async function saveNow(client: QueryClient): Promise<void> {
-  await persistQueryClientSave({ queryClient: client, persister: queryPersister, dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery } });
+  await persistQueryClientSave({
+    queryClient: client,
+    persister: queryPersister,
+    dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
+  });
   await flushPersistedCache();
 }
 
@@ -310,7 +314,9 @@ describe('S02 sign-out and branch switch', () => {
       return new Promise((_resolve, reject) => signal?.addEventListener('abort', () => reject(new Error('aborted'))));
     });
     const onSuccess = jest.fn();
-    const query = client.fetchQuery({ queryKey: ['patient', WATTALA.id, 'labs'], queryFn: () => apiFetch('/me/visits') }).then(onSuccess, () => undefined);
+    const query = client
+      .fetchQuery({ queryKey: ['patient', WATTALA.id, 'labs'], queryFn: () => apiFetch('/me/visits') })
+      .then(onSuccess, () => undefined);
     await waitFor(() => expect(signal).toBeDefined());
     await act(async () => leave(session()));
     expect(signal?.aborted).toBe(true);

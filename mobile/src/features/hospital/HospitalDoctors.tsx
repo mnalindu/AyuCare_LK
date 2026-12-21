@@ -13,7 +13,6 @@ import { RowCard } from './HospitalDetails';
 
 const SHOWN = 6;
 
-
 /** The first doctors of this branch. Each opens the page of the doctor. */
 export function HospitalDoctors({ doctors }: { doctors: UseQueryResult<PublicDoctor[]> }) {
   const styles = useStyles();

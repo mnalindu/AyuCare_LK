@@ -10,7 +10,9 @@ function visitDetail(db: MockV3Db, me: string, row: MockV3Db['visits'][number]):
   const { id } = row.data;
   return {
     ...row.data,
-    prescriptionIds: mine(db.prescriptions, me).filter((p) => p.visitId === id).map((p) => p.id),
+    prescriptionIds: mine(db.prescriptions, me)
+      .filter((p) => p.visitId === id)
+      .map((p) => p.id),
     labReportIds: db.labs.filter((l) => l.patientId === me && l.visitId === id).map((l) => l.data.id),
     billId: row.billId,
   };
@@ -32,16 +34,30 @@ export const mockRecords: RecordsApi = {
   listVisits: (page) =>
     forPatient((db, me) => paged(newestFirst(mine(db.visits, me), (v) => `${v.date}T${v.time}:00+05:30`).map(visitSummary), page)),
 
-  getVisit: (id) => forPatient((db, me) => visitDetail(db, me, db.visits.find((v) => v.patientId === me && v.data.id === id) ?? notFound())),
+  getVisit: (id) =>
+    forPatient((db, me) => visitDetail(db, me, db.visits.find((v) => v.patientId === me && v.data.id === id) ?? notFound())),
 
   getHealthSummary: () => forPatient((db, me) => mine(db.summaries, me)[0] ?? { allergies: [], allergiesReviewedAt: null, history: [] }),
 
   listPrescriptions: (page) =>
-    forPatient((db, me) => paged(newestFirst(mine(db.prescriptions, me), (p) => p.issuedAt).map((p) => withOrder(db, me, p)), page)),
+    forPatient((db, me) =>
+      paged(
+        newestFirst(mine(db.prescriptions, me), (p) => p.issuedAt).map((p) => withOrder(db, me, p)),
+        page,
+      ),
+    ),
 
   getPrescription: (id) => forPatient((db, me) => withOrder(db, me, oneOf(db.prescriptions, me, id))),
 
-  listLabReports: (page) => forPatient((db, me) => paged(newestFirst(mine(db.labs, me), (l) => l.orderedAt), page), 'labs'),
+  listLabReports: (page) =>
+    forPatient(
+      (db, me) =>
+        paged(
+          newestFirst(mine(db.labs, me), (l) => l.orderedAt),
+          page,
+        ),
+      'labs',
+    ),
 
   getLabReport: (id) => forPatient((db, me) => oneOf(db.labs, me, id), 'labs'),
 

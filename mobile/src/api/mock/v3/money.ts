@@ -17,7 +17,14 @@ function orderView(db: MockV3Db, me: string, o: StoredOrder): PharmacyOrder {
 
 export const mockPharmacy: PharmacyApi = {
   listOrders: (page) =>
-    forPatient((db, me) => paged(newestFirst(mine(db.orders, me), (o) => o.createdAt).map((o) => orderView(db, me, o)), page), 'pharmacy'),
+    forPatient(
+      (db, me) =>
+        paged(
+          newestFirst(mine(db.orders, me), (o) => o.createdAt).map((o) => orderView(db, me, o)),
+          page,
+        ),
+      'pharmacy',
+    ),
 
   getOrder: (id) => forPatient((db, me) => orderView(db, me, oneOf(db.orders, me, id)), 'pharmacy'),
 

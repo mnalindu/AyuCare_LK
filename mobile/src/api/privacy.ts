@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-import { AccessLogEntrySchema, ConsentSchema, DeviceSessionSchema, paginatedSchema, PatientRequestSchema, ReauthResultSchema } from '@/types';
+import {
+  AccessLogEntrySchema,
+  ConsentSchema,
+  DeviceSessionSchema,
+  paginatedSchema,
+  PatientRequestSchema,
+  ReauthResultSchema,
+} from '@/types';
 
 import { apiFetch } from './client';
 import type { PrivacyApi } from './contract';

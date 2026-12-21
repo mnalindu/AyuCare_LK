@@ -91,7 +91,13 @@ describe('tabs', () => {
     const names = ['home', 'appointments', 'health', 'queue', 'profile'];
     const routes = names.map((name) => ({ key: name, name }));
     const descriptors = Object.fromEntries(names.map((name) => [name, { options: { title: name } }]));
-    const props = { state: { index: 0, routes }, descriptors, emitter: { emit: () => ({}) }, navigateToTab: () => undefined, insets: { top: 0, right: 0, bottom: 0, left: 0 } };
+    const props = {
+      state: { index: 0, routes },
+      descriptors,
+      emitter: { emit: () => ({}) },
+      navigateToTab: () => undefined,
+      insets: { top: 0, right: 0, bottom: 0, left: 0 },
+    };
     await renderWithProviders(<GlassTabBar {...(props as unknown as Parameters<typeof GlassTabBar>[0])} />);
     for (const name of names) {
       expect(screen.getByTestId(`tab-${name}`)).toHaveStyle({ flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minHeight: 60 });
@@ -104,7 +110,9 @@ describe('signed-in part of the app', () => {
     mockStack.length = 0;
     const remove = jest.mocked(Directory.prototype.delete);
     const view = await renderWithProviders(<PatientLayout />);
-    await waitFor(() => expect(mockStack).toEqual(expect.arrayContaining(['pharmacy/index', 'bills/index', ...ROWS.map(([name]) => `${name}/index`)])));
+    await waitFor(() =>
+      expect(mockStack).toEqual(expect.arrayContaining(['pharmacy/index', 'bills/index', ...ROWS.map(([name]) => `${name}/index`)])),
+    );
     const opened = remove.mock.calls.length;
     expect(opened).toBeGreaterThan(0);
     await view.unmount();

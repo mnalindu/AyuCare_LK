@@ -35,11 +35,43 @@ import { renderWithProviders } from '../render';
 
 const BRANCH = sampleDirectory.branches.find((b) => b.id === 'hemas-thalawathugoda') as Branch;
 
-type Area = { feature: BranchFeature; tile: string; row: string | null; Screen: ComponentType; page: string; question: string; entry: string };
+type Area = {
+  feature: BranchFeature;
+  tile: string;
+  row: string | null;
+  Screen: ComponentType;
+  page: string;
+  question: string;
+  entry: string;
+};
 const AREAS: Area[] = [
-  { feature: 'labs', tile: 'hospital-tile-labs', row: 'health-row-labs', Screen: LabsScreen, page: 'labs-screen', question: 'where are my lab reports', entry: 'lab-reports' },
-  { feature: 'pharmacy', tile: 'hospital-tile-pharmacy', row: null, Screen: PharmacyScreen, page: 'pharmacy-screen', question: 'can I order medicines in the app', entry: 'pharmacy' },
-  { feature: 'bills', tile: 'hospital-tile-bills', row: null, Screen: BillsScreen, page: 'bills-screen', question: 'how do I pay my bill', entry: 'billing' },
+  {
+    feature: 'labs',
+    tile: 'hospital-tile-labs',
+    row: 'health-row-labs',
+    Screen: LabsScreen,
+    page: 'labs-screen',
+    question: 'where are my lab reports',
+    entry: 'lab-reports',
+  },
+  {
+    feature: 'pharmacy',
+    tile: 'hospital-tile-pharmacy',
+    row: null,
+    Screen: PharmacyScreen,
+    page: 'pharmacy-screen',
+    question: 'can I order medicines in the app',
+    entry: 'pharmacy',
+  },
+  {
+    feature: 'bills',
+    tile: 'hospital-tile-bills',
+    row: null,
+    Screen: BillsScreen,
+    page: 'bills-screen',
+    question: 'how do I pay my bill',
+    entry: 'billing',
+  },
 ];
 
 let info: BranchInfo;
@@ -155,7 +187,10 @@ describe('every page of a feature that can be off', () => {
   it.each(['labs', 'pharmacy', 'bills', 'family'])('/%s/** is behind its gate', (folder) => {
     const dir = path.join(APP_DIR, folder);
     if (!fs.existsSync(dir)) return expect(folder).toBe('family'); // built in F12
-    for (const file of fs.readdirSync(dir, { recursive: true }).map(String).filter((f) => f.endsWith('.tsx'))) {
+    for (const file of fs
+      .readdirSync(dir, { recursive: true })
+      .map(String)
+      .filter((f) => f.endsWith('.tsx'))) {
       const source = fs.readFileSync(path.join(dir, file), 'utf8');
       expect({ file, gated: source.includes(`<FeatureGate feature="${folder}"`) }).toEqual({ file, gated: true });
     }
@@ -191,17 +226,20 @@ describe('Ayu', () => {
     expect(r.text).toBe(ANSWER);
   });
 
-  it.each(AREAS)('$feature: says it is not offered when it is off, without a button or the topic as a chip', async ({ feature, question, entry }) => {
-    setFeatures({ [feature]: false });
-    const r = await ask(question);
-    expect(r.text).not.toContain(ANSWER);
-    expect(r.text).toContain(BRANCH.name);
-    expect(r.actions ?? []).toEqual([]);
-    expect(r.intent.type).not.toBe('knowledge');
-    const title = knowledgeBase.find((e) => e.id === entry)?.title ?? '';
-    const related = await ask('can I see my health records');
-    for (const reply of [r, related]) expect(reply.chips ?? []).not.toContain(title);
-  });
+  it.each(AREAS)(
+    '$feature: says it is not offered when it is off, without a button or the topic as a chip',
+    async ({ feature, question, entry }) => {
+      setFeatures({ [feature]: false });
+      const r = await ask(question);
+      expect(r.text).not.toContain(ANSWER);
+      expect(r.text).toContain(BRANCH.name);
+      expect(r.actions ?? []).toEqual([]);
+      expect(r.intent.type).not.toBe('knowledge');
+      const title = knowledgeBase.find((e) => e.id === entry)?.title ?? '';
+      const related = await ask('can I see my health records');
+      for (const reply of [r, related]) expect(reply.chips ?? []).not.toContain(title);
+    },
+  );
 
   it('safety still comes first when a feature is off', async () => {
     setFeatures({ pharmacy: false });

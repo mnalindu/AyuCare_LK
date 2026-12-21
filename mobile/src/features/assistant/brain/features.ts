@@ -12,7 +12,9 @@ async function offeredFeatures(live: LiveDataContext | undefined, ask: boolean):
   const branch = live?.branch;
   const hospital = live?.api.hospital;
   if (!live || !branch || !hospital) return null;
-  const info = await loadLive({ ...live, online: live.online && ask }, queryKeys.hospital.info(branch.id), () => hospital.getBranchInfo(branch));
+  const info = await loadLive({ ...live, online: live.online && ask }, queryKeys.hospital.info(branch.id), () =>
+    hospital.getBranchInfo(branch),
+  );
   return info.ok ? info.data.features : null;
 }
 

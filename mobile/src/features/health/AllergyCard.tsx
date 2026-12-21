@@ -7,7 +7,9 @@ import { createThemedStyles, useTheme } from '@/theme';
 import type { Allergy } from '@/types';
 
 const line = (a: Allergy): string =>
-  [a.substance, a.severity ? `(${t(`health.severity.${a.severity}`)})` : null, a.reaction ? `- ${a.reaction}` : null].filter(Boolean).join(' ');
+  [a.substance, a.severity ? `(${t(`health.severity.${a.severity}`)})` : null, a.reaction ? `- ${a.reaction}` : null]
+    .filter(Boolean)
+    .join(' ');
 
 /** Always first on the Health tab. An empty list says "not recorded", never that there are no allergies. */
 export function AllergyCard({ allergies }: { allergies: Allergy[] }) {
@@ -17,7 +19,11 @@ export function AllergyCard({ allergies }: { allergies: Allergy[] }) {
   return (
     <Card style={some ? styles.alert : undefined} testID="health-allergies">
       <View style={styles.row} accessible>
-        <Ionicons name={some ? 'warning-outline' : 'information-circle-outline'} size={iconSize.lg} color={some ? colors.danger : colors.textMuted} />
+        <Ionicons
+          name={some ? 'warning-outline' : 'information-circle-outline'}
+          size={iconSize.lg}
+          color={some ? colors.danger : colors.textMuted}
+        />
         <View style={styles.text}>
           <AppText variant="bodyStrong" color={some ? 'danger' : 'textStrong'}>
             {some ? t('health.allergies') : t('health.allergiesNone')}

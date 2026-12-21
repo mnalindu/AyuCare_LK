@@ -39,6 +39,10 @@ One line each: date, decision, reason.
 | 2026-12-21 | Add to calendar opens the phone's own new-event screen (expo-calendar legacy API): title "Hospital visit" and start time; end = start because the app does not know the length | Nothing invented; permission only on iPhones before iOS 17, and only on tap |
 | 2026-12-21 | Android READ_CALENDAR and WRITE_CALENDAR are blocked; expo-notifications has remote push off until F11 | The new-event screen needs no permission on Android; push comes in F11 |
 | 2026-12-21 | Exact alarm permission is not asked; Android may show a reminder a little late | A reminder minutes late is fine; one less permission |
+| 2026-12-21 | Prettier added (owner approved). Files from before v3 that differ are listed in `mobile/.prettierignore`; v3 files were formatted | No approved file is reformatted; every new file is checked |
+| 2026-12-21 | CI APK is a labelled demo build: `EXPO_PUBLIC_DEMO_BUILD=true` lets a release build use sample data (owner approved) | There is no HTTPS directory URL yet; store builds never set the flag |
+| 2026-12-21 | For R03: the store build profile must set `EXPO_PUBLIC_USE_MOCK=false` and must fail if `EXPO_PUBLIC_DEMO_BUILD` is set | The demo flag must never reach Google Play |
+| 2026-12-21 | CI checks that the APK starts on an Android 14 emulator (still running after 40 s, no crash in the log) | Check C01.4 asks for an APK that does not crash on start |
 
 ## Later (not in v3)
 - Online payment, medicine delivery, video consultation, AI service for the assistant

@@ -47,7 +47,9 @@ export function HospitalCare({ info }: { info: BranchInfo }) {
       ) : null}
       {info.departments.length > 0 ? (
         <Section title={t('hospital.departments')}>
-          <RowCard rows={info.departments.map((d) => ({ key: d.name, row: <TextRow title={d.name} body={d.description ?? undefined} /> }))} />
+          <RowCard
+            rows={info.departments.map((d) => ({ key: d.name, row: <TextRow title={d.name} body={d.description ?? undefined} /> }))}
+          />
         </Section>
       ) : null}
     </>
@@ -69,7 +71,13 @@ export function HospitalContact({ info }: { info: BranchInfo }) {
   const opens = (url: string | null) => (url ? () => void open(url) : undefined);
   const contacts = [
     { key: 'phone', value: phone, icon: 'call-outline', title: t('hospital.phone'), onPress: opens(callUrl(phone)) },
-    { key: 'emergency', value: emergencyPhone, icon: 'medkit-outline', title: t('hospital.emergency'), onPress: opens(callUrl(emergencyPhone)) },
+    {
+      key: 'emergency',
+      value: emergencyPhone,
+      icon: 'medkit-outline',
+      title: t('hospital.emergency'),
+      onPress: opens(callUrl(emergencyPhone)),
+    },
     { key: 'email', value: email, icon: 'mail-outline', title: t('hospital.email'), onPress: opens(mailUrl(email)) },
     { key: 'address', value: address, icon: 'location-outline', title: t('hospital.address'), onPress: undefined },
   ] as const;
