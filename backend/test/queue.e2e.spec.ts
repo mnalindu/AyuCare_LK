@@ -45,7 +45,7 @@ describe('queue HTTP API on isolated PostgreSQL', () => {
       appointmentIds.push(row.id); return row.id;
     }
     firstId = await appointment(patientIds[0]); secondId = await appointment(patientIds[1]);
-  });
+  }, 30_000);
 
   afterAll(async () => {
     if (db && doctorId) {
@@ -58,7 +58,7 @@ describe('queue HTTP API on isolated PostgreSQL', () => {
       await db.user.deleteMany({ where: { id: { in: userIds } } });
     }
     await app?.close();
-  });
+  }, 30_000);
 
   it('enforces auth and returns a privacy-safe public waiting room', async () => {
     await request(app.getHttpServer()).get('/api/v1/queue').expect(401);
