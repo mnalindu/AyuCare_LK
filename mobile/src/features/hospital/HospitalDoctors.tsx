@@ -4,7 +4,6 @@ import { View } from 'react-native';
 
 import { AppText, Avatar, Card, EmptyState, ErrorState, ListRow, SectionHeader, SkeletonCard } from '@/components';
 import { isWaitingOffline } from '@/components/v3/NothingSaved';
-import { bookingDraft } from '@/features/patient/bookingDraft';
 import { doctorTitle } from '@/features/patient/components';
 import { t } from '@/i18n';
 import { createThemedStyles } from '@/theme';
@@ -14,13 +13,8 @@ import { RowCard } from './HospitalDetails';
 
 const SHOWN = 6;
 
-function book({ id, fullName, specialty }: PublicDoctor): void {
-  bookingDraft.startBooking();
-  bookingDraft.setDoctor({ id, fullName, specialty });
-  router.push('/book/date');
-}
 
-/** The first doctors of this branch. Pressing one starts a booking; F02 gives them their own page. */
+/** The first doctors of this branch. Each opens the page of the doctor. */
 export function HospitalDoctors({ doctors }: { doctors: UseQueryResult<PublicDoctor[]> }) {
   const styles = useStyles();
   const list = doctors.data;
@@ -53,8 +47,7 @@ export function HospitalDoctors({ doctors }: { doctors: UseQueryResult<PublicDoc
                 left={<Avatar name={d.fullName} />}
                 title={doctorTitle(d.fullName)}
                 subtitle={d.specialty}
-                onPress={() => book(d)}
-                accessibilityLabel={t('hospital.bookWith', { doctor: doctorTitle(d.fullName), specialty: d.specialty })}
+                onPress={() => router.push({ pathname: '/doctors/[id]', params: { id: d.id } })}
                 testID={`hospital-doctor-${d.id}`}
               />
             ),

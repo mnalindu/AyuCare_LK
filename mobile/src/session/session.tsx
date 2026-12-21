@@ -6,6 +6,7 @@ import { cancelAllRequests, configureAuthHandlers } from '@/api/client';
 import { ApiError } from '@/api/errors';
 import { historyKey, removeHistory } from '@/features/assistant/persistence';
 import { t } from '@/i18n';
+import { clearFavourites } from '@/features/hospital/favouritesStore';
 import { clearPersistedCache } from '@/lib/queryClient';
 import { allowCacheKey } from '@/lib/secureCache';
 import { isMobileRole, type Branch, type LoginInput, type LoginResult, type SessionUser } from '@/types';
@@ -61,7 +62,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const tokensGone = tokenStore.clear();
     queryClient.cancelQueries().catch(() => undefined);
     queryClient.clear();
-    const results = await Promise.allSettled([tokensGone, clearPersistedCache()]);
+    const results = await Promise.allSettled([tokensGone, clearPersistedCache(), clearFavourites(selectedBranchId())]);
     for (const r of results) if (r.status === 'rejected') throw r.reason;
   }, [queryClient]);
 
@@ -209,7 +210,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   /** The phone forgets first: closing the app while the server answers must not keep the session. */
   const forgetOnPhone = useCallback(async () => {
-    await Promise.allSettled([tokenStore.forgetSaved(), clearPersistedCache()]);
+    await Promise.allSettled([tokenStore.forgetSaved(), clearPersistedCache(), clearFavourites(selectedBranchId())]);
   }, []);
 
   const signOut = useCallback(async () => {

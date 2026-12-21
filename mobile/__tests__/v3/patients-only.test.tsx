@@ -154,11 +154,12 @@ describe('a doctor session from an older app version', () => {
 });
 
 describe('routes', () => {
-  it('has no route under /doctor', () => {
+  it('has no route under /doctor; the patient page of a doctor is /doctors/[id]', () => {
     const appDir = path.join(__dirname, '..', '..', 'src', 'app');
     const files = fs.readdirSync(appDir, { recursive: true }).map((f) => String(f).split(path.sep));
     expect(files.filter((parts) => parts.some((p) => p === '(doctor)' || p === 'doctor'))).toEqual([]);
-    expect(APP_ROUTES.filter((r) => r.startsWith('/doctor'))).toEqual([]);
+    expect(APP_ROUTES.filter((r: string) => r === '/doctor' || r.startsWith('/doctor/'))).toEqual([]);
+    expect(APP_ROUTES.filter((r) => r.startsWith('/doctors'))).toEqual(['/doctors/[id]']);
   });
 });
 

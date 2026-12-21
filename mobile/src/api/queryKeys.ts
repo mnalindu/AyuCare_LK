@@ -38,6 +38,7 @@ export const queryKeys = {
     all: (branchId: string) => area(branchId, 'hospital'),
     info: (branchId: string) => [...area(branchId, 'hospital'), 'info'] as const,
     doctorToday: (branchId: string, doctorId: string) => [...area(branchId, 'hospital'), 'doctorToday', doctorId] as const,
+    favourites: (branchId: string) => [...area(branchId, 'hospital'), 'favourites'] as const,
     pass: (branchId: string, appointmentId: string) => [...area(branchId, 'hospital'), 'pass', appointmentId] as const,
   },
   records: {

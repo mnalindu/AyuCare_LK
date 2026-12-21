@@ -17,6 +17,7 @@ export const APP_ROUTES = [
   '/branch-picker',
   '/change-password',
   '/credits',
+  '/doctors/[id]',
   '/forgot-password',
   '/health',
   '/home',

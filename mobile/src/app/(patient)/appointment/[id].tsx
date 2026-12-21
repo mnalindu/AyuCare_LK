@@ -84,6 +84,13 @@ export default function AppointmentDetail() {
                 </AppText>
               </View>
             </View>
+            <Button
+              label={t('doctor.page')}
+              variant="ghost"
+              icon="person-outline"
+              block={false}
+              onPress={() => router.push({ pathname: '/doctors/[id]', params: { id: a.doctor.id } })}
+            />
             <StatusBadge kind="appointment" status={a.status} />
             <KeyValueRow label={t('book.date')} value={formatDate(a.date, 'long')} />
             <KeyValueRow label={t('book.time')} value={formatTime12(a.time)} />

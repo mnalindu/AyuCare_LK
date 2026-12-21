@@ -28,8 +28,11 @@ One line each: date, decision, reason.
 | 2026-12-20 | For F10: `GET /me/bills?status=` takes one status, the "To pay" tab needs two | Settle it in F10, before B05 builds it |
 | 2026-12-21 | A phone text is a Call button only when it is clearly one number; otherwise it is only shown | Calling a wrong number, above all an emergency number, is worse than no button |
 | 2026-12-21 | Directions: `geo:` link on Android, Apple Maps link on iPhone | Opens the phone's own maps app, no library; only the place of the hospital is in the link |
-| 2026-12-21 | A doctor on the hospital page starts a booking with that doctor | F02 makes the doctor page and changes this |
 | 2026-12-21 | For B02: opening hours have no value for "open 24 hours" | Agree on one in the contract before the backend builds it |
+| 2026-12-21 | Favourite doctors: ids only, in SecureStore, one list per branch tagged with the account, deleted on sign-out | Which doctor a patient sees can say something about their health |
+| 2026-12-21 | The "Today" card shows numbers only when their date is today | A saved copy from yesterday must never look like the live queue |
+| 2026-12-21 | Demo doctors show a fee: the same sample fee the demo bills use | So the fee row can be seen; real fees come only from the server |
+| 2026-12-21 | Link to the doctor page from past visits comes with F05 | The visit pages are built there |
 
 ## Later (not in v3)
 - Online payment, medicine delivery, video consultation, AI service for the assistant

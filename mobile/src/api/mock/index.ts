@@ -21,6 +21,7 @@ import {
   type MockAppointment,
   type MockDoctor,
 } from './db';
+import { doctorFeeCents } from './v3/db';
 import { autoAdvance, orderedQueue, setAppointmentStatus } from './queueRules';
 import { mockBills, mockFamily, mockHospital, mockNotifications, mockPharmacy, mockPrivacy, mockRecords, mockTracker } from './v3';
 
@@ -360,7 +361,7 @@ const mockQueue: QueueApi = {
 const mockPublic: PublicApi = {
   async listDoctors(branch) {
     await simulate();
-    return clone(getDb(branch.id).doctors.map((d) => ({ id: d.id, fullName: d.fullName, specialty: d.specialty, availableDays: [...d.workDays] })));
+    return clone(getDb(branch.id).doctors.map((d) => ({ id: d.id, fullName: d.fullName, specialty: d.specialty, availableDays: [...d.workDays], feeCents: doctorFeeCents(d.id) })));
   },
 };
 

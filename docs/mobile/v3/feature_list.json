@@ -318,7 +318,7 @@
       "id": "F02",
       "phase": "Features",
       "title": "Doctor page with today's waiting time",
-      "status": "todo",
+      "status": "done",
       "dependsOn": [
         "F01"
       ],
@@ -332,52 +332,53 @@
           "id": "F02.1",
           "verify": "test",
           "text": "Shows name, specialty, working days, fee and free days; missing fields are left out",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/doctor-page.test.tsx::shows name, specialty, working days, room, fee and the free days of the next week"
         },
         {
           "id": "F02.2",
           "verify": "test",
           "text": "Shows now-serving number, waiting count and an estimate labelled as an estimate",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/doctor-page.test.tsx::shows now serving, people waiting and a labelled estimate"
         },
         {
           "id": "F02.3",
           "verify": "test",
           "text": "Shows 'Not working today' or 'Session not started' instead of a zero wait when that is the case",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/doctor-page.test.tsx::says so instead of a wait of zero"
         },
         {
           "id": "F02.4",
           "verify": "test",
           "text": "Refreshes every 15 seconds only while the screen is open and in front",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/doctor-page.test.tsx::asks every 15 seconds while the page is open and in front"
         },
         {
           "id": "F02.5",
           "verify": "test",
           "text": "Never shows any patient name or number other than the now-serving queue number",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/doctor-page.test.tsx::shows no patient name or number other than the now-serving number"
         },
         {
           "id": "F02.6",
           "verify": "test",
           "text": "Book opens the existing booking flow with this doctor chosen",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/doctor-page.test.tsx::Book opens the booking flow with this doctor chosen"
         },
         {
           "id": "F02.7",
           "verify": "test",
           "text": "Favourite doctors are saved per branch and per account and cleared on sign-out",
-          "passes": false,
-          "evidence": ""
+          "passes": true,
+          "evidence": "mobile/__tests__/v3/doctor-page.test.tsx::is cleared on sign-out"
         }
-      ]
+      ],
+      "completedAt": "2026-12-21T03:09:46.279Z"
     },
     {
       "id": "F03",

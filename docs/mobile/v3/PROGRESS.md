@@ -26,12 +26,18 @@ Newest first. Five lines or fewer per step. The exact status is in `feature_list
 | S01 | `signed-in/restyle.test.tsx` | The reduced-motion count-up test used the doctor summary; it now tests `CountUpText` directly |
 | S01 | `helpers.ts` | `login` and `demoLogin` have no role argument |
 | S03 | `api/mock.test.ts` | Only the list of API groups in "offers no doctor functions": 8 new patient groups added (bills, family, hospital, notifications, pharmacy, privacy, records, tracker). The queue check and the "no DOCTOR users" check are unchanged. Approved by the owner, who added the exception to `frozen.json` |
+| F02 | `v3/patients-only.test.tsx` (own test from S01) | "No route under /doctor" now allows exactly `/doctors/[id]`, the patient page of a doctor; `/doctor` and `(doctor)` stay forbidden. Approved by the owner |
+| F02 | `v3/hospital-page.test.tsx` (own test from F01) | A doctor on the hospital page now opens the doctor page instead of starting a booking, as FEATURES.md F02 asks |
 
 ## Changed team-owned backend files
 | Step | File | Change |
 |---|---|---|
 
 ## Steps
+
+### F02 Doctor page (21 December 2026)
+- `/doctors/[id]`: name, specialty, working days, room, fee, free places of the next 7 days, "Today" card (asked every 15 s only while in front), Book, and a favourite star. Opened from the hospital page and from a booking.
+- Review: 1 MUST FIX (saved numbers from yesterday could show as today's) and 5 smaller findings fixed with tests (offline, two quick presses, a press saved after sign-out, the star read out on iPhone).
 
 ### F01 Hospital page (21 December 2026)
 - `/hospital` with today's hours, call, directions, book, services, departments, six doctors, links by feature flag, hours, contact and the existing switch. New first tile on Home.

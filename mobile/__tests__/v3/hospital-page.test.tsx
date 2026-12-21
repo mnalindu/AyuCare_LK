@@ -221,7 +221,7 @@ describe('links', () => {
     expect(bookingDraft.get().doctor).toBeNull();
   });
 
-  it('shows the first six doctors of this branch, and each starts a booking with that doctor', async () => {
+  it('shows the first six doctors of this branch, and each opens the page of that doctor', async () => {
     const asked = jest.spyOn(mockApi.public, 'listDoctors');
     const base = await mockApi.public.listDoctors(THALAWATHUGODA);
     const many = Array.from({ length: 8 }, (_, i) => ({ id: `d${i}`, fullName: `Sample Doctor ${i}`, specialty: base[0]?.specialty ?? '' }));
@@ -231,8 +231,7 @@ describe('links', () => {
     expect(screen.getAllByTestId(/^hospital-doctor-/)).toHaveLength(6);
     expect(asked).toHaveBeenLastCalledWith(expect.objectContaining({ id: THALAWATHUGODA.id }));
     await fireEvent.press(screen.getByTestId('hospital-doctor-d1'));
-    expect(bookingDraft.get().doctor?.id).toBe('d1');
-    expect(router.push).toHaveBeenLastCalledWith('/book/date');
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/doctors/[id]', params: { id: 'd1' } });
   });
 
   it('asks for the selected branch only', async () => {

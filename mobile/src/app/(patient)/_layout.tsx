@@ -18,6 +18,7 @@ export default function PatientLayout() {
       <Stack screenOptions={screenOptions}>
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="appointment/[id]" options={{ title: t('appointments.detailTitle') }} />
+        <Stack.Screen name="doctors/[id]" options={{ title: t('doctor.title') }} />
         <Stack.Screen name="hospital/index" options={{ title: t('hospital.title') }} />
         <Stack.Screen name="visits/index" options={{ title: t('health.visits') }} />
         <Stack.Screen name="prescriptions/index" options={{ title: t('health.prescriptions') }} />
