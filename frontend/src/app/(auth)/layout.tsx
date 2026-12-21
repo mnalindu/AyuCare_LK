@@ -1,6 +1,8 @@
 import React from 'react';
 import { redirect } from 'next/navigation';
-import { getServerSessionToken } from '@/lib/auth/session-contract';
+import { getServerSessionToken, getBackendAuthHeaders } from '@/lib/auth/session-contract';
+import { backendFetch } from '@/lib/api/http-client';
+import type { StaffUser } from '@/types/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,9 +13,10 @@ export default async function AuthLayout({
 }) {
   const token = await getServerSessionToken();
 
-  // If already authenticated with active session, redirect to staff dashboard
+  // A stale cookie must not send login back into a protected-route redirect loop.
   if (token) {
-    redirect('/dashboard');
+    const { data, status } = await backendFetch<StaffUser>('auth/me', { headers: await getBackendAuthHeaders() });
+    if (data && status === 200) redirect('/dashboard');
   }
 
   return (
