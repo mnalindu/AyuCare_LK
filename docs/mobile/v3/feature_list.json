@@ -1884,8 +1884,7 @@
       "title": "Connect sign-in and account",
       "status": "todo",
       "dependsOn": [
-        "F17",
-        "B08"
+        "B02"
       ],
       "gate": "all",
       "read": [
@@ -1968,6 +1967,71 @@
           "id": "I02.4",
           "verify": "phone",
           "text": "Calling the next patient on the staff side changes the phone queue within about 10 seconds",
+          "passes": false,
+          "evidence": ""
+        }
+      ]
+    },
+    {
+      "id": "C01",
+      "phase": "DevOps",
+      "title": "Mobile CI pipeline (GitHub Actions) and APK artifact",
+      "status": "todo",
+      "dependsOn": [
+        "S03"
+      ],
+      "gate": "mobile",
+      "read": [
+        "AGENTS.md",
+        "docs/mobile/v3/MASTER_PROMPT.md (Release)"
+      ],
+      "acceptance": [
+        {
+          "id": "C01.1",
+          "verify": "review",
+          "text": ".github/workflows/mobile-ci.yml runs on pull requests and pushes that change mobile/, with Node and cached npm packages",
+          "passes": false,
+          "evidence": ""
+        },
+        {
+          "id": "C01.2",
+          "verify": "review",
+          "text": "CI installs packages with npm ci and runs the format check, lint, typecheck and all tests, and a failure in any of them fails the run",
+          "passes": false,
+          "evidence": ""
+        },
+        {
+          "id": "C01.3",
+          "verify": "review",
+          "text": "The format check passes on the present code without reformatting any approved file",
+          "passes": false,
+          "evidence": ""
+        },
+        {
+          "id": "C01.4",
+          "verify": "review",
+          "text": "CI builds an Android APK that does not crash on start, and uploads it as a build artifact",
+          "passes": false,
+          "evidence": ""
+        },
+        {
+          "id": "C01.5",
+          "verify": "review",
+          "text": "Branch protection steps for pull requests into dev are written in docs/mobile/v3/MOBILE_CI.md for the owner to set on GitHub",
+          "passes": false,
+          "evidence": ""
+        },
+        {
+          "id": "C01.6",
+          "verify": "review",
+          "text": "docs/mobile/v3/MOBILE_CI.md explains each CI job in simple words for the viva",
+          "passes": false,
+          "evidence": ""
+        },
+        {
+          "id": "C01.7",
+          "verify": "phone",
+          "text": "The APK downloaded from a GitHub Actions run installs and opens on a real phone",
           "passes": false,
           "evidence": ""
         }
